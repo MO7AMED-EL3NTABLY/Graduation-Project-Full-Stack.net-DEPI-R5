@@ -1502,4 +1502,49 @@
   <data name="We couldn't send the email. Please try again later." xml:space="preserve">
     <value>تعذّر إرسال البريد الإلكتروني. حاول مرة أخرى لاحقًا.</value>
   </data>
+	<data name="Manage the specialties doctors can choose." xml:space="preserve">
+    <value>إدارة التخصصات التي يمكن للأطباء اختيارها.</value>
+  </data>
+	<data name="Add specialty" xml:space="preserve">
+    <value>إضافة تخصص</value>
+  </data>
+	<data name="Name in English" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+	<data name="Name in Arabic" xml:space="preserve">
+    <value>الاسم بالعربية</value>
+  </data>
+	<data name="Doctors" xml:space="preserve">
+    <value>الأطباء</value>
+  </data>
+	<data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+	<data name="Active" xml:space="preserve">
+    <value>مفعّل</value>
+  </data>
+	<data name="Inactive" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+	<data name="Activate" xml:space="preserve">
+    <value>تفعيل</value>
+  </data>
+	<data name="Deactivate" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+	<data name="Enter the specialty name in Arabic and English." xml:space="preserve">
+    <value>أدخل اسم التخصص بالعربية والإنجليزية.</value>
+  </data>
+	<data name="This specialty already exists." xml:space="preserve">
+    <value>هذا التخصص موجود بالفعل.</value>
+  </data>
+	<data name="Specialty not found." xml:space="preserve">
+    <value>التخصص غير موجود.</value>
+  </data>
+	<data name="The specialty was added." xml:space="preserve">
+    <value>تمت إضافة التخصص.</value>
+  </data>
+	<data name="The specialty was updated." xml:space="preserve">
+    <value>تم تحديث التخصص.</value>
+  </data>
 </root>

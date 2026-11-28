@@ -1,0 +1,16 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using MVC.BLL.Interfaces;
+using MVC.BLL.Services.Specialties;
+
+namespace MVC.BLL
+{
+    // Registers the Module 2 services in DI - one line in Program.cs
+    public static class ClinicsModuleExtensions
+    {
+        public static IServiceCollection AddClinicsModule(this IServiceCollection services)
+        {
+            services.AddScoped<ISpecialtyService, SpecialtyService>();
+            return services;
+        }
+    }
+}
