@@ -1610,4 +1610,67 @@
 	<data name="The text is too long." xml:space="preserve">
     <value>النص أطول من المسموح.</value>
   </data>
+	<data name="Manage your weekly shifts." xml:space="preserve">
+    <value>إدارة مواعيدك الأسبوعية.</value>
+  </data>
+	<data name="Add shift" xml:space="preserve">
+    <value>إضافة شيفت</value>
+  </data>
+	<data name="Edit shift" xml:space="preserve">
+    <value>تعديل الشيفت</value>
+  </data>
+	<data name="Add a clinic first." xml:space="preserve">
+    <value>أضف عيادة أولاً.</value>
+  </data>
+	<data name="Choose a clinic." xml:space="preserve">
+    <value>اختر العيادة.</value>
+  </data>
+	<data name="Days" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+	<data name="Start time" xml:space="preserve">
+    <value>وقت البداية</value>
+  </data>
+	<data name="End time" xml:space="preserve">
+    <value>وقت النهاية</value>
+  </data>
+	<data name="Time" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+	<data name="Max patients" xml:space="preserve">
+    <value>أقصى عدد مرضى</value>
+  </data>
+	<data name="The shift was added." xml:space="preserve">
+    <value>تمت إضافة الشيفت.</value>
+  </data>
+	<data name="The shift was updated." xml:space="preserve">
+    <value>تم تحديث الشيفت.</value>
+  </data>
+	<data name="The shift was activated." xml:space="preserve">
+    <value>تم تفعيل الشيفت.</value>
+  </data>
+	<data name="The shift was deactivated." xml:space="preserve">
+    <value>تم إيقاف الشيفت.</value>
+  </data>
+	<data name="Enter the start and end time." xml:space="preserve">
+    <value>أدخل وقت البداية والنهاية.</value>
+  </data>
+	<data name="Enter a valid number of patients." xml:space="preserve">
+    <value>أدخل عدد مرضى صحيح.</value>
+  </data>
+	<data name="Shift not found." xml:space="preserve">
+    <value>الشيفت غير موجود.</value>
+  </data>
+	<data name="This shift has upcoming bookings and can't be edited." xml:space="preserve">
+    <value>لا يمكن تعديل هذا الشيفت لأن عليه حجوزات قادمة.</value>
+  </data>
+	<data name="Choose at least one day." xml:space="preserve">
+    <value>اختر يومًا واحدًا على الأقل.</value>
+  </data>
+	<data name="The end time must be after the start time." xml:space="preserve">
+    <value>يجب أن يكون وقت النهاية بعد وقت البداية.</value>
+  </data>
+	<data name="This shift overlaps another active shift." xml:space="preserve">
+    <value>هذا الموعد يتداخل مع شيفت آخر مفعّل.</value>
+  </data>
 </root>
