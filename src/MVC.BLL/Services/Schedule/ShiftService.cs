@@ -157,7 +157,21 @@ namespace MVC.BLL.Services.Schedule
                 .SelectMany(s => s.ShiftDays.Select(d => d.DayOfWeek))
                 .ToListAsync();
 
-            return busyDays.Any(days.Contains);
+            if (busyDays.Any(days.Contains))
+                return true;
+
+            // Extra shifts that are still to come on one of those week days
+            var today = CairoToday();
+            var extraDates = await _db.AdditionalShifts
+                .Where(s => s.IsActive && !s.IsDeleted
+                    && !s.DoctorLocation.IsDeleted
+                    && s.DoctorLocation.DoctorId == doctorId
+                    && s.ShiftDate >= today
+                    && s.StartTime < end && start < s.EndTime)
+                .Select(s => s.ShiftDate)
+                .ToListAsync();
+
+            return extraDates.Any(date => days.Contains(date.DayOfWeek));
         }
 
         private Task<bool> HasUpcomingBookingsAsync(Guid shiftId)
