@@ -1,0 +1,97 @@
+﻿@model DoctorDetailsDto
+@{
+    ViewData["Title"] = Model.FullName;
+    var initials = string.Concat(
+        Model.FullName.Replace("Dr.", "")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(w => w[0])).ToUpper();
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="text-decoration-none">&larr; Back to doctors</a>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+
+            <div class="card mb-3">
+                <div class="card-body d-flex gap-3 align-items-center">
+                    <div class="rounded-circle bg-success bg-opacity-25 d-flex align-items-center justify-content-center fw-bold"
+                         style="width:80px;height:80px;font-size:1.6rem">
+                        @initials
+                    </div>
+                    <div>
+                        <h3 class="mb-1">@Model.FullName</h3>
+                        <div class="text-muted mb-2">@Model.SpecialtyNameEn</div>
+                        <span class="badge bg-light text-dark border">
+                            @if (Model.AverageRating.HasValue)
+                            {
+                                <text><span style="color:#f59e0b">★</span> @Model.AverageRating.Value.ToString("0.0") / 5 (@Model.ReviewsCount reviews)</text>
+                            }
+                            else
+                            {
+                                <text>No ratings yet</text>
+                            }
+                        </span>
+                        <span class="badge bg-light text-dark border">@Model.YearsOfExperience years experience</span>
+                        <span class="badge bg-light text-dark border">Graduated @Model.GraduationYear · @Model.University</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>About</h5>
+                    <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Bio) ? "No description yet." : Model.Bio)</p>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">Ratings</h5>
+                        <div class="text-muted small">You can rate the doctor after your first completed visit.</div>
+                    </div>
+                    <a asp-controller="Reviews" asp-action="Rate" asp-route-doctorId="@Model.DoctorId"
+                       class="btn btn-outline-success">Rate this doctor</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3">Book an appointment</h5>
+
+                    @if (!Model.Locations.Any())
+                    {
+                        <div class="text-muted">This doctor has no available locations yet.</div>
+                    }
+
+                    @foreach (var loc in Model.Locations)
+                    {
+                        <div class="border rounded p-3 mb-2">
+                            <span class="badge bg-light text-dark border">@loc.LocationType</span>
+                            <div class="fw-semibold mt-1">@loc.Name</div>
+                            <div class="text-muted small">@loc.Address, @loc.City</div>
+
+                            @foreach (var s in loc.Shifts)
+                            {
+                                <div class="small mt-1">
+                                    @string.Join(" · ", s.Days.OrderBy(d => (int)d).Select(d => d.ToString().Substring(0, 3)))
+                                    &nbsp;|&nbsp;
+                                    @s.StartTime.ToString("h:mm tt") – @s.EndTime.ToString("h:mm tt")
+                                    &nbsp;(@s.MaxPatients patients)
+                                </div>
+                            }
+
+                            <div class="mt-2">Visit fee: <strong>EGP @loc.VisitFee.ToString("0")</strong></div>
+                        </div>
+                    }
+
+                    <a asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@Model.DoctorId"
+                       class="btn btn-primary w-100 mt-2">Book appointment</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

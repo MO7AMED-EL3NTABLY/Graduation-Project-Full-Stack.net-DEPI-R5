@@ -1,0 +1,84 @@
+﻿@model RescheduleSummaryDto
+@{
+    ViewData["Title"] = "Confirm the change";
+}
+
+<div class="container py-4" style="max-width:640px">
+    <a asp-action="Reschedule" asp-route-id="@Model.OriginalAppointmentId" asp-route-locationId="@Model.DoctorLocationId"
+       class="text-decoration-none">&larr; Change shift</a>
+
+    <h2 class="mt-2 mb-4">Confirm the change</h2>
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <div class="alert alert-warning d-flex justify-content-between mb-3">
+        <span>Your new place is held for</span>
+        <strong id="countdown">02:00</strong>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="text-muted small mb-1">Current appointment (will be cancelled)</div>
+            <div>
+                @Model.OldLocationName &middot; @Model.OldDate.ToString("ddd, d MMM yyyy") &middot;
+                @Model.OldStartTime.ToString("h:mm tt") – @Model.OldEndTime.ToString("h:mm tt")
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="text-muted small mb-2">New appointment</div>
+            <dl class="row mb-0">
+                <dt class="col-5 text-muted fw-normal">Doctor</dt>
+                <dd class="col-7 text-end">@Model.DoctorName</dd>
+
+                <dt class="col-5 text-muted fw-normal">Location</dt>
+                <dd class="col-7 text-end">@Model.NewLocationName</dd>
+
+                <dt class="col-5 text-muted fw-normal">Date</dt>
+                <dd class="col-7 text-end">@Model.NewDate.ToString("ddd, d MMM yyyy")</dd>
+
+                <dt class="col-5 text-muted fw-normal">Shift</dt>
+                <dd class="col-7 text-end">@Model.NewStartTime.ToString("h:mm tt") – @Model.NewEndTime.ToString("h:mm tt")</dd>
+
+                <dt class="col-5 text-muted fw-normal">Visit fee (EGP)</dt>
+                <dd class="col-7 text-end">@Model.VisitFee.ToString("0")</dd>
+
+                <dt class="col-5 text-muted fw-normal">Your turn</dt>
+                <dd class="col-7 text-end fw-bold">Turn #@Model.TurnNumber</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form asp-action="ConfirmReschedule" method="post">
+        <input type="hidden" name="holdId" value="@Model.HoldId" />
+        <button type="submit" id="confirmBtn" class="btn btn-primary w-100">Confirm the change</button>
+    </form>
+</div>
+
+<script>
+    (function () {
+        var expires = @Model.ExpiresAtUtc.ToUnixTimeMilliseconds();
+        var box = document.getElementById('countdown');
+
+        function tick() {
+            var left = Math.floor((expires - Date.now()) / 1000);
+            if (left <= 0) {
+                box.textContent = 'Expired';
+                document.getElementById('confirmBtn').disabled = true;
+                clearInterval(timer);
+                return;
+            }
+            var m = String(Math.floor(left / 60)).padStart(2, '0');
+            var s = String(left % 60).padStart(2, '0');
+            box.textContent = m + ':' + s;
+        }
+
+        var timer = setInterval(tick, 1000);
+        tick();
+    })();
+</script>

@@ -1,0 +1,87 @@
+﻿@model RescheduleViewModel
+@{
+    ViewData["Title"] = "Change appointment";
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="text-decoration-none">&larr; Back to my appointments</a>
+
+    <h2 class="mt-2 mb-3">Change your appointment</h2>
+
+    <div class="alert alert-info">
+        Your current appointment: <strong>@Model.Doctor.FullName</strong>
+        &middot; @Model.Current.LocationName
+        &middot; @Model.Current.Date.ToString("ddd, d MMM")
+        &middot; @Model.Current.StartTime.ToString("h:mm tt") – @Model.Current.EndTime.ToString("h:mm tt").
+        <br />It is cancelled only after you confirm the new one.
+    </div>
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-warning">@error</div>
+    }
+
+    @if (Model.SelectedLocation is null)
+    {
+        <div class="alert alert-info">This doctor has no available locations yet.</div>
+    }
+    else
+    {
+        <h5 class="mb-3">1 · Choose where to meet the doctor</h5>
+        <div class="row g-3 mb-4">
+            @foreach (var loc in Model.Doctor.Locations)
+            {
+                var active = loc.DoctorLocationId == Model.SelectedLocation.DoctorLocationId;
+                <div class="col-md-4">
+                    <a asp-action="Reschedule" asp-route-id="@Model.Current.AppointmentId"
+                       asp-route-locationId="@loc.DoctorLocationId" class="text-decoration-none text-reset">
+                        <div class="card h-100 @(active ? "border-success border-2" : "")">
+                            <div class="card-body">
+                                <span class="badge bg-light text-dark border">@loc.LocationType</span>
+                                <div class="fw-semibold mt-1">@loc.Name</div>
+                                <div class="text-muted small">@loc.Address</div>
+                                <div class="mt-2">Visit fee: <strong>EGP @loc.VisitFee.ToString("0")</strong></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+
+        <h5 class="mb-3">2 · Pick a new day and shift</h5>
+        @foreach (var day in Model.Days)
+        {
+            <div class="card mb-2">
+                <div class="card-body d-flex flex-wrap gap-3 align-items-center">
+                    <div class="fw-semibold" style="min-width:110px">@day.Date.ToString("ddd d MMM")</div>
+
+                    @if (day.IsOff)
+                    {
+                        <span class="text-muted">Off</span>
+                    }
+                    else
+                    {
+                        @foreach (var shift in day.Shifts)
+                        {
+                            var isCurrent = day.Date == Model.Current.Date && shift.ShiftId == Model.Current.ShiftId;
+                            var blocked = isCurrent || shift.IsFull;
+
+                            <form asp-action="RescheduleHold" method="post" class="m-0">
+                                <input type="hidden" name="id" value="@Model.Current.AppointmentId" />
+                                <input type="hidden" name="locationId" value="@Model.SelectedLocation.DoctorLocationId" />
+                                <input type="hidden" name="shiftId" value="@shift.ShiftId" />
+                                <input type="hidden" name="date" value="@day.Date.ToString("yyyy-MM-dd")" />
+                                <button type="submit"
+                                        class="btn @(blocked ? "btn-outline-secondary" : "btn-outline-success") text-start"
+                                        disabled="@blocked">
+                                    @shift.StartTime.ToString("h:mm tt") – @shift.EndTime.ToString("h:mm tt")
+                                    <div class="small">@(isCurrent ? "Current shift" : shift.IsFull ? "Full" : $"{shift.Left} left")</div>
+                                </button>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

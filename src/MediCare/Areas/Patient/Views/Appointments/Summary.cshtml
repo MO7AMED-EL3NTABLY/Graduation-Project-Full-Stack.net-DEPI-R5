@@ -1,0 +1,72 @@
+﻿@model BookingSummaryDto
+@{
+    ViewData["Title"] = "Appointment summary";
+}
+
+<div class="container py-4" style="max-width:640px">
+    <a asp-action="Book" asp-route-doctorId="@Model.DoctorId" asp-route-locationId="@Model.DoctorLocationId"
+       class="text-decoration-none">&larr; Change shift</a>
+
+    <h2 class="mt-2 mb-4">Appointment summary</h2>
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <div class="alert alert-warning d-flex justify-content-between mb-3">
+        <span>Your place is held for</span>
+        <strong id="countdown">02:00</strong>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-5 text-muted fw-normal">Doctor</dt>
+                <dd class="col-7 text-end">@Model.DoctorName</dd>
+
+                <dt class="col-5 text-muted fw-normal">Location</dt>
+                <dd class="col-7 text-end">@Model.LocationName</dd>
+
+                <dt class="col-5 text-muted fw-normal">Date</dt>
+                <dd class="col-7 text-end">@Model.Date.ToString("ddd, d MMM yyyy")</dd>
+
+                <dt class="col-5 text-muted fw-normal">Shift</dt>
+                <dd class="col-7 text-end">@Model.StartTime.ToString("h:mm tt") – @Model.EndTime.ToString("h:mm tt")</dd>
+
+                <dt class="col-5 text-muted fw-normal">Visit fee (EGP)</dt>
+                <dd class="col-7 text-end">@Model.VisitFee.ToString("0")</dd>
+
+                <dt class="col-5 text-muted fw-normal">Your turn</dt>
+                <dd class="col-7 text-end fw-bold">Turn #@Model.TurnNumber</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form asp-action="Confirm" method="post">
+        <input type="hidden" name="holdId" value="@Model.HoldId" />
+        <button type="submit" id="confirmBtn" class="btn btn-primary w-100">Confirm booking</button>
+    </form>
+</div>
+
+<script>
+    (function () {
+        var expires = @Model.ExpiresAtUtc.ToUnixTimeMilliseconds();
+        var box = document.getElementById('countdown');
+
+        function tick() {
+            var left = Math.floor((expires - Date.now()) / 1000);
+            if (left <= 0) {
+                box.textContent = 'Expired';
+                document.getElementById('confirmBtn').disabled = true;
+                clearInterval(timer);
+                return;
+            }
+            var m = String(Math.floor(left / 60)).padStart(2, '0');
+            var s = String(left % 60).padStart(2, '0');
+            box.textContent = m + ':' + s;
+        }
+
+        var timer = setInterval(tick, 1000);
+        tick();
+    })();
+</script>

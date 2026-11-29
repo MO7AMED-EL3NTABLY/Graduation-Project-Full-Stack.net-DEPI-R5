@@ -1,10 +1,14 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using MVC.BLL.Interfaces;
+using MVC.BLL.Services;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Accounts;
 using MVC.DAL.Seeding;
 using MVC.PL.Security;
+using MVC.PL.BackgroundJobs;
+using System.ComponentModel.Design;
 using System.Globalization;
 
 namespace MVC.PL
@@ -42,6 +46,28 @@ namespace MVC.PL
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
+            // خدمات الـ BLL
+            builder.Services.AddScoped<IDoctorService, DoctorService>();
+
+            builder.Services.AddScoped<IBookingService, BookingService>();
+
+            builder.Services.AddScoped<IHoldService, HoldService>();
+
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+            builder.Services.AddScoped<IMyAppointmentsService, MyAppointmentsService>();
+
+            builder.Services.AddScoped<IDoctorQueueService, DoctorQueueService>();
+
+            builder.Services.AddScoped<IRescheduleService, RescheduleService>();
+
+            builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
+
+            builder.Services.AddScoped<IReviewService, ReviewService>();
+
+            builder.Services.AddScoped<IAppointmentMaintenanceService, AppointmentMaintenanceService>();
+
+            builder.Services.AddHostedService<AppointmentMaintenanceWorker>();
 
             var app = builder.Build();
 
