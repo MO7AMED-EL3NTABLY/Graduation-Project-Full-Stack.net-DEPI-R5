@@ -41,6 +41,9 @@ namespace MVC.PL
             builder.Services.AddHostedService<MVC.PL.BackgroundServices.ReminderWorker>();
             builder.Services.AddHostedService<MVC.PL.BackgroundServices.NotificationDeliveryWorker>();
 
+            builder.Services.AddSignalR();
+            builder.Services.AddScoped<MVC.BLL.Interfaces.IChatService, MVC.BLL.Services.ChatService>();
+
             // Identity - المستخدمين والـ Roles (Patient, Doctor, Admin)
             // Identity - users and roles (Patient, Doctor, Admin)
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -150,6 +153,8 @@ namespace MVC.PL
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
+
+            app.MapHub<MVC.PL.Hubs.ChatHub>("/hubs/chat");
 
             app.Run();
         }
