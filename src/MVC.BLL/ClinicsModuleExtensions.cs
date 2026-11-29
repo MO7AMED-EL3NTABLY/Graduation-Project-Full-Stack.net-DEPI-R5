@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MVC.BLL.Interfaces;
 using MVC.BLL.Services.Clinics;
+using MVC.BLL.Services.Schedule;
 using MVC.BLL.Services.Specialties;
 
 namespace MVC.BLL
@@ -12,6 +13,7 @@ namespace MVC.BLL
         {
             services.AddScoped<ISpecialtyService, SpecialtyService>();
             services.AddScoped<IClinicService, ClinicService>();
+            services.AddScoped<IShiftService, ShiftService>();
             return services;
         }
     }
