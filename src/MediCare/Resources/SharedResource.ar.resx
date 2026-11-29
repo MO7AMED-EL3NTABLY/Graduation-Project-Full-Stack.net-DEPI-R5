@@ -1517,12 +1517,7 @@
 	<data name="Doctors" xml:space="preserve">
     <value>الأطباء</value>
   </data>
-	<data name="Status" xml:space="preserve">
-    <value>الحالة</value>
-  </data>
-	<data name="Active" xml:space="preserve">
-    <value>مفعّل</value>
-  </data>
+	
 	<data name="Inactive" xml:space="preserve">
     <value>موقوف</value>
   </data>
@@ -1577,9 +1572,7 @@
 	<data name="Visit fee (EGP)" xml:space="preserve">
     <value>سعر الكشف (جنيه)</value>
   </data>
-	<data name="Edit" xml:space="preserve">
-    <value>تعديل</value>
-  </data>
+	
 	<data name="Deactivating this clinic cancels its upcoming bookings. Continue?" xml:space="preserve">
     <value>إيقاف العيادة سيلغي حجوزاتها القادمة. هل تريد المتابعة؟</value>
   </data>
@@ -1672,5 +1665,617 @@
   </data>
 	<data name="This shift overlaps another active shift." xml:space="preserve">
     <value>هذا الموعد يتداخل مع شيفت آخر مفعّل.</value>
+    </data>
+  <data name="Appointment not found." xml:space="preserve">
+    <value>الموعد غير موجود.</value>
+  </data>
+  <data name="This appointment is not open for a prescription." xml:space="preserve">
+    <value>هذا الموعد غير متاح لكتابة روشتة.</value>
+  </data>
+  <data name="You can write a prescription only on the appointment day." xml:space="preserve">
+    <value>يمكنك كتابة الروشتة في يوم الموعد فقط.</value>
+  </data>
+  <data name="A selected condition was not found for this patient." xml:space="preserve">
+    <value>لم يتم العثور على أحد الأمراض المختارة لهذا المريض.</value>
+  </data>
+  <data name="This chronic condition already has an active prescription from you. Renew it instead." xml:space="preserve">
+    <value>هذا المرض المزمن له روشتة نشطة منك بالفعل. جدّدها بدلًا من ذلك.</value>
+  </data>
+  <data name="Diagnosis is required." xml:space="preserve">
+    <value>التشخيص مطلوب.</value>
+  </data>
+  <data name="Complaint is required." xml:space="preserve">
+    <value>الشكوى مطلوبة.</value>
+  </data>
+  <data name="Choose the treatment type." xml:space="preserve">
+    <value>اختر نوع العلاج.</value>
+  </data>
+  <data name="Only a chronic prescription can have chronic conditions." xml:space="preserve">
+    <value>الأمراض المزمنة تُربط بالروشتة المزمنة فقط.</value>
+  </data>
+  <data name="Choose or add the chronic condition." xml:space="preserve">
+    <value>اختر المرض المزمن أو أضفه.</value>
+  </data>
+  <data name="Each medicine needs a name, a dose and instructions." xml:space="preserve">
+    <value>كل دواء يحتاج إلى اسم وجرعة وتعليمات.</value>
+  </data>
+  <data name="Each medicine needs a duration of at least one day." xml:space="preserve">
+    <value>مدة كل دواء يجب ألا تقل عن يوم واحد.</value>
+  </data>
+  <data name="Each medicine needs at least one daily time." xml:space="preserve">
+    <value>كل دواء يحتاج إلى موعد يومي واحد على الأقل.</value>
+  </data>
+  <data name="A medicine has the same time twice." xml:space="preserve">
+    <value>يوجد دواء بنفس الموعد مرتين.</value>
+  </data>
+  <data name="New prescription" xml:space="preserve">
+    <value>روشتة جديدة</value>
+  </data>
+  <data name="Treatment type" xml:space="preserve">
+    <value>نوع العلاج</value>
+  </data>
+  <data name="Required — selected by you only" xml:space="preserve">
+    <value>مطلوب — تختاره أنت فقط</value>
+  </data>
+  <data name="Chronic" xml:space="preserve">
+    <value>مزمن</value>
+  </data>
+  <data name="Non-chronic" xml:space="preserve">
+    <value>غير مزمن</value>
+  </data>
+  <data name="Diagnosis" xml:space="preserve">
+    <value>التشخيص</value>
+  </data>
+  <data name="Complaint" xml:space="preserve">
+    <value>الشكوى</value>
+  </data>
+  <data name="Treatment notes (optional)" xml:space="preserve">
+    <value>ملاحظات العلاج (اختياري)</value>
+  </data>
+  <data name="Link to chronic conditions" xml:space="preserve">
+    <value>الربط بالأمراض المزمنة</value>
+  </data>
+  <data name="Only chronic prescriptions can be linked." xml:space="preserve">
+    <value>يمكن ربط الروشتات المزمنة فقط.</value>
+  </data>
+  <data name="New condition" xml:space="preserve">
+    <value>مرض جديد</value>
+  </data>
+  <data name="Condition name" xml:space="preserve">
+    <value>اسم المرض</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>أنت</value>
+  </data>
+  <data name="No chronic conditions yet." xml:space="preserve">
+    <value>لا توجد أمراض مزمنة بعد.</value>
+  </data>
+  <data name="Medicines" xml:space="preserve">
+    <value>الأدوية</value>
+  </data>
+  <data name="Add medicine" xml:space="preserve">
+    <value>إضافة دواء</value>
+  </data>
+  <data name="No medicines added." xml:space="preserve">
+    <value>لم تتم إضافة أدوية.</value>
+  </data>
+  <data name="Medicine name" xml:space="preserve">
+    <value>اسم الدواء</value>
+  </data>
+  <data name="Dose" xml:space="preserve">
+    <value>الجرعة</value>
+  </data>
+  <data name="Duration (days)" xml:space="preserve">
+    <value>المدة (بالأيام)</value>
+  </data>
+  <data name="Instructions" xml:space="preserve">
+    <value>التعليمات</value>
+  </data>
+  <data name="e.g. After food" xml:space="preserve">
+    <value>مثال: بعد الأكل</value>
+  </data>
+  <data name="Times (Cairo time)" xml:space="preserve">
+    <value>المواعيد (بتوقيت القاهرة)</value>
+  </data>
+  <data name="Add time" xml:space="preserve">
+    <value>إضافة موعد</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>الملخص</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Conditions" xml:space="preserve">
+    <value>الأمراض</value>
+  </data>
+  <data name="Saving creates the prescription, its dose schedule and reminders, and marks the appointment as Completed." xml:space="preserve">
+    <value>الحفظ يُنشئ الروشتة وجدول الجرعات والتذكيرات، ويجعل الموعد مكتملًا.</value>
+  </data>
+  <data name="AI never suggests or sets the treatment type." xml:space="preserve">
+    <value>الذكاء الاصطناعي لا يقترح نوع العلاج ولا يحدده أبدًا.</value>
+  </data>
+  <data name="Save &amp; complete visit" xml:space="preserve">
+    <value>حفظ وإكمال الزيارة</value>
+  </data>
+  <data name="The prescription was saved and the visit is completed." xml:space="preserve">
+    <value>تم حفظ الروشتة وإكمال الزيارة.</value>
+  </data>
+  <data name="Visit" xml:space="preserve">
+    <value>الزيارة</value>
+  </data>
+  <data name="{0} years" xml:space="preserve">
+    <value>{0} سنة</value>
+  </data>
+  <data name="Medical profile shared" xml:space="preserve">
+    <value>الملف الطبي مُشارَك</value>
+  </data>
+  <data name="Medical profile not shared" xml:space="preserve">
+    <value>الملف الطبي غير مُشارَك</value>
+  </data>
+  <data name="The first prescription action completes this visit." xml:space="preserve">
+    <value>أول إجراء على الروشتة يُكمل هذه الزيارة.</value>
+  </data>
+  <data name="Chronic conditions" xml:space="preserve">
+    <value>الأمراض المزمنة</value>
+  </data>
+  <data name="Owner" xml:space="preserve">
+    <value>المالك</value>
+  </data>
+  <data name="View only" xml:space="preserve">
+    <value>عرض فقط</value>
+  </data>
+  <data name="No prescriptions yet." xml:space="preserve">
+    <value>لا توجد روشتات بعد.</value>
+  </data>
+  <data name="{0} medicines" xml:space="preserve">
+    <value>{0} أدوية</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشطة</value>
+  </data>
+  <data name="Finished" xml:space="preserve">
+    <value>منتهية</value>
+  </data>
+  <data name="Documents &amp; scan results" xml:space="preserve">
+    <value>المستندات ونتائج الفحوصات</value>
+  </data>
+  <data name="No documents yet." xml:space="preserve">
+    <value>لا توجد مستندات بعد.</value>
+  </data>
+  <data name="The patient isn't sharing the medical profile." xml:space="preserve">
+    <value>المريض لا يشارك ملفه الطبي.</value>
+  </data>
+  <data name="Uploaded by patient" xml:space="preserve">
+    <value>رفعه المريض</value>
+  </data>
+  <data name="Scan order" xml:space="preserve">
+    <value>طلب فحص</value>
+  </data>
+  <data name="Appointment" xml:space="preserve">
+    <value>الموعد</value>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>الشيفت</value>
+  </data>
+  <data name="Booked" xml:space="preserve">
+    <value>وقت الحجز</value>
+  </data>
+  <data name="Visit fee" xml:space="preserve">
+    <value>سعر الكشف</value>
+  </data>
+  <data name="EGP" xml:space="preserve">
+    <value>ج.م</value>
+  </data>
+  <data name="Previous visits with you" xml:space="preserve">
+    <value>زيارات سابقة معك</value>
+  </data>
+  <data name="This is the first visit." xml:space="preserve">
+    <value>هذه أول زيارة.</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="You can view this record because sharing is on and you have an appointment. You can't edit another doctor's conditions or prescriptions." xml:space="preserve">
+    <value>يمكنك عرض هذا الملف لأن المشاركة مفعّلة ولديك موعد مع المريض. لا يمكنك تعديل أمراض أو روشتات طبيب آخر.</value>
+  </data>
+  <data name="Sharing is off: you see only the conditions and prescriptions you created." xml:space="preserve">
+    <value>المشاركة متوقفة: تظهر لك فقط الأمراض والروشتات التي أنشأتها.</value>
+  </data>
+  <data name="This visit was just updated. Reload the page and try again." xml:space="preserve">
+    <value>تم تحديث هذه الزيارة للتو. أعد تحميل الصفحة وحاول مرة أخرى.</value>
+  </data>
+  <data name="This prescription was just updated. Reload the page and try again." xml:space="preserve">
+    <value>تم تحديث هذه الروشتة للتو. أعد تحميل الصفحة وحاول مرة أخرى.</value>
+  </data>
+  <data name="Prescription not found." xml:space="preserve">
+    <value>الروشتة غير موجودة.</value>
+  </data>
+  <data name="This prescription is already finished." xml:space="preserve">
+    <value>هذه الروشتة منتهية بالفعل.</value>
+  </data>
+  <data name="The prescription was renewed." xml:space="preserve">
+    <value>تم تجديد الروشتة.</value>
+  </data>
+  <data name="The prescription was finished." xml:space="preserve">
+    <value>تم إنهاء الروشتة.</value>
+  </data>
+  <data name="Renew prescription" xml:space="preserve">
+    <value>تجديد الروشتة</value>
+  </data>
+  <data name="Renewal updates the same prescription. Durations and reminders restart from today; future pending doses of the previous course are cancelled and earlier doses stay as history." xml:space="preserve">
+    <value>التجديد يحدّث نفس الروشتة. تبدأ المدد والتذكيرات من جديد من اليوم، وتُلغى الجرعات المعلّقة القادمة من الكورس السابق، وتبقى الجرعات السابقة كسجل.</value>
+  </data>
+  <data name="Linked conditions" xml:space="preserve">
+    <value>الأمراض المرتبطة</value>
+  </data>
+  <data name="Original prescription" xml:space="preserve">
+    <value>الروشتة الأصلية</value>
+  </data>
+  <data name="Set when the prescription was created" xml:space="preserve">
+    <value>تم تحديده عند إنشاء الروشتة</value>
+  </data>
+  <data name="Unchanged" xml:space="preserve">
+    <value>بدون تغيير</value>
+  </data>
+  <data name="Changed" xml:space="preserve">
+    <value>تم تعديله</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>متوقف</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>مُضاف</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Stopped today: its future doses and reminders will be cancelled. Earlier dose logs are kept." xml:space="preserve">
+    <value>تم إيقافه اليوم: ستُلغى جرعاته وتذكيراته القادمة، وتبقى سجلات الجرعات السابقة.</value>
+  </data>
+  <data name="Renewal summary" xml:space="preserve">
+    <value>ملخص التجديد</value>
+  </data>
+  <data name="Saving renews this prescription and completes today's visit if it is the first action. Only you, the creating doctor, can renew or finish it." xml:space="preserve">
+    <value>الحفظ يجدد هذه الروشتة ويُكمل زيارة اليوم إذا كان هذا أول إجراء. أنت فقط، الطبيب الذي أنشأها، يمكنك تجديدها أو إنهاؤها.</value>
+  </data>
+  <data name="Save renewal" xml:space="preserve">
+    <value>حفظ التجديد</value>
+  </data>
+  <data name="Renew" xml:space="preserve">
+    <value>تجديد</value>
+  </data>
+  <data name="Finish" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="Finish this prescription?" xml:space="preserve">
+    <value>إنهاء هذه الروشتة؟</value>
+  </data>
+  <data name="All its medicines will be set to Stopped." xml:space="preserve">
+    <value>سيتم إيقاف كل أدويتها.</value>
+  </data>
+  <data name="Future pending doses and medication reminders will be cancelled." xml:space="preserve">
+    <value>ستُلغى الجرعات المعلّقة القادمة وتذكيرات الأدوية.</value>
+  </data>
+  <data name="Nothing is deleted — earlier doses stay as history." xml:space="preserve">
+    <value>لن يُحذف أي شيء — تبقى الجرعات السابقة كسجل.</value>
+  </data>
+  <data name="A non-chronic prescription is hidden 3 days after it is finished." xml:space="preserve">
+    <value>الروشتة غير المزمنة تُخفى بعد 3 أيام من إنهائها.</value>
+  </data>
+  <data name="This action completes today's visit if it is the first action. Only the creating doctor can finish a prescription." xml:space="preserve">
+    <value>هذا الإجراء يُكمل زيارة اليوم إذا كان أول إجراء. الطبيب الذي أنشأ الروشتة فقط يمكنه إنهاؤها.</value>
+  </data>
+  <data name="Keep active" xml:space="preserve">
+    <value>إبقاؤها نشطة</value>
+  </data>
+  <data name="Finish prescription" xml:space="preserve">
+    <value>إنهاء الروشتة</value>
+  </data>
+  <data name="The first prescription action completes this visit. You can do more actions in the same visit." xml:space="preserve">
+    <value>أول إجراء على الروشتة يُكمل هذه الزيارة، ويمكنك تنفيذ إجراءات أخرى في نفس الزيارة.</value>
+  </data>
+  <data name="Each scan order needs a type and a name." xml:space="preserve">
+    <value>كل طلب فحص يحتاج إلى نوع واسم.</value>
+  </data>
+  <data name="The scan order was sent to the patient." xml:space="preserve">
+    <value>تم إرسال طلب الفحص للمريض.</value>
+  </data>
+  <data name="Scan &amp; lab orders" xml:space="preserve">
+    <value>طلبات الأشعة والتحاليل</value>
+  </data>
+  <data name="Add order" xml:space="preserve">
+    <value>إضافة طلب</value>
+  </data>
+  <data name="No orders added." xml:space="preserve">
+    <value>لم تتم إضافة طلبات.</value>
+  </data>
+  <data name="Scan orders" xml:space="preserve">
+    <value>طلبات الفحص</value>
+  </data>
+  <data name="Choose type" xml:space="preserve">
+    <value>اختر النوع</value>
+  </data>
+  <data name="Lab test" xml:space="preserve">
+    <value>تحليل</value>
+  </data>
+  <data name="Radiology" xml:space="preserve">
+    <value>أشعة</value>
+  </data>
+  <data name="e.g. Echocardiogram" xml:space="preserve">
+    <value>مثال: إيكو على القلب</value>
+  </data>
+  <data name="Notes (optional)" xml:space="preserve">
+    <value>ملاحظات (اختياري)</value>
+  </data>
+  <data name="{0} scan orders" xml:space="preserve">
+    <value>{0} طلبات فحص</value>
+  </data>
+  <data name="New scan order" xml:space="preserve">
+    <value>طلب فحص جديد</value>
+  </data>
+  <data name="Prescription" xml:space="preserve">
+    <value>الروشتة</value>
+  </data>
+  <data name="The patient is notified right away and uploads the result from their medical profile." xml:space="preserve">
+    <value>يصل للمريض إشعار فورًا، ويرفع النتيجة من ملفه الطبي.</value>
+  </data>
+  <data name="Send order" xml:space="preserve">
+    <value>إرسال الطلب</value>
+  </data>
+  <data name="Prescriptions from your doctors and their scan orders." xml:space="preserve">
+    <value>روشتات أطبائك وطلبات الفحص الخاصة بها.</value>
+  </data>
+  <data name="Dr." xml:space="preserve">
+    <value>د.</value>
+  </data>
+  <data name="Ends {0}" xml:space="preserve">
+    <value>تنتهي {0}</value>
+  </data>
+  <data name="Removed {0}" xml:space="preserve">
+    <value>تُحذف {0}</value>
+  </data>
+  <data name="Finished {0}" xml:space="preserve">
+    <value>انتهت {0}</value>
+  </data>
+  <data name="Your prescriptions will appear here after your visits." xml:space="preserve">
+    <value>ستظهر روشتاتك هنا بعد زياراتك.</value>
+  </data>
+  <data name="Created {0}" xml:space="preserve">
+    <value>أُنشئت {0}</value>
+  </data>
+  <data name="Treatment notes" xml:space="preserve">
+    <value>ملاحظات العلاج</value>
+  </data>
+  <data name="This prescription will be removed from the site on {0}." xml:space="preserve">
+    <value>ستُحذف هذه الروشتة من الموقع يوم {0}.</value>
+  </data>
+  <data name="No medicines in this prescription." xml:space="preserve">
+    <value>لا توجد أدوية في هذه الروشتة.</value>
+  </data>
+  <data name="Medicine" xml:space="preserve">
+    <value>الدواء</value>
+  </data>
+  <data name="Times" xml:space="preserve">
+    <value>المواعيد</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>المدة</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="{0} days" xml:space="preserve">
+    <value>{0} يوم</value>
+  </data>
+  <data name="Times and duration are set by your doctor and can't be changed." xml:space="preserve">
+    <value>المواعيد والمدة يحددها طبيبك ولا يمكن تغييرها.</value>
+  </data>
+  <data name="No scan orders in this prescription." xml:space="preserve">
+    <value>لا توجد طلبات فحص في هذه الروشتة.</value>
+  </data>
+  <data name="Requested {0}" xml:space="preserve">
+    <value>طُلب {0}</value>
+  </data>
+  <data name="Upload result" xml:space="preserve">
+    <value>رفع النتيجة</value>
+  </data>
+  <data name="This dose can't be marked as taken." xml:space="preserve">
+    <value>لا يمكن تسجيل هذه الجرعة كمأخوذة.</value>
+  </data>
+  <data name="Your dose schedule. Tap 'Taken' after each dose." xml:space="preserve">
+    <value>جدول جرعاتك. اضغط "تم الأخذ" بعد كل جرعة.</value>
+  </data>
+  <data name="No doses on this day." xml:space="preserve">
+    <value>لا توجد جرعات في هذا اليوم.</value>
+  </data>
+  <data name="Morning" xml:space="preserve">
+    <value>الصباح</value>
+  </data>
+  <data name="Afternoon" xml:space="preserve">
+    <value>الظهيرة</value>
+  </data>
+  <data name="Night" xml:space="preserve">
+    <value>الليل</value>
+  </data>
+  <data name="Mark taken" xml:space="preserve">
+    <value>سجّل الأخذ</value>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>قادمة</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="{0} of {1} doses taken" xml:space="preserve">
+    <value>تم أخذ {0} من {1} جرعات</value>
+  </data>
+  <data name="Back to today" xml:space="preserve">
+    <value>العودة لليوم</value>
+  </data>
+  <data name="Only you can see your dose log — doctors can't." xml:space="preserve">
+    <value>أنت فقط من يرى سجل جرعاتك — الأطباء لا يرونه.</value>
+  </data>
+  <data name="Upcoming reminders" xml:space="preserve">
+    <value>التذكيرات القادمة</value>
+  </data>
+  <data name="No more reminders today." xml:space="preserve">
+    <value>لا توجد تذكيرات أخرى اليوم.</value>
+  </data>
+  <data name="Reminders:" xml:space="preserve">
+    <value>التذكيرات:</value>
+  </data>
+  <data name="SMS" xml:space="preserve">
+    <value>رسالة SMS</value>
+  </data>
+  <data name="In-app" xml:space="preserve">
+    <value>داخل التطبيق</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>متوقفة</value>
+  </data>
+  <data name="Scan order not found." xml:space="preserve">
+    <value>طلب الفحص غير موجود.</value>
+  </data>
+  <data name="Your medical profile is now shared with your doctors." xml:space="preserve">
+    <value>ملفك الطبي أصبح مُشاركًا مع أطبائك.</value>
+  </data>
+  <data name="Your medical profile is no longer shared." xml:space="preserve">
+    <value>ملفك الطبي لم يعد مُشاركًا.</value>
+  </data>
+  <data name="The document was deleted." xml:space="preserve">
+    <value>تم حذف المستند.</value>
+  </data>
+  <data name="Your conditions, documents and sharing settings." xml:space="preserve">
+    <value>أمراضك ومستنداتك وإعدادات المشاركة.</value>
+  </data>
+  <data name="Share my medical profile" xml:space="preserve">
+    <value>مشاركة ملفي الطبي</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>مفعّلة</value>
+  </data>
+  <data name="When on, doctors with a confirmed or completed visit can view your full record (conditions, prescriptions, documents and scan results). Your AI explanations and dose log are never shared." xml:space="preserve">
+    <value>عند التفعيل، يستطيع الأطباء الذين لديك معهم زيارة مؤكدة أو مكتملة رؤية ملفك كاملًا (الأمراض والروشتات والمستندات ونتائج الفحوصات). شروحات الذكاء الاصطناعي وسجل جرعاتك لا تُشارك أبدًا.</value>
+  </data>
+  <data name="Added by your doctors" xml:space="preserve">
+    <value>أضافها أطباؤك</value>
+  </data>
+  <data name="Added by" xml:space="preserve">
+    <value>أضافه</value>
+  </data>
+  <data name="{0} linked prescriptions" xml:space="preserve">
+    <value>{0} روشتات مرتبطة</value>
+  </data>
+  <data name="{0} result files" xml:space="preserve">
+    <value>{0} ملفات نتائج</value>
+  </data>
+  <data name="Medical documents" xml:space="preserve">
+    <value>المستندات الطبية</value>
+  </data>
+  <data name="Result of" xml:space="preserve">
+    <value>نتيجة</value>
+  </data>
+  <data name="Delete this document permanently?" xml:space="preserve">
+    <value>حذف هذا المستند نهائيًا؟</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Deleting a document is permanent. Doctor-confirmed conditions are not affected." xml:space="preserve">
+    <value>حذف المستند نهائي، ولا يؤثر على الأمراض التي أكدها الطبيب.</value>
+  </data>
+  <data name="Personal info" xml:space="preserve">
+    <value>البيانات الشخصية</value>
+  </data>
+  <data name="Age" xml:space="preserve">
+    <value>العمر</value>
+  </data>
+  <data name="What doctors can't see" xml:space="preserve">
+    <value>ما لا يراه الأطباء</value>
+  </data>
+  <data name="Your AI report explanations" xml:space="preserve">
+    <value>شروحات الذكاء الاصطناعي لتقاريرك</value>
+  </data>
+  <data name="Your medication dose log" xml:space="preserve">
+    <value>سجل جرعات أدويتك</value>
+  </data>
+  <data name="Hidden finished prescriptions" xml:space="preserve">
+    <value>الروشتات المنتهية المخفية</value>
+  </data>
+  <data name="Result for" xml:space="preserve">
+    <value>نتيجة لـ</value>
+  </data>
+  <data name="Old report (no scan order)" xml:space="preserve">
+    <value>تقرير قديم (بدون طلب فحص)</value>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>الملف</value>
+  </data>
+  <data name="Documents must be PDF, JPG or PNG files up to 10 MB." xml:space="preserve">
+    <value>يجب أن تكون المستندات بصيغة PDF أو JPG أو PNG وحجمها حتى 10 ميجابايت.</value>
+  </data>
+  <data name="Back to visit" xml:space="preserve">
+    <value>العودة للزيارة</value>
+  </data>
+  <data name="No result uploaded yet." xml:space="preserve">
+    <value>لم تُرفع نتيجة بعد.</value>
+  </data>
+  <data name="A chronic prescription can't be deleted." xml:space="preserve">
+    <value>لا يمكن حذف روشتة مزمنة.</value>
+  </data>
+  <data name="The prescription was deleted." xml:space="preserve">
+    <value>تم حذف الروشتة.</value>
+  </data>
+  <data name="Delete this prescription permanently? Its medicines, doses, reminders and scan orders are deleted. Result files stay with the patient." xml:space="preserve">
+    <value>حذف هذه الروشتة نهائيًا؟ ستُحذف أدويتها وجرعاتها وتذكيراتها وطلبات الفحص، وتبقى ملفات النتائج مع المريض.</value>
+  </data>
+  <data name="Delete prescription" xml:space="preserve">
+    <value>حذف الروشتة</value>
+  </data>
+  <data name="Condition name is required." xml:space="preserve">
+    <value>اسم المرض مطلوب.</value>
+  </data>
+  <data name="Condition not found." xml:space="preserve">
+    <value>المرض غير موجود.</value>
+  </data>
+  <data name="This condition is linked to a prescription and can't be deleted." xml:space="preserve">
+    <value>هذا المرض مرتبط بروشتة ولا يمكن حذفه.</value>
+  </data>
+  <data name="This prescription is already non-chronic." xml:space="preserve">
+    <value>هذه الروشتة غير مزمنة بالفعل.</value>
+  </data>
+  <data name="The condition was updated." xml:space="preserve">
+    <value>تم تعديل المرض.</value>
+  </data>
+  <data name="The condition was deleted." xml:space="preserve">
+    <value>تم حذف المرض.</value>
+  </data>
+  <data name="The prescription is now non-chronic." xml:space="preserve">
+    <value>أصبحت الروشتة غير مزمنة.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Delete this condition? A condition linked to a prescription can't be deleted." xml:space="preserve">
+    <value>حذف هذا المرض؟ لا يمكن حذف مرض مرتبط بروشتة.</value>
+  </data>
+  <data name="Edit condition" xml:space="preserve">
+    <value>تعديل المرض</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Change this prescription to non-chronic? Its chronic conditions are removed from the patient's profile, including the same conditions recorded by other doctors." xml:space="preserve">
+    <value>تحويل هذه الروشتة إلى غير مزمنة؟ ستُحذف أمراضها المزمنة من ملف المريض، بما فيها نفس الأمراض التي سجلها أطباء آخرون.</value>
+  </data>
+  <data name="Change to non-chronic" xml:space="preserve">
+    <value>تحويل إلى غير مزمنة</value>
   </data>
 </root>

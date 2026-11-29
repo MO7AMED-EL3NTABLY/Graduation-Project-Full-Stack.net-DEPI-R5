@@ -1,0 +1,188 @@
+﻿@* Patient - Medical profile (Figma: P09): sharing switch, chronic conditions, documents and scan results.
+   "Explain with AI" belongs to Module 8. *@
+@model MedicalProfileDto
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var cairo = MVC.BLL.Common.CairoTime.Zone;
+    string Day(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, cairo).ToString("d MMM yyyy", culture);
+    ViewData["Title"] = L["Medical profile"];
+    ViewData["Subtitle"] = L["Your conditions, documents and sharing settings."];
+    var preselect = ViewData["ScanOrderId"] as Guid?;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/prescriptions.css" asp-append-version="true" />
+}
+
+<partial name="Accounts/_Flash" />
+
+<div data-open-modal="@(preselect is null ? null : "modal-upload")"></div>
+
+@* ---------- Sharing switch ---------- *@
+<section class="mc-card rx-share @(Model.ShareMedicalProfile ? "is-on" : "") mb-4">
+    <span class="rx-share__icon"><i data-lucide="shield-check"></i></span>
+    <div class="rx-row__body">
+        <div class="rx-share__title">
+            @L["Share my medical profile"]
+            <span class="mc-badge @(Model.ShareMedicalProfile ? "mc-badge--success" : "mc-badge--neutral")">@(Model.ShareMedicalProfile ? L["On"] : L["Off"])</span>
+        </div>
+        <p class="rx-row__sub mb-0">@L["When on, doctors with a confirmed or completed visit can view your full record (conditions, prescriptions, documents and scan results). Your AI explanations and dose log are never shared."]</p>
+    </div>
+    <form asp-action="Share" method="post" class="m-0">
+        <input type="hidden" name="share" value="@(Model.ShareMedicalProfile ? "false" : "true")" />
+        <button type="submit" class="rx-switch @(Model.ShareMedicalProfile ? "is-on" : "")" role="switch" aria-checked="@(Model.ShareMedicalProfile ? "true" : "false")" aria-label="@L["Share my medical profile"]">
+            <span></span>
+        </button>
+    </form>
+</section>
+
+<div class="mc-grid">
+    <div class="mc-stack">
+        @* ---------- Chronic conditions (read only for the patient) ---------- *@
+        <section class="mc-card">
+            <div class="mc-card__head">
+                <h2 class="mc-card__title">@L["Chronic conditions"]</h2>
+                <span class="mc-hint">@L["Added by your doctors"]</span>
+            </div>
+            @if (Model.Conditions.Count == 0)
+            {
+                <p class="mc-empty">@L["No chronic conditions yet."]</p>
+            }
+            <div class="rx-rows">
+                @foreach (var c in Model.Conditions)
+                {
+                    <div class="rx-row">
+                        <span class="rx-row__icon rx-row__icon--danger"><i data-lucide="activity" class="mc-icon-sm"></i></span>
+                        <div class="rx-row__body">
+                            <div class="rx-row__title">@c.Name</div>
+                            <div class="rx-row__sub">@L["Added by"] @string.Join("، ", c.DoctorNames.Select(n => L["Dr."].Value + " " + n))</div>
+                        </div>
+                        <span class="mc-badge mc-badge--success">@string.Format(L["{0} linked prescriptions"].Value, c.LinkedPrescriptions)</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* ---------- Scan orders waiting for results ---------- *@
+        @if (Model.ScanOrders.Count > 0)
+        {
+            <section class="mc-card">
+                <div class="mc-card__head"><h2 class="mc-card__title">@L["Scan orders"]</h2></div>
+                <div class="rx-rows">
+                    @foreach (var o in Model.ScanOrders)
+                    {
+                        <div class="rx-row">
+                            <span class="rx-row__icon rx-row__icon--warning"><i data-lucide="scan-line" class="mc-icon-sm"></i></span>
+                            <div class="rx-row__body">
+                                <div class="rx-row__title">@o.ScanName</div>
+                                <div class="rx-row__sub">
+                                    @(o.ScanType == ScanType.Lab ? L["Lab test"] : L["Radiology"]) · @L["Dr."] @o.DoctorName · @Day(o.CreatedAtUtc) ·
+                                    @string.Format(L["{0} result files"].Value, o.ResultCount)
+                                </div>
+                            </div>
+                            <button type="button" class="mc-btn mc-btn--soft mc-btn--sm" data-bs-toggle="modal" data-bs-target="#modal-upload" data-rx-order="@o.ScanOrderId">@L["Upload result"]</button>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @* ---------- Medical documents ---------- *@
+        <section class="mc-card">
+            <div class="mc-card__head">
+                <h2 class="mc-card__title">@L["Medical documents"]</h2>
+                <button type="button" class="mc-btn mc-btn--primary mc-btn--sm" data-bs-toggle="modal" data-bs-target="#modal-upload" data-rx-order="">@L["Upload document"]</button>
+            </div>
+            @if (Model.Documents.Count == 0)
+            {
+                <p class="mc-empty">@L["No documents yet."]</p>
+            }
+            <div class="rx-rows">
+                @foreach (var d in Model.Documents)
+                {
+                    <div class="rx-row rx-row--plain rx-row--line">
+                        <span class="rx-row__icon"><i data-lucide="file" class="mc-icon-sm"></i></span>
+                        <div class="rx-row__body">
+                            <a class="rx-row__title rx-link" href="/files/medical/@d.MedicalDocumentId" target="_blank" rel="noopener">@d.FileName</a>
+                            <div class="rx-row__sub">
+                                @(d.ContentType == "application/pdf" ? "PDF" : d.ContentType == "image/png" ? "PNG" : "JPG") · @Day(d.UploadedAtUtc)
+                                @if (d.ScanName is not null) { <text>· @L["Result of"] @d.ScanName</text> }
+                            </div>
+                        </div>
+                        <form asp-action="Delete" method="post" class="m-0" data-confirm="@L["Delete this document permanently?"]">
+                            <input type="hidden" name="id" value="@d.MedicalDocumentId" />
+                            <button type="submit" class="rx-icon-btn rx-icon-btn--danger" aria-label="@L["Delete"]"><i data-lucide="trash-2" class="mc-icon-sm"></i></button>
+                        </form>
+                    </div>
+                }
+            </div>
+            <p class="mc-hint mt-3 mb-0"><i data-lucide="info" class="mc-icon-sm"></i> @L["Deleting a document is permanent. Doctor-confirmed conditions are not affected."]</p>
+        </section>
+    </div>
+
+    <div class="mc-stack">
+        @* ---------- Personal info ---------- *@
+        <section class="mc-card">
+            <h2 class="mc-card__title mb-3">@L["Personal info"]</h2>
+            <dl class="rx-summary__list mb-0">
+                <div><dt>@L["Date of birth"]</dt><dd>@Model.DateOfBirth.ToString("d MMM yyyy", culture)</dd></div>
+                <div><dt>@L["Age"]</dt><dd>@string.Format(L["{0} years"].Value, Model.Age)</dd></div>
+                <div><dt>@L["Gender"]</dt><dd>@L[Model.Gender.ToString()]</dd></div>
+            </dl>
+        </section>
+
+        @* ---------- Never shared ---------- *@
+        <section class="mc-card">
+            <h2 class="mc-card__title mb-3"><i data-lucide="lock" class="mc-icon-sm"></i> @L["What doctors can't see"]</h2>
+            <ul class="rx-checks">
+                <li><i data-lucide="check" class="mc-icon-sm"></i>@L["Your AI report explanations"]</li>
+                <li><i data-lucide="check" class="mc-icon-sm"></i>@L["Your medication dose log"]</li>
+                <li><i data-lucide="check" class="mc-icon-sm"></i>@L["Hidden finished prescriptions"]</li>
+            </ul>
+        </section>
+    </div>
+</div>
+
+@* ---------- Upload dialog: an old report, or a result for one of the scan orders ---------- *@
+<div class="modal fade mc-modal" id="modal-upload" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="Upload" method="post" enctype="multipart/form-data">
+            <div class="modal-header">
+                <h3 class="modal-title">@L["Upload document"]</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mc-field">
+                    <label class="mc-label" for="upload-order">@L["Result for"]</label>
+                    <select class="mc-input" id="upload-order" name="scanOrderId">
+                        <option value="">@L["Old report (no scan order)"]</option>
+                        @foreach (var o in Model.ScanOrders)
+                        {
+                            <option value="@o.ScanOrderId" selected="@(preselect == o.ScanOrderId)">@o.ScanName · @Day(o.CreatedAtUtc)</option>
+                        }
+                    </select>
+                </div>
+                <div class="mc-field mb-0">
+                    <label class="mc-label" for="upload-file">@L["File"]</label>
+                    <input class="mc-input" id="upload-file" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required />
+                    <span class="mc-hint">@L["Documents must be PDF, JPG or PNG files up to 10 MB."]</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="mc-btn mc-btn--primary">@L["Upload"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+    <script>
+        // The button that opened the dialog chooses the scan order ("" = old report)
+        document.getElementById("modal-upload").addEventListener("show.bs.modal", e => {
+            const order = e.relatedTarget && e.relatedTarget.getAttribute("data-rx-order");
+            if (order !== null && order !== undefined) document.getElementById("upload-order").value = order;
+        });
+    </script>
+}

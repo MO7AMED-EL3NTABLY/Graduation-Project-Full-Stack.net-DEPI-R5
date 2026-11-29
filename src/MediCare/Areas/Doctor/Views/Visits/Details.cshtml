@@ -1,0 +1,326 @@
+﻿@* Doctor - Visit page (Figma: D03 Visit — patient record)
+   Shows only what this doctor may see (Decision Log D-04 #8). Renew / Finish / Scan order come in later steps. *@
+@model VisitDto
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    ViewData["Title"] = L["Visit"] + " · " + Model.PatientName;
+    ViewData["Subtitle"] = Model.AppointmentDate.ToString("d MMM yyyy", culture) + " · "
+        + Model.ShiftStart.ToString("h:mm tt", culture) + " – " + Model.ShiftEnd.ToString("h:mm tt", culture);
+    var initials = string.Concat(Model.PatientName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0])).ToUpper();
+    var bookedCairo = TimeZoneInfo.ConvertTime(Model.BookedAtUtc, MVC.BLL.Common.CairoTime.Zone);
+    var myPrescriptions = Model.Prescriptions.Where(p => p.IsMine).ToList(); // Scan orders go on the doctor's own prescriptions
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/prescriptions.css" asp-append-version="true" />
+}
+
+<partial name="Accounts/_Flash" />
+
+@* ---------- Patient header + actions ---------- *@
+<section class="mc-card mb-4">
+    <div class="rx-visit-head">
+        <div class="mc-avatar mc-avatar--lg mc-avatar--teal">@initials</div>
+        <div class="rx-visit-head__body">
+            <div class="rx-visit-head__name">
+                <h2 class="mc-card__title">@Model.PatientName</h2>
+                <span class="mc-badge @(Model.Status == AppointmentStatus.Completed ? "mc-badge--success" : "rx-badge--info")">@L[Model.Status.ToString()]</span>
+            </div>
+            <p class="mc-card__subtitle">
+                @string.Format(L["{0} years"].Value, Model.Age) · @L[Model.Gender.ToString()]
+                @if (!string.IsNullOrEmpty(Model.MaskedPhone))
+                {
+                    <span> · </span><span class="mc-ltr">@Model.MaskedPhone</span>
+                }
+            </p>
+        </div>
+        @if (Model.ShareMedicalProfile)
+        {
+            <span class="mc-badge mc-badge--success mc-badge--plain"><i data-lucide="shield-check" class="mc-icon-sm"></i>@L["Medical profile shared"]</span>
+        }
+        else
+        {
+            <span class="mc-badge mc-badge--neutral mc-badge--plain"><i data-lucide="lock" class="mc-icon-sm"></i>@L["Medical profile not shared"]</span>
+        }
+    </div>
+
+    @if (Model.CanPrescribe)
+    {
+        <div class="rx-visit-actions">
+            <a class="mc-btn mc-btn--primary" asp-area="Doctor" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@Model.AppointmentId">@L["New prescription"]</a>
+            @if (myPrescriptions.Count > 0)
+            {
+                <button type="button" class="mc-btn mc-btn--outline" data-bs-toggle="modal" data-bs-target="#scan-order">@L["Scan order"]</button>
+            }
+            <p class="mc-hint mb-0"><i data-lucide="info" class="mc-icon-sm"></i> @L["The first prescription action completes this visit. You can do more actions in the same visit."]</p>
+        </div>
+    }
+</section>
+
+<div class="mc-grid">
+    <div class="mc-stack">
+        @* ---------- Chronic conditions ---------- *@
+        <section class="mc-card">
+            <div class="mc-card__head"><h2 class="mc-card__title">@L["Chronic conditions"]</h2></div>
+            @if (Model.Conditions.Count == 0)
+            {
+                <p class="mc-empty">@L["No chronic conditions yet."]</p>
+            }
+            <div class="rx-rows">
+                @foreach (var c in Model.Conditions)
+                {
+                    <div class="rx-row">
+                        <span class="rx-row__icon rx-row__icon--danger"><i data-lucide="activity" class="mc-icon-sm"></i></span>
+                        <div class="rx-row__body">
+                            <div class="rx-row__title">@c.Name</div>
+                            <div class="rx-row__sub">@(c.IsMine ? L["You"].Value : c.CreatedByDoctorName)</div>
+                        </div>
+                        @if (c.IsMine)
+                        {
+                            <span class="mc-badge mc-badge--success">@L["Owner"]</span>
+                            <button type="button" class="rx-icon-btn rx-icon-btn--sm" data-bs-toggle="modal" data-bs-target="#rename-@c.PatientConditionId" aria-label="@L["Edit"]">
+                                <i data-lucide="pencil" class="mc-icon-sm"></i>
+                            </button>
+                            <form asp-controller="Prescriptions" asp-action="DeleteCondition" method="post" class="m-0"
+                                  data-confirm="@L["Delete this condition? A condition linked to a prescription can't be deleted."]">
+                                <input type="hidden" name="conditionId" value="@c.PatientConditionId" />
+                                <input type="hidden" name="appointmentId" value="@Model.AppointmentId" />
+                                <button type="submit" class="rx-icon-btn rx-icon-btn--sm rx-icon-btn--danger" aria-label="@L["Delete"]"><i data-lucide="trash-2" class="mc-icon-sm"></i></button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="rx-view-only"><i data-lucide="lock" class="mc-icon-sm"></i>@L["View only"]</span>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* ---------- Prescriptions ---------- *@
+        <section class="mc-card">
+            <div class="mc-card__head"><h2 class="mc-card__title">@L["Prescriptions"]</h2></div>
+            @if (Model.Prescriptions.Count == 0)
+            {
+                <p class="mc-empty">@L["No prescriptions yet."]</p>
+            }
+            <div class="rx-rows">
+                @foreach (var p in Model.Prescriptions)
+                {
+                    <div class="rx-row @(p.IsMine && p.Status == PrescriptionStatus.Active ? "rx-row--mine" : "")">
+                        <span class="rx-row__icon"><i data-lucide="file-text" class="mc-icon-sm"></i></span>
+                        <div class="rx-row__body">
+                            <a class="rx-row__title rx-link" asp-action="Prescription" asp-route-id="@p.PrescriptionId" asp-route-appointmentId="@Model.AppointmentId">@p.Diagnosis</a>
+                            <div class="rx-row__sub">
+                                @(p.IsMine ? L["You"].Value : p.DoctorName) ·
+                                @(p.TreatmentType == TreatmentType.Chronic ? L["Chronic"] : L["Non-chronic"]) ·
+                                @string.Format(L["{0} medicines"].Value, p.MedicineCount) ·
+                                @if (p.ScanOrderCount > 0) { @string.Format(L["{0} scan orders"].Value, p.ScanOrderCount) <text>·</text> }
+                                @p.CreatedOn.ToString("d MMM yyyy", culture)
+                            </div>
+                        </div>
+                        <span class="mc-badge @(p.Status == PrescriptionStatus.Active ? "mc-badge--success" : "mc-badge--neutral")">@L[p.Status.ToString()]</span>
+                        @if (!p.IsMine)
+                        {
+                            <span class="rx-view-only"><i data-lucide="eye" class="mc-icon-sm"></i>@L["View only"]</span>
+                        }
+                        else if (Model.CanPrescribe)
+                        {
+                            @* Only the creating doctor, during today's visit *@
+                            <div class="rx-row__actions">
+                                @if (p.Status == PrescriptionStatus.Active)
+                                {
+                                    <button type="button" class="mc-btn mc-btn--outline mc-btn--sm" data-bs-toggle="modal" data-bs-target="#finish-@p.PrescriptionId">@L["Finish"]</button>
+                                }
+                                <a class="mc-btn mc-btn--primary mc-btn--sm" asp-area="Doctor" asp-controller="Prescriptions" asp-action="Renew"
+                                   asp-route-appointmentId="@Model.AppointmentId" asp-route-prescriptionId="@p.PrescriptionId">@L["Renew"]</a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* ---------- Documents & scan results ---------- *@
+        <section class="mc-card">
+            <div class="mc-card__head"><h2 class="mc-card__title">@L["Documents & scan results"]</h2></div>
+            @if (Model.Documents.Count == 0)
+            {
+                <p class="mc-empty">@(Model.ShareMedicalProfile ? L["No documents yet."] : L["The patient isn't sharing the medical profile."])</p>
+            }
+            <div class="rx-docs">
+                @foreach (var d in Model.Documents)
+                {
+                    <div class="rx-doc">
+                        <span class="rx-row__icon"><i data-lucide="file" class="mc-icon-sm"></i></span>
+                        <a class="rx-row__title rx-link" href="/files/medical/@d.MedicalDocumentId" target="_blank" rel="noopener">@(d.ScanName ?? d.FileName)</a>
+                        <div class="rx-row__sub">
+                            @(d.ScanName is null ? L["Uploaded by patient"] : L["Scan order"]) ·
+                            @TimeZoneInfo.ConvertTime(d.UploadedAtUtc, MVC.BLL.Common.CairoTime.Zone).ToString("d MMM", culture)
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="mc-stack">
+        @* ---------- Visit facts ---------- *@
+        <section class="mc-card">
+            <h2 class="mc-card__title mb-3">@L["Visit"]</h2>
+            <dl class="rx-summary__list mb-0">
+                <div><dt>@L["Appointment"]</dt><dd>@L[Model.Status.ToString()]</dd></div>
+                <div><dt>@L["Shift"]</dt><dd class="mc-ltr">@Model.ShiftStart.ToString("h:mm tt", culture) – @Model.ShiftEnd.ToString("h:mm tt", culture)</dd></div>
+                <div><dt>@L["Booked"]</dt><dd>@bookedCairo.ToString("d MMM · h:mm tt", culture)</dd></div>
+                <div><dt>@L["Visit fee"]</dt><dd>@Model.VisitFee.ToString("0.##", culture) @L["EGP"]</dd></div>
+            </dl>
+        </section>
+
+        @* ---------- Previous visits ---------- *@
+        <section class="mc-card">
+            <h2 class="mc-card__title mb-3">@L["Previous visits with you"]</h2>
+            @if (Model.PreviousVisits.Count == 0)
+            {
+                <p class="mc-empty">@L["This is the first visit."]</p>
+            }
+            <div class="rx-rows">
+                @foreach (var date in Model.PreviousVisits)
+                {
+                    <div class="rx-row rx-row--plain">
+                        <span class="rx-row__icon rx-row__icon--success"><i data-lucide="check" class="mc-icon-sm"></i></span>
+                        <div class="rx-row__body">
+                            <div class="rx-row__title">@date.ToString("d MMM yyyy", culture)</div>
+                            <div class="rx-row__sub">@L["Completed"]</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <div class="mc-alert mc-alert--info">
+            <i data-lucide="shield" class="mc-icon-sm"></i>
+            <p>@(Model.ShareMedicalProfile
+                ? L["You can view this record because sharing is on and you have an appointment. You can't edit another doctor's conditions or prescriptions."]
+                : L["Sharing is off: you see only the conditions and prescriptions you created."])</p>
+        </div>
+    </div>
+</div>
+
+@* ---------- Finish dialogs (Figma: DM01) ---------- *@
+@if (Model.CanPrescribe)
+{
+    foreach (var p in Model.Prescriptions.Where(x => x.IsMine && x.Status == PrescriptionStatus.Active))
+    {
+        <div class="modal fade mc-modal" id="finish-@p.PrescriptionId" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" asp-area="Doctor" asp-controller="Prescriptions" asp-action="Finish" method="post">
+                    <input type="hidden" name="appointmentId" value="@Model.AppointmentId" />
+                    <input type="hidden" name="prescriptionId" value="@p.PrescriptionId" />
+                    <div class="modal-header">
+                        <h3 class="modal-title">@L["Finish this prescription?"]</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mc-hint">@p.Diagnosis · @Model.PatientName</p>
+                        <ul class="rx-bullets">
+                            <li>@L["All its medicines will be set to Stopped."]</li>
+                            <li>@L["Future pending doses and medication reminders will be cancelled."]</li>
+                            <li>@L["Nothing is deleted — earlier doses stay as history."]</li>
+                            @if (p.TreatmentType == TreatmentType.NonChronic)
+                            {
+                                <li>@L["A non-chronic prescription is hidden 3 days after it is finished."]</li>
+                            }
+                        </ul>
+                        <div class="mc-alert mc-alert--warning mb-0">
+                            <i data-lucide="circle-alert" class="mc-icon-sm"></i>
+                            <p>@L["This action completes today's visit if it is the first action. Only the creating doctor can finish a prescription."]</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Keep active"]</button>
+                        <button type="submit" class="mc-btn rx-btn--danger">@L["Finish prescription"]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}
+
+@* ---------- Scan order dialog: on one of the doctor's prescriptions, notifies the patient (§8.6) ---------- *@
+@if (Model.CanPrescribe && myPrescriptions.Count > 0)
+{
+    <div class="modal fade mc-modal" id="scan-order" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" asp-area="Doctor" asp-controller="Prescriptions" asp-action="AddScanOrder" method="post">
+                <input type="hidden" name="AppointmentId" value="@Model.AppointmentId" />
+                <div class="modal-header">
+                    <h3 class="modal-title">@L["New scan order"]</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mc-field">
+                        <label class="mc-label" for="scan-prescription">@L["Prescription"]</label>
+                        <select class="mc-input" id="scan-prescription" name="PrescriptionId">
+                            @foreach (var p in myPrescriptions)
+                            {
+                                <option value="@p.PrescriptionId">@p.Diagnosis · @p.CreatedOn.ToString("d MMM yyyy", culture)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mc-field">
+                        <label class="mc-label" for="scan-type">@L["Type"]</label>
+                        <select class="mc-input" id="scan-type" name="ScanType" required>
+                            <option value="">@L["Choose type"]</option>
+                            <option value="@ScanType.Lab">@L["Lab test"]</option>
+                            <option value="@ScanType.Radiology">@L["Radiology"]</option>
+                        </select>
+                    </div>
+                    <div class="mc-field">
+                        <label class="mc-label" for="scan-name">@L["Name"]</label>
+                        <input class="mc-input" id="scan-name" name="ScanName" required placeholder="@L["e.g. Echocardiogram"]" />
+                    </div>
+                    <div class="mc-field mb-0">
+                        <label class="mc-label" for="scan-notes">@L["Notes (optional)"]</label>
+                        <textarea class="mc-input" id="scan-notes" name="Notes" rows="2"></textarea>
+                    </div>
+                    <p class="mc-hint mt-3 mb-0">@L["The patient is notified right away and uploads the result from their medical profile."]</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="mc-btn mc-btn--primary">@L["Send order"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@* ---------- Rename dialogs for the doctor's own conditions ---------- *@
+@foreach (var c in Model.Conditions.Where(x => x.IsMine))
+{
+    <div class="modal fade mc-modal" id="rename-@c.PatientConditionId" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" asp-controller="Prescriptions" asp-action="RenameCondition" method="post">
+                <input type="hidden" name="conditionId" value="@c.PatientConditionId" />
+                <input type="hidden" name="appointmentId" value="@Model.AppointmentId" />
+                <div class="modal-header">
+                    <h3 class="modal-title">@L["Edit condition"]</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mc-field mb-0">
+                        <label class="mc-label" for="name-@c.PatientConditionId">@L["Condition name"]</label>
+                        <input class="mc-input" id="name-@c.PatientConditionId" name="name" value="@c.Name" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="mc-btn mc-btn--primary">@L["Save"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+}
