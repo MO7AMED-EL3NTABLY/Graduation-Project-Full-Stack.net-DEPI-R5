@@ -1,0 +1,7 @@
+﻿@* One daily dose time - name set by prescriptions.js on submit (Medicines[i].Times[j]) *@
+@model TimeOnly?
+<span class="rx-time">
+    <i data-lucide="clock" class="mc-icon-sm"></i>
+    <input type="time" data-rx-time value="@(Model?.ToString("HH:mm", CultureInfo.InvariantCulture))" />
+    <button type="button" data-rx-remove aria-label="@L["Remove"]"><i data-lucide="x" class="mc-icon-sm"></i></button>
+</span>

@@ -1,0 +1,138 @@
+﻿@* Patient - Medications (Figma: P08): one day's doses by part of the day, the week strip, and Taken.
+   Dose logs are private to the patient (§8.5). *@
+@model MedicationDayDto
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    ViewData["Title"] = L["Medications"];
+    ViewData["Subtitle"] = L["Your dose schedule. Tap 'Taken' after each dose."];
+    var dateParam = Model.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var parts = new[]
+    {
+        (Key: "Morning", Icon: "sun", Doses: Model.Doses.Where(d => d.Time.Hour < 12).ToList()),
+        (Key: "Afternoon", Icon: "clock", Doses: Model.Doses.Where(d => d.Time.Hour >= 12 && d.Time.Hour < 17).ToList()),
+        (Key: "Night", Icon: "moon", Doses: Model.Doses.Where(d => d.Time.Hour >= 17).ToList())
+    };
+    var todayDoses = Model.Date == Model.Today ? Model.Doses : null;
+    var taken = todayDoses?.Count(d => d.Status == DoseLogStatus.Taken) ?? 0;
+    var total = todayDoses?.Count ?? 0;
+    var percent = total == 0 ? 0 : (int)Math.Round(100.0 * taken / total);
+    var channels = new List<string>();
+    if (Model.EmailReminders) channels.Add(L["Email"]);
+    if (Model.SmsReminders) channels.Add(L["SMS"]);
+    if (Model.InAppReminders) channels.Add(L["In-app"]);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/prescriptions.css" asp-append-version="true" />
+}
+
+<partial name="Accounts/_Flash" />
+
+<div class="mc-grid">
+    <div class="mc-stack">
+        @* ---------- Week strip ---------- *@
+        <section class="mc-card">
+            <div class="rx-week">
+                @foreach (var d in Model.WeekDays)
+                {
+                    <a class="rx-week__day @(d == Model.Date ? "is-selected" : "") @(d == Model.Today ? "is-today" : "")"
+                       asp-action="Index" asp-route-date="@d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                        <span class="rx-week__name">@d.ToString("ddd", culture)</span>
+                        <span class="rx-week__num">@d.Day</span>
+                        <span class="rx-week__dot @(Model.DaysWithDoses.Contains(d) ? "" : "is-empty")"></span>
+                    </a>
+                }
+            </div>
+        </section>
+
+        @if (Model.Doses.Count == 0)
+        {
+            <section class="mc-card"><p class="mc-empty">@L["No doses on this day."]</p></section>
+        }
+
+        @* ---------- Doses by part of the day ---------- *@
+        @foreach (var part in parts.Where(p => p.Doses.Count > 0))
+        {
+            <section class="mc-card">
+                <div class="mc-card__head justify-content-start">
+                    <span class="rx-row__icon rx-row__icon--warning"><i data-lucide="@part.Icon" class="mc-icon-sm"></i></span>
+                    <h2 class="mc-card__title">@L[part.Key]</h2>
+                </div>
+                <div class="rx-rows">
+                    @foreach (var dose in part.Doses)
+                    {
+                        var isTaken = dose.Status == DoseLogStatus.Taken;
+                        <div class="rx-row @(isTaken ? "rx-row--taken" : "")">
+                            <span class="rx-row__icon"><i data-lucide="pill" class="mc-icon-sm"></i></span>
+                            <div class="rx-row__body">
+                                <div class="rx-row__title">@dose.MedicineName @dose.Dose</div>
+                                <div class="rx-row__sub"><span class="mc-ltr">@dose.Time.ToString("h:mm tt", culture)</span> · @dose.Diagnosis</div>
+                            </div>
+                            @if (isTaken)
+                            {
+                                <span class="mc-badge mc-badge--success">@L["Taken"]</span>
+                            }
+                            else if (dose.CanMarkTaken)
+                            {
+                                <form asp-action="Taken" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@dose.MedicationDoseLogId" />
+                                    <input type="hidden" name="date" value="@dateParam" />
+                                    <button type="submit" class="mc-btn mc-btn--primary mc-btn--sm">@L["Mark taken"]</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="mc-badge mc-badge--neutral">@L["Upcoming"]</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="mc-stack">
+        @* ---------- Today ---------- *@
+        <section class="mc-card">
+            <h2 class="mc-card__title mb-3">@L["Today"]</h2>
+            @if (todayDoses is not null)
+            {
+                <div class="rx-progress">
+                    <div class="rx-progress__ring" style="--p:@percent"><span>@percent%</span></div>
+                    <div class="rx-row__title">@string.Format(L["{0} of {1} doses taken"].Value, taken, total)</div>
+                </div>
+            }
+            else
+            {
+                <a class="mc-btn mc-btn--soft mc-btn--sm" asp-action="Index">@L["Back to today"]</a>
+            }
+            <div class="mc-alert mc-alert--neutral mt-3 mb-0">
+                <i data-lucide="lock" class="mc-icon-sm"></i>
+                <p>@L["Only you can see your dose log — doctors can't."]</p>
+            </div>
+        </section>
+
+        @* ---------- Upcoming reminders (today) ---------- *@
+        @if (Model.Date == Model.Today)
+        {
+            <section class="mc-card">
+                <h2 class="mc-card__title mb-3">@L["Upcoming reminders"]</h2>
+                @if (Model.UpcomingToday.Count == 0)
+                {
+                    <p class="mc-empty">@L["No more reminders today."]</p>
+                }
+                <dl class="rx-summary__list">
+                    @foreach (var r in Model.UpcomingToday)
+                    {
+                        <div><dt><i data-lucide="bell" class="mc-icon-sm"></i> @r.MedicineName @r.Dose</dt><dd class="mc-ltr">@r.Time.ToString("h:mm tt", culture)</dd></div>
+                    }
+                </dl>
+                <p class="mc-hint mb-0">@L["Reminders:"] @(channels.Count > 0 ? string.Join(" · ", channels) : L["Off"].Value)</p>
+            </section>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+}

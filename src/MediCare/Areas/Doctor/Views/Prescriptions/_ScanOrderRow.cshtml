@@ -1,0 +1,13 @@
+﻿@* One lab test / scan row - names set by prescriptions.js on submit (ScanOrders[i].Field) *@
+@model ScanOrderInputViewModel
+<div class="rx-scan">
+    <span class="rx-row__icon rx-row__icon--warning"><i data-lucide="scan-line" class="mc-icon-sm"></i></span>
+    <select class="mc-input rx-scan__type" data-rx-scan="ScanType" aria-label="@L["Type"]">
+        <option value="" selected="@(Model.ScanType is null)">@L["Choose type"]</option>
+        <option value="@ScanType.Lab" selected="@(Model.ScanType == ScanType.Lab)">@L["Lab test"]</option>
+        <option value="@ScanType.Radiology" selected="@(Model.ScanType == ScanType.Radiology)">@L["Radiology"]</option>
+    </select>
+    <input class="mc-input" data-rx-scan="ScanName" value="@Model.ScanName" placeholder="@L["e.g. Echocardiogram"]" aria-label="@L["Name"]" />
+    <input class="mc-input" data-rx-scan="Notes" value="@Model.Notes" placeholder="@L["Notes (optional)"]" aria-label="@L["Notes (optional)"]" />
+    <button type="button" class="rx-icon-btn rx-icon-btn--danger" data-rx-remove aria-label="@L["Remove"]"><i data-lucide="trash-2" class="mc-icon-sm"></i></button>
+</div>
