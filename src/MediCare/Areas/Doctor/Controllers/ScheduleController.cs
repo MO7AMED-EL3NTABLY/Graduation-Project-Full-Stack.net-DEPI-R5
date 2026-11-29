@@ -11,27 +11,31 @@ using MVC.PL.ViewModels.Schedule;
 
 namespace MVC.PL.Areas.Doctor.Controllers
 {
-    // The doctor's weekly shifts
+    // The doctor's weekly shifts and extra shifts
     [Area("Doctor")]
     [Authorize(Roles = AppRoles.Doctor)]
     [AutoValidateAntiforgeryToken]
     public class ScheduleController : Controller
     {
         private readonly IShiftService _shifts;
+        private readonly IAdditionalShiftService _extras;
         private readonly IClinicService _clinics;
         private readonly UserManager<ApplicationUser> _users;
         private readonly IStringLocalizer<SharedResource> L;
 
-        public ScheduleController(IShiftService shifts, IClinicService clinics,
+        public ScheduleController(IShiftService shifts, IAdditionalShiftService extras, IClinicService clinics,
             UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> localizer)
         {
             _shifts = shifts;
+            _extras = extras;
             _clinics = clinics;
             _users = users;
             L = localizer;
         }
 
         private string DoctorId => _users.GetUserId(User)!;
+
+        // ---------- Weekly shifts ----------
 
         [HttpGet]
         public async Task<IActionResult> Index(Guid? id = null)
@@ -97,9 +101,80 @@ namespace MVC.PL.Areas.Doctor.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // ---------- Extra shifts ----------
+
+        [HttpGet]
+        public async Task<IActionResult> Additional(Guid? id = null)
+        {
+            var form = new AdditionalShiftFormViewModel();
+
+            if (id is not null)
+            {
+                var shift = await _extras.GetAsync(DoctorId, id.Value);
+                if (shift is null)
+                    return NotFound();
+
+                form = new AdditionalShiftFormViewModel
+                {
+                    Id = shift.AdditionalShiftId,
+                    ClinicId = shift.DoctorLocationId,
+                    Date = shift.ShiftDate,
+                    StartTime = shift.StartTime,
+                    EndTime = shift.EndTime,
+                    MaxPatients = shift.MaxPatients
+                };
+            }
+
+            return View(await BuildAdditionalPageAsync(form));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveAdditional([Bind(Prefix = "Form")] AdditionalShiftFormViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var input = new AdditionalShiftInputDto
+                {
+                    DoctorLocationId = model.ClinicId!.Value,
+                    ShiftDate = model.Date!.Value,
+                    StartTime = model.StartTime!.Value,
+                    EndTime = model.EndTime!.Value,
+                    MaxPatients = model.MaxPatients!.Value
+                };
+
+                var result = model.Id is null
+                    ? await _extras.CreateAsync(DoctorId, input)
+                    : await _extras.UpdateAsync(DoctorId, model.Id.Value, input);
+
+                if (result.Succeeded)
+                {
+                    this.Flash(L[model.Id is null ? "The shift was added." : "The shift was updated."]);
+                    return RedirectToAction(nameof(Additional));
+                }
+                ModelState.AddErrors(result, L);
+            }
+
+            return View(nameof(Additional), await BuildAdditionalPageAsync(model));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SetAdditionalActive(Guid id, bool isActive)
+        {
+            var result = await _extras.SetActiveAsync(DoctorId, id, isActive);
+            this.FlashResult(result, isActive ? "The shift was activated." : "The shift was deactivated.", L);
+            return RedirectToAction(nameof(Additional));
+        }
+
         private async Task<SchedulePageViewModel> BuildPageAsync(ShiftFormViewModel form) => new()
         {
             Items = await _shifts.GetAllAsync(DoctorId),
+            Clinics = await _clinics.GetAllAsync(DoctorId),
+            Form = form
+        };
+
+        private async Task<AdditionalShiftsPageViewModel> BuildAdditionalPageAsync(AdditionalShiftFormViewModel form) => new()
+        {
+            Items = await _extras.GetAllAsync(DoctorId),
             Clinics = await _clinics.GetAllAsync(DoctorId),
             Form = form
         };

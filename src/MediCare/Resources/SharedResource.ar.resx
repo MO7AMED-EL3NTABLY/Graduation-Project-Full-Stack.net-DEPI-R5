@@ -2278,4 +2278,25 @@
   <data name="Change to non-chronic" xml:space="preserve">
     <value>تحويل إلى غير مزمنة</value>
   </data>
+  <data name="Extra shifts" xml:space="preserve">
+    <value>الشيفتات الإضافية</value>
+  </data>
+  <data name="Manage your one-day extra shifts." xml:space="preserve">
+    <value>إدارة شيفتاتك الإضافية ليوم واحد.</value>
+  </data>
+  <data name="Add extra shift" xml:space="preserve">
+    <value>إضافة شيفت إضافي</value>
+  </data>
+  <data name="Edit extra shift" xml:space="preserve">
+    <value>تعديل الشيفت الإضافي</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Choose the date." xml:space="preserve">
+    <value>اختر التاريخ.</value>
+  </data>
+  <data name="Choose a date and time in the future." xml:space="preserve">
+    <value>اختر تاريخًا ووقتًا في المستقبل.</value>
+  </data>
 </root>
