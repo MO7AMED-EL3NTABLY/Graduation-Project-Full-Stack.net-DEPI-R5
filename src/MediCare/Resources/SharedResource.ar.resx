@@ -1502,6 +1502,170 @@
   <data name="We couldn't send the email. Please try again later." xml:space="preserve">
     <value>تعذّر إرسال البريد الإلكتروني. حاول مرة أخرى لاحقًا.</value>
   </data>
+	<data name="Manage the specialties doctors can choose." xml:space="preserve">
+    <value>إدارة التخصصات التي يمكن للأطباء اختيارها.</value>
+  </data>
+	<data name="Add specialty" xml:space="preserve">
+    <value>إضافة تخصص</value>
+  </data>
+	<data name="Name in English" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+	<data name="Name in Arabic" xml:space="preserve">
+    <value>الاسم بالعربية</value>
+  </data>
+	<data name="Doctors" xml:space="preserve">
+    <value>الأطباء</value>
+  </data>
+	
+	<data name="Inactive" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+	<data name="Activate" xml:space="preserve">
+    <value>تفعيل</value>
+  </data>
+	<data name="Deactivate" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+	<data name="Enter the specialty name in Arabic and English." xml:space="preserve">
+    <value>أدخل اسم التخصص بالعربية والإنجليزية.</value>
+  </data>
+	<data name="This specialty already exists." xml:space="preserve">
+    <value>هذا التخصص موجود بالفعل.</value>
+  </data>
+	<data name="Specialty not found." xml:space="preserve">
+    <value>التخصص غير موجود.</value>
+  </data>
+	<data name="The specialty was added." xml:space="preserve">
+    <value>تمت إضافة التخصص.</value>
+  </data>
+	<data name="The specialty was updated." xml:space="preserve">
+    <value>تم تحديث التخصص.</value>
+  </data>
+	<data name="Manage your clinics and visit fees." xml:space="preserve">
+    <value>إدارة عياداتك وأسعار الكشف.</value>
+  </data>
+	<data name="Add clinic" xml:space="preserve">
+    <value>إضافة عيادة</value>
+  </data>
+	<data name="Edit clinic" xml:space="preserve">
+    <value>تعديل العيادة</value>
+  </data>
+	<data name="Clinic name" xml:space="preserve">
+    <value>اسم العيادة</value>
+  </data>
+	<data name="Location type" xml:space="preserve">
+    <value>نوع المكان</value>
+  </data>
+	<data name="Clinic" xml:space="preserve">
+    <value>عيادة</value>
+  </data>
+	<data name="Hospital" xml:space="preserve">
+    <value>مستشفى</value>
+  </data>
+	<data name="City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+	<data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+	<data name="Visit fee (EGP)" xml:space="preserve">
+    <value>سعر الكشف (جنيه)</value>
+  </data>
+	
+	<data name="Deactivating this clinic cancels its upcoming bookings. Continue?" xml:space="preserve">
+    <value>إيقاف العيادة سيلغي حجوزاتها القادمة. هل تريد المتابعة؟</value>
+  </data>
+	<data name="The clinic was added." xml:space="preserve">
+    <value>تمت إضافة العيادة.</value>
+  </data>
+	<data name="The clinic was updated." xml:space="preserve">
+    <value>تم تحديث العيادة.</value>
+  </data>
+	<data name="The clinic was activated." xml:space="preserve">
+    <value>تم تفعيل العيادة.</value>
+  </data>
+	<data name="The clinic was deactivated." xml:space="preserve">
+    <value>تم إيقاف العيادة.</value>
+  </data>
+	<data name="Fill in all the clinic details." xml:space="preserve">
+    <value>أكمل جميع بيانات العيادة.</value>
+  </data>
+	<data name="Choose the location type." xml:space="preserve">
+    <value>اختر نوع المكان.</value>
+  </data>
+	<data name="Enter a valid visit fee." xml:space="preserve">
+    <value>أدخل سعر كشف صحيح.</value>
+  </data>
+	<data name="Clinic not found." xml:space="preserve">
+    <value>العيادة غير موجودة.</value>
+  </data>
+	<data name="The text is too long." xml:space="preserve">
+    <value>النص أطول من المسموح.</value>
+  </data>
+	<data name="Manage your weekly shifts." xml:space="preserve">
+    <value>إدارة مواعيدك الأسبوعية.</value>
+  </data>
+	<data name="Add shift" xml:space="preserve">
+    <value>إضافة شيفت</value>
+  </data>
+	<data name="Edit shift" xml:space="preserve">
+    <value>تعديل الشيفت</value>
+  </data>
+	<data name="Add a clinic first." xml:space="preserve">
+    <value>أضف عيادة أولاً.</value>
+  </data>
+	<data name="Choose a clinic." xml:space="preserve">
+    <value>اختر العيادة.</value>
+  </data>
+	<data name="Days" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+	<data name="Start time" xml:space="preserve">
+    <value>وقت البداية</value>
+  </data>
+	<data name="End time" xml:space="preserve">
+    <value>وقت النهاية</value>
+  </data>
+	<data name="Time" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+	<data name="Max patients" xml:space="preserve">
+    <value>أقصى عدد مرضى</value>
+  </data>
+	<data name="The shift was added." xml:space="preserve">
+    <value>تمت إضافة الشيفت.</value>
+  </data>
+	<data name="The shift was updated." xml:space="preserve">
+    <value>تم تحديث الشيفت.</value>
+  </data>
+	<data name="The shift was activated." xml:space="preserve">
+    <value>تم تفعيل الشيفت.</value>
+  </data>
+	<data name="The shift was deactivated." xml:space="preserve">
+    <value>تم إيقاف الشيفت.</value>
+  </data>
+	<data name="Enter the start and end time." xml:space="preserve">
+    <value>أدخل وقت البداية والنهاية.</value>
+  </data>
+	<data name="Enter a valid number of patients." xml:space="preserve">
+    <value>أدخل عدد مرضى صحيح.</value>
+  </data>
+	<data name="Shift not found." xml:space="preserve">
+    <value>الشيفت غير موجود.</value>
+  </data>
+	<data name="This shift has upcoming bookings and can't be edited." xml:space="preserve">
+    <value>لا يمكن تعديل هذا الشيفت لأن عليه حجوزات قادمة.</value>
+  </data>
+	<data name="Choose at least one day." xml:space="preserve">
+    <value>اختر يومًا واحدًا على الأقل.</value>
+  </data>
+	<data name="The end time must be after the start time." xml:space="preserve">
+    <value>يجب أن يكون وقت النهاية بعد وقت البداية.</value>
+  </data>
+	<data name="This shift overlaps another active shift." xml:space="preserve">
+    <value>هذا الموعد يتداخل مع شيفت آخر مفعّل.</value>
+    </data>
   <data name="Appointment not found." xml:space="preserve">
     <value>الموعد غير موجود.</value>
   </data>

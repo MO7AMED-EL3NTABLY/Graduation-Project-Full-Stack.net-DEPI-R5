@@ -74,6 +74,7 @@ namespace MVC.PL
             // Module 1 (Accounts): services + protected files outside wwwroot + SMS (Fake - written to the log)
             builder.Services.AddAccountsModule(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads"));
             builder.Services.AddSingleton<AccountFlowProtector>();
+            builder.Services.AddClinicsModule();
 
             // Module 4 (Prescriptions & Medical Profile)
             builder.Services.AddPrescriptionsModule();
