@@ -2299,4 +2299,55 @@
   <data name="Choose a date and time in the future." xml:space="preserve">
     <value>اختر تاريخًا ووقتًا في المستقبل.</value>
   </data>
+  <data name="Exceptions" xml:space="preserve">
+    <value>الاستثناءات</value>
+  </data>
+  <data name="Change or cancel a shift on one date." xml:space="preserve">
+    <value>غيّر أو ألغِ شيفت في يوم محدد.</value>
+  </data>
+  <data name="Add a shift first." xml:space="preserve">
+    <value>أضف شيفت أولاً.</value>
+  </data>
+  <data name="Add exception" xml:space="preserve">
+    <value>إضافة استثناء</value>
+  </data>
+  <data name="Choose a shift." xml:space="preserve">
+    <value>اختر الشيفت.</value>
+  </data>
+  <data name="Cancel this day" xml:space="preserve">
+    <value>إلغاء هذا اليوم</value>
+  </data>
+  <data name="Special hours" xml:space="preserve">
+    <value>مواعيد خاصة</value>
+  </data>
+  <data name="Bookings on a cancelled day are cancelled too." xml:space="preserve">
+    <value>حجوزات اليوم الملغي تُلغى أيضًا.</value>
+  </data>
+  <data name="Day cancelled" xml:space="preserve">
+    <value>اليوم ملغي</value>
+  </data>
+  <data name="Usual time" xml:space="preserve">
+    <value>الموعد المعتاد</value>
+  </data>
+  <data name="Delete this exception? The shift goes back to its usual hours." xml:space="preserve">
+    <value>حذف هذا الاستثناء؟ سيعود الشيفت لمواعيده المعتادة.</value>
+  </data>
+  <data name="Choose the exception type." xml:space="preserve">
+    <value>اختر نوع الاستثناء.</value>
+  </data>
+  <data name="This shift doesn't run on that day." xml:space="preserve">
+    <value>هذا الشيفت لا يعمل في ذلك اليوم.</value>
+  </data>
+  <data name="This shift already has an exception on that date." xml:space="preserve">
+    <value>هذا الشيفت له استثناء بالفعل في ذلك التاريخ.</value>
+  </data>
+  <data name="Exception not found." xml:space="preserve">
+    <value>الاستثناء غير موجود.</value>
+  </data>
+  <data name="The exception was added." xml:space="preserve">
+    <value>تمت إضافة الاستثناء.</value>
+  </data>
+  <data name="The exception was deleted." xml:space="preserve">
+    <value>تم حذف الاستثناء.</value>
+  </data>
 </root>

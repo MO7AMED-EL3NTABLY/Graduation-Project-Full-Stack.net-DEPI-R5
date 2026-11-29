@@ -6,12 +6,13 @@ using MVC.BLL.DTOs.Schedule;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Constants;
 using MVC.DAL.Entities.Accounts;
+using MVC.DAL.Enums;
 using MVC.PL.Security;
 using MVC.PL.ViewModels.Schedule;
 
 namespace MVC.PL.Areas.Doctor.Controllers
 {
-    // The doctor's weekly shifts and extra shifts
+    // The doctor's weekly shifts, extra shifts and exceptions
     [Area("Doctor")]
     [Authorize(Roles = AppRoles.Doctor)]
     [AutoValidateAntiforgeryToken]
@@ -19,15 +20,18 @@ namespace MVC.PL.Areas.Doctor.Controllers
     {
         private readonly IShiftService _shifts;
         private readonly IAdditionalShiftService _extras;
+        private readonly IShiftExceptionService _exceptions;
         private readonly IClinicService _clinics;
         private readonly UserManager<ApplicationUser> _users;
         private readonly IStringLocalizer<SharedResource> L;
 
-        public ScheduleController(IShiftService shifts, IAdditionalShiftService extras, IClinicService clinics,
+        public ScheduleController(IShiftService shifts, IAdditionalShiftService extras,
+            IShiftExceptionService exceptions, IClinicService clinics,
             UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> localizer)
         {
             _shifts = shifts;
             _extras = extras;
+            _exceptions = exceptions;
             _clinics = clinics;
             _users = users;
             L = localizer;
@@ -165,6 +169,50 @@ namespace MVC.PL.Areas.Doctor.Controllers
             return RedirectToAction(nameof(Additional));
         }
 
+        // ---------- Exceptions ----------
+
+        [HttpGet]
+        public async Task<IActionResult> Exceptions()
+        {
+            var form = new ShiftExceptionFormViewModel { ExceptionType = ShiftExceptionType.Blocked };
+            return View(await BuildExceptionsPageAsync(form));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveException([Bind(Prefix = "Form")] ShiftExceptionFormViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var input = new ShiftExceptionInputDto
+                {
+                    ShiftId = model.ShiftId!.Value,
+                    ExceptionDate = model.Date!.Value,
+                    ExceptionType = model.ExceptionType!.Value,
+                    StartTime = model.StartTime,
+                    EndTime = model.EndTime,
+                    Reason = model.Reason
+                };
+
+                var result = await _exceptions.CreateAsync(DoctorId, input);
+                if (result.Succeeded)
+                {
+                    this.Flash(L["The exception was added."]);
+                    return RedirectToAction(nameof(Exceptions));
+                }
+                ModelState.AddErrors(result, L);
+            }
+
+            return View(nameof(Exceptions), await BuildExceptionsPageAsync(model));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteException(Guid id)
+        {
+            var result = await _exceptions.DeleteAsync(DoctorId, id);
+            this.FlashResult(result, "The exception was deleted.", L);
+            return RedirectToAction(nameof(Exceptions));
+        }
+
         private async Task<SchedulePageViewModel> BuildPageAsync(ShiftFormViewModel form) => new()
         {
             Items = await _shifts.GetAllAsync(DoctorId),
@@ -176,6 +224,13 @@ namespace MVC.PL.Areas.Doctor.Controllers
         {
             Items = await _extras.GetAllAsync(DoctorId),
             Clinics = await _clinics.GetAllAsync(DoctorId),
+            Form = form
+        };
+
+        private async Task<ShiftExceptionsPageViewModel> BuildExceptionsPageAsync(ShiftExceptionFormViewModel form) => new()
+        {
+            Items = await _exceptions.GetAllAsync(DoctorId),
+            Shifts = await _shifts.GetAllAsync(DoctorId),
             Form = form
         };
     }
