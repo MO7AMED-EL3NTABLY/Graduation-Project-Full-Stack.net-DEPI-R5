@@ -1,0 +1,131 @@
+﻿@using MVC.BLL.DTOs.Chat
+@model ChatThreadDetailsDto?
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = L["Chats"];
+    var threads = ViewBag.Threads as IReadOnlyList<ChatThreadSummaryDto> ?? Array.Empty<ChatThreadSummaryDto>();
+    var areaName = ViewBag.AreaName as string ?? "Patient";
+}
+
+@if (TempData["ChatError"] is string err)
+{
+    <div class="alert alert-danger">@L[err]</div>
+}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="list-group">
+            @if (!threads.Any())
+            {
+                <div class="list-group-item text-muted text-center py-4">
+                    @L["No conversations yet. A chat opens after your first completed appointment."]
+                </div>
+            }
+            @foreach (var t in threads)
+            {
+                var isActive = Model?.ChatThreadId == t.ChatThreadId;
+                <a href="/@areaName/Chats?threadId=@t.ChatThreadId"
+                   class="list-group-item list-group-item-action @(isActive ? "active" : "")">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>@t.OtherPartyName</strong>
+                        @if (t.UnreadCount > 0)
+                        {
+                            <span class="badge bg-danger rounded-pill">@t.UnreadCount</span>
+                        }
+                    </div>
+                    <small class="d-block text-truncate opacity-75">@(t.LastMessagePreview ?? L["No messages yet"].Value)</small>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        @if (Model is null)
+        {
+            <div class="card p-4 text-center text-muted">@L["Select a conversation to start messaging."]</div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-header fw-bold">@Model.OtherPartyName</div>
+                <div id="chatMessages" class="card-body" style="max-height: 420px; overflow-y: auto;">
+                    @foreach (var m in Model.Messages)
+                    {
+                        <div class="mb-2 d-flex @(m.IsMine ? "justify-content-end" : "justify-content-start")">
+                            <div class="p-2 rounded border @(m.IsMine ? "bg-primary text-white" : "bg-light")" style="max-width: 75%;">
+                                @if (!string.IsNullOrWhiteSpace(m.Text))
+                                {
+                                    <div>@m.Text</div>
+                                }
+                                @if (m.HasAttachment)
+                                {
+                                    <div class="mt-1">
+                                        <a href="/@areaName/Chats/Attachment?messageId=@m.ChatMessageId"
+                                           class="@(m.IsMine ? "text-white" : "text-primary") text-decoration-underline">
+                                            @m.OriginalFileName
+                                        </a>
+                                    </div>
+                                }
+                                <small class="d-block opacity-75 mt-1">
+                                    @m.SentAtUtc.ToLocalTime().ToString("HH:mm")
+                                    @if (m.IsMine)
+                                    {
+                                        <span class="read-indicator"> • @(m.IsRead ? L["Read"] : L["Sent"])</span>
+                                    }
+                                </small>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.CanSend)
+                {
+                    <form method="post" action="/@areaName/Chats/Send" enctype="multipart/form-data" class="card-footer d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="threadId" value="@Model.ChatThreadId" />
+                        <input type="text" name="text" class="form-control" placeholder="@L["Type a message..."]" />
+                        <input type="file" name="attachment" class="form-control" style="max-width: 210px;" accept=".pdf,.jpg,.jpeg,.png" />
+                        <button type="submit" class="btn btn-primary">@L["Send"]</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="card-footer text-muted text-center">
+                        @L["Messaging is disabled because one of the accounts is inactive."]
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model is not null)
+{
+    @section Scripts {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+        <script>
+            (function () {
+                if (typeof signalR === "undefined") return;
+                const threadId = "@Model.ChatThreadId";
+                const connection = new signalR.HubConnectionBuilder()
+                    .withUrl("/hubs/chat")
+                    .withAutomaticReconnect()
+                    .build();
+
+                connection.on("ReceiveMessage", function () {
+                    window.location.reload();
+                });
+
+                connection.on("MessagesRead", function () {
+                    document.querySelectorAll(".read-indicator").forEach(el => {
+                        el.textContent = " • @L["Read"]";
+                    });
+                });
+
+                connection.start()
+                    .then(() => connection.invoke("JoinThread", threadId))
+                    .catch(err => console.warn("SignalR connection error:", err));
+            })();
+        </script>
+    }
+}

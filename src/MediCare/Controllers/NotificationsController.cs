@@ -36,7 +36,7 @@ namespace MVC.PL.Controllers
                 CurrentArea = GetCurrentArea()
             };
 
-            return View(vm);
+            return View("~/Views/Notifications/Index.cshtml", vm);
         }
 
         [HttpPost("MarkAsRead/{id:guid}")]
@@ -75,7 +75,7 @@ namespace MVC.PL.Controllers
                 }).ToList()
             };
 
-            return View(vm);
+            return View("~/Views/Notifications/Preferences.cshtml", vm);
         }
 
         [HttpPost("Preferences")]
