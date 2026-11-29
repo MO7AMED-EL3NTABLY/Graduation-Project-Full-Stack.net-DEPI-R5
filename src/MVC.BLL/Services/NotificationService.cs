@@ -267,5 +267,27 @@ namespace MVC.BLL.Services
                 row.IsEnabled = isEnabled;
             }
         }
+
+        public async Task<bool> MarkAsUnreadAsync(
+    Guid notificationId,
+    string userId,
+    CancellationToken cancellationToken = default)
+        {
+            var notification = await _dbContext.Notifications
+                .FirstOrDefaultAsync(
+                    n => n.NotificationId == notificationId && n.UserId == userId && n.InAppEnabled,
+                    cancellationToken);
+
+            if (notification is null)
+                return false;
+
+            if (notification.IsRead)
+            {
+                notification.IsRead = false;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            return true;
+        }
     }
 }

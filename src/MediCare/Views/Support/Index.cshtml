@@ -6,52 +6,80 @@
     var supportPhone = ViewBag.SupportPhone as string ?? "";
     var supportEmail = ViewBag.SupportEmail as string ?? "";
     var currentArea = ViewBag.CurrentArea as string ?? "Patient";
+    var culture = CultureInfo.CurrentUICulture;
+
+    string FormatTime(DateTimeOffset utc)
+    {
+        var local = utc.ToLocalTime();
+        var t = local.ToString("hh:mm tt", culture);
+        return local.Date == DateTimeOffset.Now.Date ? $"{L["Today"]} • {t}" : $"{local.ToString("dd MMM", culture)} • {t}";
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
 }
 
 @if (TempData["SupportError"] is string err)
 {
-    <div class="alert alert-danger">@L[err]</div>
+    <div class="alert alert-danger rounded-3">@L[err]</div>
 }
 
 <div class="row g-3 mb-4">
     <div class="col-md-6">
-        <div class="card p-3">
-            <div class="fw-bold mb-1">@L["Call Us"]</div>
-            <a href="tel:@supportPhone" class="text-decoration-none">@supportPhone</a>
+        <div class="mc-comm-card p-3 d-flex align-items-center gap-3">
+            <div class="mc-notif-icon"><i data-lucide="phone" class="mc-icon"></i></div>
+            <div>
+                <div class="fw-bold">@L["Call Us"]</div>
+                <a href="tel:@supportPhone" class="text-muted small">@supportPhone</a>
+            </div>
         </div>
     </div>
     <div class="col-md-6">
-        <div class="card p-3">
-            <div class="fw-bold mb-1">@L["Email Us"]</div>
-            <a href="mailto:@supportEmail" class="text-decoration-none">@supportEmail</a>
+        <div class="mc-comm-card p-3 d-flex align-items-center gap-3">
+            <div class="mc-notif-icon"><i data-lucide="mail" class="mc-icon"></i></div>
+            <div>
+                <div class="fw-bold">@L["Email Us"]</div>
+                <a href="mailto:@supportEmail" class="text-muted small">@supportEmail</a>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-header fw-bold">@L["Contact Us via App"]</div>
-    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+<div class="mc-comm-card mc-chat-panel" style="min-height: 480px;">
+    <div class="mc-chat-header">
+        <div class="mc-avatar-circle"><i data-lucide="headphones" class="mc-icon"></i></div>
+        <div>
+            <div class="fw-bold">@L["Contact Us via App"]</div>
+            <small class="text-muted">@L["MediCare Support"]</small>
+        </div>
+    </div>
+
+    <div class="mc-chat-body">
         @if (!Model.Messages.Any())
         {
-            <div class="text-muted text-center py-4">
+            <div class="m-auto text-center text-muted py-4">
                 @L["Send us a message and our support team will reply here."]
             </div>
         }
         @foreach (var m in Model.Messages)
         {
-            <div class="mb-2 d-flex @(m.IsFromAdmin ? "justify-content-start" : "justify-content-end")">
-                <div class="p-2 rounded border @(m.IsFromAdmin ? "bg-light" : "bg-primary text-white")" style="max-width: 75%;">
-                    <small class="d-block fw-bold opacity-75">@(m.IsFromAdmin ? L["MediCare Support"].Value : m.SenderName)</small>
+            <div class="mc-msg-row @(m.IsFromAdmin ? "is-other" : "is-mine")">
+                <div class="mc-bubble">
+                    <div class="small fw-bold opacity-75 mb-1">@(m.IsFromAdmin ? L["MediCare Support"].Value : m.SenderName)</div>
                     <div>@m.Text</div>
-                    <small class="d-block opacity-75 mt-1">@m.SentAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+                    <div class="mc-bubble-meta"><span>@FormatTime(m.SentAtUtc)</span></div>
                 </div>
             </div>
         }
     </div>
-    <form method="post" action="/@currentArea/Support/Send" class="card-footer d-flex gap-2">
+
+    <form method="post" action="/@currentArea/Support/Send" class="mc-chat-composer">
         @Html.AntiForgeryToken()
         <input type="hidden" name="conversationId" value="@Model.SupportConversationId" />
-        <input type="text" name="text" class="form-control" placeholder="@L["Write your message to support..."]" required />
-        <button type="submit" class="btn btn-primary">@L["Send"]</button>
+        <input type="text" name="text" class="mc-chat-input" placeholder="@L["Write your message to support..."]" required />
+        <button type="submit" class="mc-btn-teal">
+            <i data-lucide="send" class="mc-icon-sm"></i>
+            <span>@L["Send"]</span>
+        </button>
     </form>
 </div>

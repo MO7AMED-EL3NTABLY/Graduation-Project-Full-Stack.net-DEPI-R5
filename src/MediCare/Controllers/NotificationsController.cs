@@ -55,6 +55,21 @@ namespace MVC.PL.Controllers
             return Redirect($"/{GetCurrentArea()}/Notifications");
         }
 
+        [HttpPost("MarkAsUnread/{id:guid}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkAsUnread(Guid id, CancellationToken cancellationToken = default)
+        {
+            await _notificationService.MarkAsUnreadAsync(id, GetUserId(), cancellationToken);
+            return Redirect($"/{GetCurrentArea()}/Notifications");
+        }
+
+        [HttpGet("UnreadCount")]
+        public async Task<IActionResult> UnreadCount(CancellationToken cancellationToken = default)
+        {
+            var count = await _notificationService.GetUnreadCountAsync(GetUserId(), cancellationToken);
+            return Json(new { count });
+        }
+
         [HttpGet("Preferences")]
         public async Task<IActionResult> Preferences(CancellationToken cancellationToken = default)
         {

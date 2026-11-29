@@ -1,53 +1,115 @@
-﻿@model MVC.PL.ViewModels.Notifications.NotificationsIndexViewModel
+﻿@using MVC.DAL.Enums
+@model MVC.PL.ViewModels.Notifications.NotificationsIndexViewModel
 @{
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
     ViewData["Title"] = L["Notifications"];
     ViewData["Subtitle"] = L["Stay updated with your latest alerts"];
+    var culture = CultureInfo.CurrentUICulture;
+
+    string FormatSmartTime(DateTimeOffset utc)
+    {
+        var local = utc.ToLocalTime();
+        var today = DateTimeOffset.Now.Date;
+        var timePart = local.ToString("hh:mm tt", culture);
+        if (local.Date == today) return $"{L["Today"]} • {timePart}";
+        if (local.Date == today.AddDays(-1)) return $"{L["Yesterday"]} • {timePart}";
+        return $"{local.ToString("dd MMM", culture)} • {timePart}";
+    }
+
+    string EventIcon(NotificationEventType type) => type switch
+    {
+        NotificationEventType.AppointmentConfirmed or NotificationEventType.AppointmentCancelled or NotificationEventType.AppointmentReminder => "calendar",
+        NotificationEventType.MedicationReminder or NotificationEventType.PrescriptionExpiring => "pill",
+        NotificationEventType.ScanOrderCreated => "file-text",
+        NotificationEventType.ChatMessageReceived => "message-circle",
+        NotificationEventType.SupportMessageReceived => "headphones",
+        _ => "bell"
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <span class="badge bg-primary">@L["Unread"]: @Model.UnreadCount</span>
+<div class="mc-notif-toolbar">
+    <div class="mc-notif-pill">
+        <span class="mc-notif-dot"></span>
+        <span>@L["Unread"]: @Model.UnreadCount</span>
     </div>
-    <div class="d-flex gap-2">
-        <a href="/@Model.CurrentArea/Notifications/Preferences" class="btn btn-outline-secondary btn-sm">
-            @L["Notification settings"]
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/@Model.CurrentArea/Notifications/Preferences" class="mc-btn-ghost">
+            <i data-lucide="sliders" class="mc-icon-sm"></i>
+            <span>@L["Notification settings"]</span>
         </a>
         @if (Model.UnreadCount > 0)
         {
             <form method="post" action="/@Model.CurrentArea/Notifications/MarkAllAsRead">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-primary btn-sm">@L["Mark all as read"]</button>
+                <button type="submit" class="mc-btn-teal">
+                    <i data-lucide="check-check" class="mc-icon-sm"></i>
+                    <span>@L["Mark all as read"]</span>
+                </button>
             </form>
         }
     </div>
 </div>
 
-@if (!Model.Items.Any())
-{
-    <div class="alert alert-light border text-center py-4">
-        @L["No notifications yet."]
-    </div>
-}
-else
-{
-    <div class="list-group">
+<div class="mc-comm-card">
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i data-lucide="bell-off" class="mb-2" style="width:36px;height:36px;opacity:.5;"></i>
+            <div>@L["No notifications yet."]</div>
+        </div>
+    }
+    else
+    {
         @foreach (var item in Model.Items)
         {
-            <div class="list-group-item d-flex justify-content-between align-items-start @(item.IsRead ? "" : "list-group-item-light fw-semibold")">
-                <div>
-                    <div class="mb-1">@item.Title</div>
-                    <p class="mb-1 text-muted small">@item.Body</p>
-                    <small class="text-secondary">@item.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+            <div class="mc-notif-item @(item.IsRead ? "" : "is-unread")">
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="mc-notif-icon">
+                        <i data-lucide="@EventIcon(item.EventType)" class="mc-icon"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="@(item.IsRead ? "fw-medium" : "fw-bold")">@item.Title</span>
+                            @if (!item.IsRead)
+                            {
+                                <span class="mc-notif-dot"></span>
+                            }
+                        </div>
+                        <p class="mb-1 text-muted" style="font-size:14px;">@item.Body</p>
+                        <span class="mc-notif-time">
+                            <i data-lucide="clock" style="width:13px;height:13px;"></i>
+                            @FormatSmartTime(item.CreatedAtUtc)
+                        </span>
+                    </div>
                 </div>
-                @if (!item.IsRead)
-                {
-                    <form method="post" action="/@Model.CurrentArea/Notifications/MarkAsRead/@item.NotificationId">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-sm btn-outline-primary">@L["Mark as read"]</button>
-                    </form>
-                }
+
+                <div class="flex-shrink-0">
+                    @if (!item.IsRead)
+                    {
+                        <form method="post" action="/@Model.CurrentArea/Notifications/MarkAsRead/@item.NotificationId">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="mc-btn-ghost" title="@L["Mark as read"]">
+                                <i data-lucide="mail-open" class="mc-icon-sm"></i>
+                                <span>@L["Mark as read"]</span>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" action="/@Model.CurrentArea/Notifications/MarkAsUnread/@item.NotificationId">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="mc-btn-ghost" title="@L["Mark as unread"]">
+                                <i data-lucide="mail" class="mc-icon-sm"></i>
+                                <span>@L["Mark as unread"]</span>
+                            </button>
+                        </form>
+                    }
+                </div>
             </div>
         }
-    </div>
-}
+    }
+</div>

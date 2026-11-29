@@ -39,12 +39,27 @@
                 <div class="mc-topbar__actions">
                     <partial name="_LanguageSwitch" />
 
-                    @* The admin receives no notifications, so there is no bell *@
                     @if (area != AppRoles.Admin)
                     {
-                        <a class="mc-icon-btn" href="/@area/Notifications" aria-label="@L["Notifications"]">
+                        <a class="mc-icon-btn" style="position:relative;" href="/@area/Notifications" aria-label="@L["Notifications"]" id="mcBellLink">
                             <i data-lucide="bell" class="mc-icon"></i>
+                            <span id="mcBellBadge"
+                                  style="display:none; position:absolute; top:-4px; inset-inline-end:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#e5484d; color:#fff; font-size:11px; font-weight:700; line-height:18px; text-align:center;">
+                            </span>
                         </a>
+                        <script>
+                                                (function () {
+                                                    fetch('/@area/Notifications/UnreadCount')
+                                                        .then(r => r.ok ? r.json() : null)
+                                                        .then(data => {
+                                                            const b = document.getElementById('mcBellBadge');
+                                                            if (b && data && data.count > 0) {
+                                                                b.textContent = data.count > 99 ? '99+' : data.count;
+                                                                b.style.display = 'inline-block';
+                                                            }
+                                                        }).catch(() => {});
+                                                })();
+                        </script>
                     }
 
                     <div class="mc-user">

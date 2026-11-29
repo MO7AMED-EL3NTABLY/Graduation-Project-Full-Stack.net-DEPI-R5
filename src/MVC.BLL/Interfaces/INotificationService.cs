@@ -52,5 +52,6 @@ namespace MVC.BLL.Interfaces
             bool isDoctor,
             IReadOnlyList<NotificationPreferenceDto> preferences,
             CancellationToken cancellationToken = default);
+        Task<bool> MarkAsUnreadAsync(Guid notificationId, string userId, CancellationToken cancellationToken = default);
     }
 }
