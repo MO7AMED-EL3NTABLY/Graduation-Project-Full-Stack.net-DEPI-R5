@@ -28,6 +28,12 @@ namespace MVC.PL
             // الإشعارات - Module 6
             builder.Services.AddScoped<MVC.BLL.Interfaces.INotificationService, MVC.BLL.Services.NotificationService>();
 
+            builder.Services.AddScoped<MVC.BLL.Interfaces.IReminderService, MVC.BLL.Services.ReminderService>();
+            builder.Services.AddSingleton<MVC.BLL.Interfaces.IMediCareEmailSender, MVC.BLL.Services.DevNotificationChannelSenders>();
+            builder.Services.AddSingleton<MVC.BLL.Interfaces.IMediCareSmsSender, MVC.BLL.Services.DevNotificationChannelSenders>();
+            builder.Services.AddHostedService<MVC.PL.BackgroundServices.ReminderWorker>();
+            builder.Services.AddHostedService<MVC.PL.BackgroundServices.NotificationDeliveryWorker>();
+
             // Identity - المستخدمين والـ Roles (Patient, Doctor, Admin)
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
