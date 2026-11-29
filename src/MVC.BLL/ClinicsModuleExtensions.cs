@@ -15,6 +15,7 @@ namespace MVC.BLL
             services.AddScoped<IClinicService, ClinicService>();
             services.AddScoped<IShiftService, ShiftService>();
             services.AddScoped<IAdditionalShiftService, AdditionalShiftService>();
+            services.AddScoped<IShiftExceptionService, ShiftExceptionService>();
             return services;
         }
     }

@@ -153,11 +153,24 @@ namespace MVC.BLL.Services.Schedule
                 return true;
 
             var day = date.DayOfWeek;
-            return await _db.Shifts.AnyAsync(s => s.IsActive && !s.IsDeleted
-                && !s.DoctorLocation.IsDeleted
-                && s.DoctorLocation.DoctorId == doctorId
-                && s.ShiftDays.Any(d => d.DayOfWeek == day)
-                && s.StartTime < end && start < s.EndTime);
+            var weekly = await _db.Shifts
+    .Where(s => s.IsActive && !s.IsDeleted
+        && !s.DoctorLocation.IsDeleted
+        && s.DoctorLocation.DoctorId == doctorId
+        && s.ShiftDays.Any(d => d.DayOfWeek == day))
+    .Select(s => new
+    {
+        s.StartTime,
+        s.EndTime,
+        Exception = s.ShiftExceptions.FirstOrDefault(e => e.ExceptionDate == date)
+    })
+    .ToListAsync();
+
+            // A blocked shift is free that day, and special hours replace the usual ones
+            return weekly.Any(s =>
+                s.Exception?.ExceptionType != ShiftExceptionType.Blocked
+                && (s.Exception?.StartTime ?? s.StartTime) < end
+                && start < (s.Exception?.EndTime ?? s.EndTime));
         }
 
         private static DateTime CairoNow()

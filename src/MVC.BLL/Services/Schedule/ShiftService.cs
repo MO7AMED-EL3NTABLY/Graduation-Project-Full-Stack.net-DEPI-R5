@@ -171,7 +171,22 @@ namespace MVC.BLL.Services.Schedule
                 .Select(s => s.ShiftDate)
                 .ToListAsync();
 
-            return extraDates.Any(date => days.Contains(date.DayOfWeek));
+            if (extraDates.Any(date => days.Contains(date.DayOfWeek)))
+                return true;
+
+            // Special hours set on a coming date by one of the other shifts
+            var specialDates = await _db.ShiftExceptions
+                .Where(e => e.ExceptionDate >= today
+                    && e.ExceptionType == ShiftExceptionType.SpecialWorkingHours
+                    && e.ShiftId != ignoreShiftId
+                    && e.Shift.IsActive && !e.Shift.IsDeleted
+                    && !e.Shift.DoctorLocation.IsDeleted
+                    && e.Shift.DoctorLocation.DoctorId == doctorId
+                    && e.StartTime < end && start < e.EndTime)
+                .Select(e => e.ExceptionDate)
+                .ToListAsync();
+
+            return specialDates.Any(date => days.Contains(date.DayOfWeek));
         }
 
         private Task<bool> HasUpcomingBookingsAsync(Guid shiftId)
