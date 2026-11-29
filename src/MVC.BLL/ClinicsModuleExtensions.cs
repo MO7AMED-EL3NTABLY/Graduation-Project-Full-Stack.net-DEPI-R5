@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MVC.BLL.Interfaces;
+using MVC.BLL.Services.Clinics;
 using MVC.BLL.Services.Specialties;
 
 namespace MVC.BLL
@@ -10,6 +11,7 @@ namespace MVC.BLL
         public static IServiceCollection AddClinicsModule(this IServiceCollection services)
         {
             services.AddScoped<ISpecialtyService, SpecialtyService>();
+            services.AddScoped<IClinicService, ClinicService>();
             return services;
         }
     }
