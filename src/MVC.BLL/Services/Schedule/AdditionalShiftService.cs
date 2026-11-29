@@ -89,6 +89,9 @@ namespace MVC.BLL.Services.Schedule
             if (shift is null)
                 return ServiceResult.Fail("Shift not found.");
 
+            if (isActive && await _db.VacationDays.AnyAsync(v => v.DoctorId == doctorId
+                && v.StartDate <= shift.ShiftDate && shift.ShiftDate <= v.EndDate))
+                return ServiceResult.Fail("You are on vacation on that date.");
             if (isActive && await OverlapsAsync(doctorId, shift.ShiftDate, shift.StartTime, shift.EndTime, additionalShiftId))
                 return ServiceResult.Fail("This shift overlaps another active shift.");
 
@@ -135,6 +138,9 @@ namespace MVC.BLL.Services.Schedule
             if (input.MaxPatients < 1 || input.MaxPatients > MaxPatientsLimit)
                 return "Enter a valid number of patients.";
 
+            if (await _db.VacationDays.AnyAsync(v => v.DoctorId == doctorId
+                && v.StartDate <= input.ShiftDate && input.ShiftDate <= v.EndDate))
+                return "You are on vacation on that date.";
             if (await OverlapsAsync(doctorId, input.ShiftDate, input.StartTime, input.EndTime, ignoreId))
                 return "This shift overlaps another active shift.";
 

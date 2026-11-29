@@ -89,6 +89,9 @@ namespace MVC.BLL.Services.Schedule
                 if (input.ExceptionDate.ToDateTime(start) <= CairoNow())
                     return ServiceResult.Fail("Choose a date and time in the future.");
 
+                if (await _db.VacationDays.AnyAsync(v => v.DoctorId == doctorId && v.StartDate <= input.ExceptionDate && input.ExceptionDate <= v.EndDate))
+                    return ServiceResult.Fail("You are on vacation on that date.");
+
                 if (await OverlapsAsync(doctorId, input.ExceptionDate, start, end, shift.ShiftId))
                     return ServiceResult.Fail("This shift overlaps another active shift.");
             }
