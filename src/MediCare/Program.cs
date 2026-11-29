@@ -62,6 +62,10 @@ namespace MVC.PL
             builder.Services.AddAccountsModule(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads"));
             builder.Services.AddSingleton<AccountFlowProtector>();
 
+            // Module 4 (Prescriptions & Medical Profile)
+            builder.Services.AddPrescriptionsModule();
+            builder.Services.AddHostedService<MVC.PL.Workers.PrescriptionLifecycleWorker>(); // Medicine/prescription end + PrescriptionExpiring
+
             // Email:
             // - Smtp section exists (User Secrets / environment) -> real SMTP, and every setting is validated at startup
             // - No Smtp section + Development -> Fake sender that writes the message (and its link) to the log

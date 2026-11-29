@@ -1,0 +1,190 @@
+﻿@* Patient - Prescriptions (Figma: P07): own prescriptions from every doctor, read only.
+   "Ask AI" belongs to Module 8; uploading scan results is done on the Medical profile page. *@
+@model PatientPrescriptionsPageDto
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var isAr = culture.TwoLetterISOLanguageName == "ar";
+    var cairo = MVC.BLL.Common.CairoTime.Zone;
+    string Day(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, cairo).ToString("d MMM", culture);
+    ViewData["Title"] = L["Prescriptions"];
+    ViewData["Subtitle"] = L["Prescriptions from your doctors and their scan orders."];
+    var tab = ViewData["Tab"] as string ?? "active";
+    var rows = tab == "finished" ? Model.Finished : Model.Active;
+    var s = Model.Selected;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/prescriptions.css" asp-append-version="true" />
+}
+
+<div class="rx-split">
+    @* ---------- List ---------- *@
+    <div class="mc-stack">
+        <div class="rx-tabs">
+            <a class="rx-tabs__item @(tab == "active" ? "is-active" : "")" asp-action="Index" asp-route-tab="active">@L["Active"] (@Model.Active.Count)</a>
+            <a class="rx-tabs__item @(tab == "finished" ? "is-active" : "")" asp-action="Index" asp-route-tab="finished">@L["Finished"] (@Model.Finished.Count)</a>
+        </div>
+
+        @if (rows.Count == 0)
+        {
+            <p class="mc-empty">@L["No prescriptions yet."]</p>
+        }
+        @foreach (var r in rows)
+        {
+            <a class="rx-card @(s?.PrescriptionId == r.PrescriptionId ? "is-selected" : "")" asp-action="Index" asp-route-id="@r.PrescriptionId" asp-route-tab="@tab">
+                <div class="rx-card__top">
+                    <span class="rx-row__icon"><i data-lucide="file-text" class="mc-icon-sm"></i></span>
+                    <div class="rx-row__body">
+                        <div class="rx-row__title">@r.Diagnosis</div>
+                        <div class="rx-row__sub">@L["Dr."] @r.DoctorName</div>
+                    </div>
+                </div>
+                <div class="rx-card__foot">
+                    <span class="mc-badge @(r.TreatmentType == TreatmentType.Chronic ? "mc-badge--success" : "mc-badge--warning")">
+                        @(r.TreatmentType == TreatmentType.Chronic ? L["Chronic"] : L["Non-chronic"])
+                    </span>
+                    <span class="rx-row__sub">
+                        @if (r.Status == PrescriptionStatus.Active && r.LastDoseAtUtc is DateTimeOffset end)
+                        {
+                            @string.Format(L["Ends {0}"].Value, Day(end))
+                        }
+                        else if (r.VisibleUntilUtc is DateTimeOffset hide)
+                        {
+                            @string.Format(L["Removed {0}"].Value, Day(hide))
+                        }
+                        else if (r.FinishedAtUtc is DateTimeOffset done)
+                        {
+                            @string.Format(L["Finished {0}"].Value, Day(done))
+                        }
+                    </span>
+                </div>
+            </a>
+        }
+    </div>
+
+    @* ---------- Selected prescription ---------- *@
+    <div class="mc-stack">
+        @if (s is null)
+        {
+            <section class="mc-card"><p class="mc-empty">@L["Your prescriptions will appear here after your visits."]</p></section>
+        }
+        else
+        {
+            <section class="mc-card">
+                <div class="mc-card__head align-items-start">
+                    <div>
+                        <h2 class="rx-title">@s.Diagnosis</h2>
+                        <p class="mc-card__subtitle">
+                            @L["Dr."] @s.DoctorName · @(isAr ? s.SpecialtyAr : s.SpecialtyEn) · @string.Format(L["Created {0}"].Value, s.CreatedOn.ToString("d MMM yyyy", culture))
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="mc-badge @(s.TreatmentType == TreatmentType.Chronic ? "mc-badge--success" : "mc-badge--warning")">@(s.TreatmentType == TreatmentType.Chronic ? L["Chronic"] : L["Non-chronic"])</span>
+                        <span class="mc-badge @(s.Status == PrescriptionStatus.Active ? "mc-badge--success" : "mc-badge--neutral")">@L[s.Status.ToString()]</span>
+                    </div>
+                </div>
+
+                <div class="rx-box">
+                    <div class="rx-box__label">@L["Diagnosis"]</div>
+                    <p>@s.Diagnosis</p>
+                    <div class="rx-box__label">@L["Complaint"]</div>
+                    <p>@s.Complaint</p>
+                    @if (!string.IsNullOrEmpty(s.TreatmentNotes))
+                    {
+                        <div class="rx-box__label">@L["Treatment notes"]</div>
+                        <p>@s.TreatmentNotes</p>
+                    }
+                </div>
+                @if (s.VisibleUntilUtc is DateTimeOffset hideOn)
+                {
+                    <div class="mc-alert mc-alert--warning mt-3 mb-0">
+                        <i data-lucide="clock" class="mc-icon-sm"></i>
+                        <p>@string.Format(L["This prescription will be removed from the site on {0}."].Value, Day(hideOn))</p>
+                    </div>
+                }
+            </section>
+
+            <section class="mc-card">
+                <div class="mc-card__head"><h2 class="mc-card__title">@L["Medicines"]</h2></div>
+                @if (s.Medicines.Count == 0)
+                {
+                    <p class="mc-empty">@L["No medicines in this prescription."]</p>
+                }
+                else
+                {
+                    <div class="mc-table-wrap">
+                        <table class="mc-table">
+                            <thead>
+                                <tr>
+                                    <th>@L["Medicine"]</th>
+                                    <th>@L["Dose"]</th>
+                                    <th>@L["Times"]</th>
+                                    <th>@L["Duration"]</th>
+                                    <th>@L["Status"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var m in s.Medicines)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="rx-row__title">@m.MedicineName</div>
+                                            <div class="rx-row__sub">@m.Instructions</div>
+                                        </td>
+                                        <td>@m.Dose</td>
+                                        <td class="mc-ltr">@string.Join(" · ", m.Times.Select(t => t.ToString("h:mm tt", culture)))</td>
+                                        <td>@string.Format(L["{0} days"].Value, m.DurationDays)</td>
+                                        <td><span class="mc-badge @(m.Status == PrescriptionMedicineStatus.Active ? "mc-badge--success" : "mc-badge--neutral")">@L[m.Status.ToString()]</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mc-hint mt-3 mb-0"><i data-lucide="lock" class="mc-icon-sm"></i> @L["Times and duration are set by your doctor and can't be changed."]</p>
+                }
+            </section>
+
+            <section class="mc-card">
+                <div class="mc-card__head"><h2 class="mc-card__title">@L["Scan orders"]</h2></div>
+                @if (s.ScanOrders.Count == 0)
+                {
+                    <p class="mc-empty">@L["No scan orders in this prescription."]</p>
+                }
+                <div class="rx-rows">
+                    @foreach (var o in s.ScanOrders)
+                    {
+                        <div class="rx-scan-order">
+                            <div class="rx-row rx-row--plain">
+                                <span class="rx-row__icon rx-row__icon--warning"><i data-lucide="scan-line" class="mc-icon-sm"></i></span>
+                                <div class="rx-row__body">
+                                    <div class="rx-row__title">@o.ScanName</div>
+                                    <div class="rx-row__sub">
+                                        @(o.ScanType == ScanType.Lab ? L["Lab test"] : L["Radiology"]) ·
+                                        @string.Format(L["Requested {0}"].Value, Day(o.CreatedAtUtc))
+                                        @if (!string.IsNullOrEmpty(o.Notes)) { <text>· @o.Notes</text> }
+                                    </div>
+                                </div>
+                                <a class="mc-btn mc-btn--soft mc-btn--sm" href="/Patient/MedicalProfile?scanOrderId=@o.ScanOrderId">@L["Upload result"]</a>
+                            </div>
+                            @if (o.Results.Count > 0)
+                            {
+                                <div class="rx-files">
+                                    @foreach (var f in o.Results)
+                                    {
+                                        <div class="rx-file">
+                                            <span class="rx-row__icon"><i data-lucide="file" class="mc-icon-sm"></i></span>
+                                            <div>
+                                                <a class="rx-row__title rx-link" href="/files/medical/@f.MedicalDocumentId" target="_blank" rel="noopener">@f.FileName</a>
+                                                <div class="rx-row__sub mc-ltr">@((f.FileSizeBytes / 1024d / 1024d).ToString("0.0", culture)) MB</div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

@@ -1,0 +1,151 @@
+﻿@* Doctor - Renew prescription (Figma: D08)
+   Same prescription; kept medicines restart from today, stopped ones stop, new ones are added.
+   Treatment type and conditions are locked (set when the prescription was created). *@
+@model RenewPrescriptionViewModel
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    ViewData["Title"] = L["Renew prescription"];
+    ViewData["Subtitle"] = Model.Form.Diagnosis + " · " + Model.Form.PatientName;
+    var originals = Model.Form.Medicines.ToDictionary(m => m.PrescriptionMedicineId);
+    string TimesKey(IEnumerable<TimeOnly> times) => string.Join(",", times.OrderBy(t => t).Select(t => t.ToString("HH:mm", CultureInfo.InvariantCulture)));
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/prescriptions.css" asp-append-version="true" />
+}
+
+<partial name="Accounts/_Flash" />
+
+<div class="mc-alert mc-alert--success">
+    <i data-lucide="refresh-cw" class="mc-icon-sm"></i>
+    <p>@L["Renewal updates the same prescription. Durations and reminders restart from today; future pending doses of the previous course are cancelled and earlier doses stay as history."]</p>
+</div>
+
+<form asp-area="Doctor" asp-controller="Prescriptions" asp-action="Renew" method="post" id="rx-form" novalidate>
+    <input type="hidden" asp-for="AppointmentId" />
+    <input type="hidden" asp-for="PrescriptionId" />
+
+    <div class="mc-grid">
+        <div class="mc-stack">
+            <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+
+            @* ---------- Locked facts ---------- *@
+            <section class="mc-card">
+                <div class="mc-facts rx-facts">
+                    <div class="mc-fact">
+                        <div class="mc-fact__label"><i data-lucide="lock" class="mc-icon-sm"></i> @L["Treatment type"]</div>
+                        <div class="mc-fact__value">@(Model.Form.TreatmentType == TreatmentType.Chronic ? L["Chronic"] : L["Non-chronic"])</div>
+                    </div>
+                    <div class="mc-fact">
+                        <div class="mc-fact__label"><i data-lucide="activity" class="mc-icon-sm"></i> @L["Linked conditions"]</div>
+                        <div class="mc-fact__value">@(Model.Form.ConditionNames.Count > 0 ? string.Join("، ", Model.Form.ConditionNames) : "—")</div>
+                    </div>
+                    <div class="mc-fact">
+                        <div class="mc-fact__label"><i data-lucide="file-text" class="mc-icon-sm"></i> @L["Original prescription"]</div>
+                        <div class="mc-fact__value">@Model.Form.CreatedOn.ToString("d MMM yyyy", culture)</div>
+                    </div>
+                </div>
+                <p class="mc-hint mt-2 mb-0"><i data-lucide="lock" class="mc-icon-sm"></i> @L["Set when the prescription was created"]</p>
+            </section>
+
+            @* ---------- Medicines ---------- *@
+            <section class="mc-card">
+                <div class="mc-card__head">
+                    <h2 class="mc-card__title">@L["Medicines"]</h2>
+                    <button type="button" class="mc-btn mc-btn--soft mc-btn--sm" id="rx-add-medicine">@L["Add medicine"]</button>
+                </div>
+
+                <div id="rx-medicines">
+                    @foreach (var m in Model.Medicines)
+                    {
+                        if (m.PrescriptionMedicineId is Guid id && originals.TryGetValue(id, out var o))
+                        {
+                            <div class="rx-medicine rx-medicine--existing @(m.Stop ? "is-stopped" : "")"
+                                 data-original="@($"{o.Dose}|{o.DurationDays}|{o.Instructions}|{TimesKey(o.Times)}")">
+                                <input type="hidden" data-rx-field="PrescriptionMedicineId" value="@id" />
+                                <input type="hidden" data-rx-field="Stop" value="@(m.Stop ? "true" : "false")" />
+                                <input type="hidden" data-rx-field="MedicineName" value="@o.MedicineName" />
+
+                                <div class="rx-medicine__head">
+                                    <span class="rx-row__icon"><i data-lucide="pill" class="mc-icon-sm"></i></span>
+                                    <span class="rx-medicine__name">@o.MedicineName</span>
+                                    <span class="mc-badge mc-badge--neutral" data-rx-state="unchanged">@L["Unchanged"]</span>
+                                    <span class="mc-badge mc-badge--warning" data-rx-state="changed">@L["Changed"]</span>
+                                    <span class="mc-badge mc-badge--danger" data-rx-state="stopped">@L["Stopped"]</span>
+                                    <button type="button" class="mc-btn mc-btn--danger-outline mc-btn--sm ms-auto" data-rx-stop>@L["Stop"]</button>
+                                    <button type="button" class="mc-btn mc-link mc-btn--sm ms-auto" data-rx-undo>@L["Undo"]</button>
+                                </div>
+
+                                <div class="rx-medicine__fields">
+                                    <div class="rx-medicine__grid rx-medicine__grid--renew">
+                                        <div class="mc-field">
+                                            <label class="mc-label">@L["Dose"]</label>
+                                            <input class="mc-input" data-rx-field="Dose" value="@m.Dose" />
+                                        </div>
+                                        <div class="mc-field">
+                                            <label class="mc-label">@L["Duration (days)"]</label>
+                                            <input class="mc-input" type="number" min="1" step="1" data-rx-field="DurationDays" value="@m.DurationDays" />
+                                        </div>
+                                        <div class="mc-field">
+                                            <label class="mc-label">@L["Instructions"]</label>
+                                            <input class="mc-input" data-rx-field="Instructions" value="@m.Instructions" />
+                                        </div>
+                                    </div>
+                                    <div class="mc-field mb-0">
+                                        <span class="mc-label">@L["Times (Cairo time)"]</span>
+                                        <div class="rx-times">
+                                            @foreach (var t in m.Times)
+                                            {
+                                                <partial name="_TimeChip" model="(TimeOnly?)t" />
+                                            }
+                                            <button type="button" class="rx-dashed" data-rx-add-time>
+                                                <i data-lucide="plus" class="mc-icon-sm"></i>@L["Add time"]
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="mc-hint mb-0" data-rx-stopped-note>@L["Stopped today: its future doses and reminders will be cancelled. Earlier dose logs are kept."]</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <partial name="_MedicineRow" model="m" />
+                        }
+                    }
+                </div>
+                <p class="mc-empty" id="rx-no-medicines" @(Model.Medicines.Count > 0 ? "hidden" : "")>@L["No medicines added."]</p>
+            </section>
+        </div>
+
+        @* ---------- Summary ---------- *@
+        <aside class="mc-card rx-summary">
+            <h2 class="mc-card__title mb-3">@L["Renewal summary"]</h2>
+            <dl class="rx-summary__list">
+                <div><dt>@L["Unchanged"]</dt><dd id="rx-sum-unchanged">0</dd></div>
+                <div><dt>@L["Changed"]</dt><dd id="rx-sum-changed">0</dd></div>
+                <div><dt>@L["Stopped"]</dt><dd id="rx-sum-stopped">0</dd></div>
+                <div><dt>@L["Added"]</dt><dd id="rx-sum-added">0</dd></div>
+            </dl>
+
+            <div class="mc-alert mc-alert--success">
+                <i data-lucide="check" class="mc-icon-sm"></i>
+                <p>@L["Saving renews this prescription and completes today's visit if it is the first action. Only you, the creating doctor, can renew or finish it."]</p>
+            </div>
+
+            <button type="submit" class="mc-btn mc-btn--primary mc-btn--block mc-btn--lg">@L["Save renewal"]</button>
+            <a class="mc-btn mc-link mc-btn--block mt-2" asp-area="Doctor" asp-controller="Visits" asp-action="Details" asp-route-id="@Model.AppointmentId">@L["Cancel"]</a>
+        </aside>
+    </div>
+</form>
+
+<template id="rx-medicine-template">
+    <partial name="_MedicineRow" model="new MedicineInputViewModel()" />
+</template>
+<template id="rx-time-template">
+    <partial name="_TimeChip" model="(TimeOnly?)null" />
+</template>
+
+@section Scripts {
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+    <script src="~/js/prescriptions.js" asp-append-version="true"></script>
+}

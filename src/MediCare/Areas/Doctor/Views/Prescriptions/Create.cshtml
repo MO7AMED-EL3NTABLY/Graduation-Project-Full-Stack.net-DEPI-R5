@@ -1,0 +1,179 @@
+﻿@* Doctor - New Prescription (Figma: D04 Prescription form)
+   The first prescription action completes the visit. Scan orders come in a later step. *@
+@model CreatePrescriptionViewModel
+@{
+    ViewData["Title"] = L["New prescription"];
+    ViewData["Subtitle"] = Model.Form.PatientName + " · " + Model.Form.AppointmentDate.ToString("d MMM yyyy", CultureInfo.CurrentUICulture);
+    var isChronic = Model.TreatmentType == TreatmentType.Chronic;
+    var medicines = Model.Medicines.Count > 0 ? Model.Medicines : new List<MedicineInputViewModel>();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/prescriptions.css" asp-append-version="true" />
+}
+
+<partial name="Accounts/_Flash" />
+
+<form asp-area="Doctor" asp-controller="Prescriptions" asp-action="Create" method="post" id="rx-form" novalidate>
+    <input type="hidden" asp-for="AppointmentId" />
+
+    <div class="mc-grid">
+        <div class="mc-stack">
+            <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+
+            @* ---------- Treatment type + diagnosis ---------- *@
+            <section class="mc-card">
+                <div class="mc-card__head">
+                    <h2 class="mc-card__title">@L["Treatment type"]</h2>
+                    <span class="rx-required">@L["Required — selected by you only"]</span>
+                </div>
+
+                <div class="rx-types">
+                    <label class="mc-choice">
+                        <input type="radio" asp-for="TreatmentType" value="@TreatmentType.Chronic" data-rx-type />
+                        <span class="mc-choice__radio"></span>
+                        <span class="mc-choice__title">@L["Chronic"]</span>
+                    </label>
+                    <label class="mc-choice">
+                        <input type="radio" asp-for="TreatmentType" value="@TreatmentType.NonChronic" data-rx-type />
+                        <span class="mc-choice__radio"></span>
+                        <span class="mc-choice__title">@L["Non-chronic"]</span>
+                    </label>
+                </div>
+
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Diagnosis">@L["Diagnosis"]</label>
+                    <textarea class="mc-input" asp-for="Diagnosis" rows="3"></textarea>
+                </div>
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Complaint">@L["Complaint"]</label>
+                    <textarea class="mc-input" asp-for="Complaint" rows="2"></textarea>
+                </div>
+                <div class="mc-field mb-0">
+                    <label class="mc-label" asp-for="TreatmentNotes">@L["Treatment notes (optional)"]</label>
+                    <textarea class="mc-input" asp-for="TreatmentNotes" rows="2"></textarea>
+                </div>
+            </section>
+
+            @* ---------- Chronic conditions ---------- *@
+            <section class="mc-card" id="rx-conditions" @(isChronic ? "" : "hidden")>
+                <div class="mc-card__head">
+                    <div>
+                        <h2 class="mc-card__title">@L["Link to chronic conditions"]</h2>
+                        <p class="mc-card__subtitle">@L["Only chronic prescriptions can be linked."]</p>
+                    </div>
+                    <button type="button" class="rx-dashed" id="rx-add-condition">
+                        <i data-lucide="plus" class="mc-icon-sm"></i>@L["New condition"]
+                    </button>
+                </div>
+
+                <div class="rx-options">
+                    @foreach (var c in Model.Form.Conditions)
+                    {
+                        <label class="rx-option">
+                            <input type="checkbox" name="ExistingConditionIds" value="@c.PatientConditionId"
+                                   @(Model.ExistingConditionIds.Contains(c.PatientConditionId) ? "checked" : "") />
+                            <span>
+                                <span class="rx-option__title">@c.Name</span>
+                                <span class="rx-option__sub">@(c.IsMine ? L["You"].Value : c.CreatedByDoctorName)</span>
+                            </span>
+                        </label>
+                    }
+                    @if (Model.Form.Conditions.Count == 0)
+                    {
+                        <p class="mc-empty">@L["No chronic conditions yet."]</p>
+                    }
+                </div>
+
+                <div class="rx-new-conditions" id="rx-new-conditions">
+                    @foreach (var name in Model.NewConditionNames)
+                    {
+                        <div class="rx-new-condition">
+                            <input class="mc-input" data-rx-name="NewConditionNames" value="@name" placeholder="@L["Condition name"]" />
+                            <button type="button" class="rx-icon-btn" data-rx-remove aria-label="@L["Remove"]"><i data-lucide="trash-2" class="mc-icon-sm"></i></button>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            @* ---------- Medicines ---------- *@
+            <section class="mc-card">
+                <div class="mc-card__head">
+                    <h2 class="mc-card__title">@L["Medicines"]</h2>
+                    <button type="button" class="mc-btn mc-btn--soft mc-btn--sm" id="rx-add-medicine">@L["Add medicine"]</button>
+                </div>
+
+                <div id="rx-medicines">
+                    @foreach (var m in medicines)
+                    {
+                        <partial name="_MedicineRow" model="m" />
+                    }
+                </div>
+                <p class="mc-empty" id="rx-no-medicines" @(medicines.Count > 0 ? "hidden" : "")>@L["No medicines added."]</p>
+            </section>
+
+            @* ---------- Scan & lab orders (the patient is notified right away) ---------- *@
+            <section class="mc-card">
+                <div class="mc-card__head">
+                    <h2 class="mc-card__title">@L["Scan & lab orders"]</h2>
+                    <button type="button" class="mc-btn mc-btn--soft mc-btn--sm" id="rx-add-scan">@L["Add order"]</button>
+                </div>
+                <div class="rx-rows" id="rx-scans">
+                    @foreach (var o in Model.ScanOrders)
+                    {
+                        <partial name="_ScanOrderRow" model="o" />
+                    }
+                </div>
+                <p class="mc-empty" id="rx-no-scans" @(Model.ScanOrders.Count > 0 ? "hidden" : "")>@L["No orders added."]</p>
+            </section>
+        </div>
+
+        @* ---------- Summary ---------- *@
+        <aside class="mc-card rx-summary">
+            <h2 class="mc-card__title mb-3">@L["Summary"]</h2>
+            <dl class="rx-summary__list">
+                <div><dt>@L["Patient"]</dt><dd>@Model.Form.PatientName</dd></div>
+                <div><dt>@L["Type"]</dt><dd id="rx-sum-type">—</dd></div>
+                <div><dt>@L["Conditions"]</dt><dd id="rx-sum-conditions">0</dd></div>
+                <div><dt>@L["Medicines"]</dt><dd id="rx-sum-medicines">0</dd></div>
+                <div><dt>@L["Scan orders"]</dt><dd id="rx-sum-scans">0</dd></div>
+            </dl>
+
+            <div class="mc-alert mc-alert--success">
+                <i data-lucide="check" class="mc-icon-sm"></i>
+                <p>@L["Saving creates the prescription, its dose schedule and reminders, and marks the appointment as Completed."]</p>
+            </div>
+            <div class="mc-alert mc-alert--neutral">
+                <i data-lucide="lock" class="mc-icon-sm"></i>
+                <p>@L["AI never suggests or sets the treatment type."]</p>
+            </div>
+
+            <button type="submit" class="mc-btn mc-btn--primary mc-btn--block mc-btn--lg">@L["Save & complete visit"]</button>
+            <a class="mc-btn mc-link mc-btn--block mt-2" asp-area="Doctor" asp-controller="Visits" asp-action="Details" asp-route-id="@Model.AppointmentId">@L["Cancel"]</a>
+        </aside>
+    </div>
+</form>
+
+@* Templates copied by prescriptions.js *@
+<template id="rx-medicine-template">
+    <partial name="_MedicineRow" model="new MedicineInputViewModel()" />
+</template>
+<template id="rx-scan-template">
+    <partial name="_ScanOrderRow" model="new ScanOrderInputViewModel()" />
+</template>
+<template id="rx-time-template">
+    <partial name="_TimeChip" model="(TimeOnly?)null" />
+</template>
+<template id="rx-condition-template">
+    <div class="rx-new-condition">
+        <input class="mc-input" data-rx-name="NewConditionNames" placeholder="@L["Condition name"]" />
+        <button type="button" class="rx-icon-btn" data-rx-remove aria-label="@L["Remove"]"><i data-lucide="trash-2" class="mc-icon-sm"></i></button>
+    </div>
+</template>
+
+<span hidden id="rx-labels" data-chronic="@L["Chronic"]" data-nonchronic="@L["Non-chronic"]"></span>
+
+@section Scripts {
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+    <script src="~/js/prescriptions.js" asp-append-version="true"></script>
+}
