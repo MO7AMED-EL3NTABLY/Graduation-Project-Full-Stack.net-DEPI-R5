@@ -1,0 +1,67 @@
+﻿@using MVC.BLL.DTOs.Support
+@model SupportConversationDetailsDto?
+@{
+    ViewData["Title"] = L["Support inbox"];
+    var conversations = ViewBag.Conversations as IReadOnlyList<SupportConversationSummaryDto>
+        ?? Array.Empty<SupportConversationSummaryDto>();
+}
+
+@if (TempData["SupportError"] is string err)
+{
+    <div class="alert alert-danger">@L[err]</div>
+}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="list-group">
+            @if (!conversations.Any())
+            {
+                <div class="list-group-item text-muted text-center py-4">@L["No support conversations yet."]</div>
+            }
+            @foreach (var c in conversations)
+            {
+                var isActive = Model?.SupportConversationId == c.SupportConversationId;
+                <a href="/Admin/SupportInbox?conversationId=@c.SupportConversationId"
+                   class="list-group-item list-group-item-action @(isActive ? "active" : "")">
+                    <div class="fw-bold">@c.OwnerName</div>
+                    <small class="d-block opacity-75">@c.OwnerEmail</small>
+                    <small class="d-block text-truncate opacity-75">@(c.LastMessagePreview ?? L["No messages yet"].Value)</small>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        @if (Model is null)
+        {
+            <div class="card p-4 text-center text-muted">@L["Select a support conversation to reply."]</div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-header">
+                    <strong>@Model.OwnerName</strong>
+                    <span class="text-muted small">(@Model.OwnerEmail)</span>
+                </div>
+                <div class="card-body" style="max-height: 420px; overflow-y: auto;">
+                    @foreach (var m in Model.Messages)
+                    {
+                        <div class="mb-2 d-flex @(m.IsFromAdmin ? "justify-content-end" : "justify-content-start")">
+                            <div class="p-2 rounded border @(m.IsFromAdmin ? "bg-primary text-white" : "bg-light")" style="max-width: 75%;">
+                                <small class="d-block fw-bold opacity-75">@(m.IsFromAdmin ? L["Admin"].Value : m.SenderName)</small>
+                                <div>@m.Text</div>
+                                <small class="d-block opacity-75 mt-1">@m.SentAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <form method="post" action="/Admin/SupportInbox/Reply" class="card-footer d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="conversationId" value="@Model.SupportConversationId" />
+                    <input type="text" name="text" class="form-control" placeholder="@L["Write your reply..."]" required />
+                    <button type="submit" class="btn btn-primary">@L["Send reply"]</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
