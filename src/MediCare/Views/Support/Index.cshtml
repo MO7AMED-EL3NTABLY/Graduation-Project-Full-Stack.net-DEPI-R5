@@ -1,0 +1,57 @@
+﻿@model MVC.BLL.DTOs.Support.SupportConversationDetailsDto
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = L["Support"];
+    ViewData["Subtitle"] = L["Contact MediCare support team anytime"];
+    var supportPhone = ViewBag.SupportPhone as string ?? "";
+    var supportEmail = ViewBag.SupportEmail as string ?? "";
+    var currentArea = ViewBag.CurrentArea as string ?? "Patient";
+}
+
+@if (TempData["SupportError"] is string err)
+{
+    <div class="alert alert-danger">@L[err]</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <div class="fw-bold mb-1">@L["Call Us"]</div>
+            <a href="tel:@supportPhone" class="text-decoration-none">@supportPhone</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <div class="fw-bold mb-1">@L["Email Us"]</div>
+            <a href="mailto:@supportEmail" class="text-decoration-none">@supportEmail</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header fw-bold">@L["Contact Us via App"]</div>
+    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+        @if (!Model.Messages.Any())
+        {
+            <div class="text-muted text-center py-4">
+                @L["Send us a message and our support team will reply here."]
+            </div>
+        }
+        @foreach (var m in Model.Messages)
+        {
+            <div class="mb-2 d-flex @(m.IsFromAdmin ? "justify-content-start" : "justify-content-end")">
+                <div class="p-2 rounded border @(m.IsFromAdmin ? "bg-light" : "bg-primary text-white")" style="max-width: 75%;">
+                    <small class="d-block fw-bold opacity-75">@(m.IsFromAdmin ? L["MediCare Support"].Value : m.SenderName)</small>
+                    <div>@m.Text</div>
+                    <small class="d-block opacity-75 mt-1">@m.SentAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+                </div>
+            </div>
+        }
+    </div>
+    <form method="post" action="/@currentArea/Support/Send" class="card-footer d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="conversationId" value="@Model.SupportConversationId" />
+        <input type="text" name="text" class="form-control" placeholder="@L["Write your message to support..."]" required />
+        <button type="submit" class="btn btn-primary">@L["Send"]</button>
+    </form>
+</div>

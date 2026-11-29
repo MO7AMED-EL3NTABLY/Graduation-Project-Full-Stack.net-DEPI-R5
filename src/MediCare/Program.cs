@@ -44,6 +44,8 @@ namespace MVC.PL
             builder.Services.AddSignalR();
             builder.Services.AddScoped<MVC.BLL.Interfaces.IChatService, MVC.BLL.Services.ChatService>();
 
+            builder.Services.AddScoped<MVC.BLL.Interfaces.ISupportService, MVC.BLL.Services.SupportService>();
+
             // Identity - المستخدمين والـ Roles (Patient, Doctor, Admin)
             // Identity - users and roles (Patient, Doctor, Admin)
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
