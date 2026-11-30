@@ -24,9 +24,4 @@
     <ProjectReference Include="..\MVC.DAL\MVC.DAL.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Areas\Patient\Controllers\" />
-    <Folder Include="Areas\Patient\Views\" />
-  </ItemGroup>
-
 </Project>

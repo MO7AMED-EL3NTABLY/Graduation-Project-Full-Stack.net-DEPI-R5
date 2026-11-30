@@ -1,0 +1,76 @@
+﻿@model DoctorsIndexViewModel
+@{
+    ViewData["Title"] = "Find a Doctor";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">Find a Doctor</h2>
+
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Search by doctor name" />
+        </div>
+        <div class="col-md-4">
+            <select name="specialtyId" class="form-select">
+                <option value="">All specialties</option>
+                @foreach (var s in Model.Specialties)
+                {
+                    <option value="@s.SpecialtyId" selected="@(Model.SpecialtyId == s.SpecialtyId)">@s.NameEn</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </form>
+
+    @if (!Model.Doctors.Items.Any())
+    {
+        <div class="alert alert-info">No doctors found.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var d in Model.Doctors.Items)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@d.FullName</h5>
+                            <p class="text-muted mb-1">@d.SpecialtyNameEn</p>
+                            <p class="mb-1">@d.YearsOfExperience years of experience</p>
+                            <p class="mb-3">
+                                @if (d.AverageRating.HasValue)
+                                {
+                                    <span><span style="color:#f59e0b">★</span> @d.AverageRating.Value.ToString("0.0") (@d.ReviewsCount)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No ratings yet</span>
+                                }
+                            </p>
+                            <a asp-action="Details" asp-route-id="@d.DoctorId" class="btn btn-outline-primary btn-sm">View profile</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.Doctors.TotalPages > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination">
+                    @for (var p = 1; p <= Model.Doctors.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Doctors.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@p"
+                               asp-route-search="@Model.Search"
+                               asp-route-specialtyId="@Model.SpecialtyId">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

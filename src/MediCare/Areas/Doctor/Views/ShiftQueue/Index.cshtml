@@ -1,0 +1,102 @@
+﻿@using MVC.BLL.DTOs
+@using MVC.DAL.Enums
+@model DoctorQueueDto
+@{
+    ViewData["Title"] = "Shift queue";
+}
+
+<div class="container py-4">
+    <h2 class="mb-1">Today's queue</h2>
+    <p class="text-muted">@Model.Date.ToString("dddd, d MMMM yyyy")</p>
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-success">@ok</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted small">Booked today</div>
+                    <div class="fs-3 fw-bold">@Model.BookedToday</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted small">Cancelled today</div>
+                    <div class="fs-3 fw-bold text-success">@Model.CancelledToday</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted small">Missed today</div>
+                    <div class="fs-3 fw-bold">@Model.MissedToday</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Shifts.Any())
+    {
+        <div class="alert alert-info">No appointments today.</div>
+    }
+
+    @foreach (var shift in Model.Shifts)
+    {
+        var active = shift.Patients.Count(p => p.Status != AppointmentStatus.Cancelled);
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-0">@shift.LocationName</h5>
+                        <div class="text-muted small">
+                            @shift.StartTime.ToString("h:mm tt") – @shift.EndTime.ToString("h:mm tt")
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-dark border">@active / @shift.MaxPatients patients</span>
+                </div>
+
+                @foreach (var p in shift.Patients)
+                {
+                    var badge = p.Status switch
+                    {
+                        AppointmentStatus.Confirmed => "bg-success",
+                        AppointmentStatus.Completed => "bg-primary",
+                        AppointmentStatus.Cancelled => "bg-secondary",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <div class="d-flex justify-content-between align-items-center border-top py-2">
+                        <div class="d-flex gap-3 align-items-center">
+                            <span class="badge bg-warning text-dark">
+                                @(p.TurnNumber > 0 ? $"Turn #{p.TurnNumber}" : "—")
+                            </span>
+                            <span class="@(p.Status == AppointmentStatus.Cancelled ? "text-muted text-decoration-line-through" : "")">
+                                @p.PatientName
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge @badge">@p.Status</span>
+                            @if (p.Status == AppointmentStatus.Confirmed)
+                            {
+                                <form asp-action="Complete" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@p.AppointmentId" />
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Complete visit</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
