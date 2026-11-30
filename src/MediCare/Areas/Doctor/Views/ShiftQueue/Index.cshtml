@@ -82,8 +82,16 @@
                             @p.PatientName
                         </span>
                     </div>
-                    <div class="d-flex gap-2 align-items-center">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
                         <span class="mc-bk-pill @pillClass">@L[p.Status.ToString()]</span>
+                        @if (p.Status == AppointmentStatus.Confirmed || p.Status == AppointmentStatus.Completed)
+                        {
+                            <a asp-controller="Visits" asp-action="Details" asp-route-id="@p.AppointmentId"
+                               class="mc-bk-btn-primary py-1 px-3">
+                                <i data-lucide="file-text" class="mc-icon-sm"></i>
+                                <span>@L["Open visit"]</span>
+                            </a>
+                        }
                         @if (p.Status == AppointmentStatus.Confirmed)
                         {
                             <form asp-action="Complete" method="post" class="m-0">

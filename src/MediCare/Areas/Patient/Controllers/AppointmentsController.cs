@@ -1,36 +1,31 @@
 ﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVC.BLL.Interfaces;
-using MVC.DAL.Entities.Accounts;
+using MVC.DAL.Constants;
 using MVC.PL.ViewModels;
 
 namespace MVC.PL.Areas.Patient.Controllers;
 
 [Area("Patient")]
+[Authorize(Roles = AppRoles.Patient)]
 public class AppointmentsController : Controller
 {
     private readonly IDoctorService _doctorService;
     private readonly IBookingService _bookingService;
     private readonly IHoldService _holdService;
     private readonly IAppointmentService _appointmentService;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IWebHostEnvironment _env;
 
     public AppointmentsController(
         IDoctorService doctorService,
         IBookingService bookingService,
         IHoldService holdService,
-        IAppointmentService appointmentService,
-        UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment env)
+        IAppointmentService appointmentService)
     {
         _doctorService = doctorService;
         _bookingService = bookingService;
         _holdService = holdService;
         _appointmentService = appointmentService;
-        _userManager = userManager;
-        _env = env;
     }
 
     // /Patient/Appointments/Book?doctorId=...&locationId=...
@@ -55,7 +50,7 @@ public class AppointmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Hold(string doctorId, Guid locationId, Guid shiftId, DateOnly date)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var result = await _holdService.CreateHoldAsync(patientId, shiftId, date);
@@ -72,7 +67,7 @@ public class AppointmentsController : Controller
     // Appointment summary with the countdown
     public async Task<IActionResult> Summary(Guid holdId)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var summary = await _holdService.GetHoldSummaryAsync(holdId, patientId);
@@ -86,7 +81,7 @@ public class AppointmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Confirm(Guid holdId)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var result = await _appointmentService.ConfirmHoldAsync(holdId, patientId);
@@ -103,7 +98,7 @@ public class AppointmentsController : Controller
     // "Your appointment is booked"
     public async Task<IActionResult> Confirmed(Guid id)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var confirmation = await _appointmentService.GetConfirmationAsync(id, patientId);
@@ -115,7 +110,7 @@ public class AppointmentsController : Controller
     // /Patient/Appointments?tab=upcoming|past
     public async Task<IActionResult> Index([FromServices] IMyAppointmentsService myAppointments, string tab = "upcoming")
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var isUpcoming = !string.Equals(tab, "past", StringComparison.OrdinalIgnoreCase);
@@ -129,7 +124,7 @@ public class AppointmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel([FromServices] IMyAppointmentsService myAppointments, Guid id)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var result = await myAppointments.CancelAsync(id, patientId);
@@ -147,7 +142,7 @@ public class AppointmentsController : Controller
     // /Patient/Appointments/Reschedule/{id}?locationId=...
     public async Task<IActionResult> Reschedule([FromServices] IRescheduleService reschedule, Guid id, Guid? locationId)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var current = await reschedule.GetContextAsync(id, patientId);
@@ -155,7 +150,7 @@ public class AppointmentsController : Controller
 
         if (!current.CanReschedule)
         {
-            TempData["Error"] = "Changing the appointment is only possible up to 6 hours before the shift starts.";
+            TempData["Error"] = "Changing the appointment is only possible before the shift starts.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -179,7 +174,7 @@ public class AppointmentsController : Controller
     public async Task<IActionResult> RescheduleHold(
         [FromServices] IRescheduleService reschedule, Guid id, Guid locationId, Guid shiftId, DateOnly date)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var result = await reschedule.CreateHoldAsync(patientId, id, shiftId, date);
@@ -195,7 +190,7 @@ public class AppointmentsController : Controller
 
     public async Task<IActionResult> RescheduleSummary([FromServices] IRescheduleService reschedule, Guid holdId)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var summary = await reschedule.GetSummaryAsync(holdId, patientId);
@@ -208,7 +203,7 @@ public class AppointmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ConfirmReschedule([FromServices] IRescheduleService reschedule, Guid holdId)
     {
-        var patientId = await GetPatientIdAsync();
+        var patientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (patientId is null) return Challenge();
 
         var result = await reschedule.ConfirmAsync(holdId, patientId);
@@ -220,19 +215,5 @@ public class AppointmentsController : Controller
         }
 
         return RedirectToAction(nameof(Confirmed), new { id = result.AppointmentId });
-    }
-    private async Task<string?> GetPatientIdAsync()
-    {
-        var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (id is not null) return id;
-
-        // TEMPORARY: until the login module is ready, use the test patient (development only)
-        if (_env.IsDevelopment())
-        {
-            var testPatient = await _userManager.FindByEmailAsync("patient@medicare.test");
-            return testPatient?.Id;
-        }
-
-        return null;
     }
 }
