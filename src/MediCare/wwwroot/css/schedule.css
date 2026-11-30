@@ -1,0 +1,112 @@
+/* MediCare — Doctor clinics and schedule (Figma D05 Clinics, D06 Schedule, DM02 Add weekly shift, DM05 Deactivate clinic)
+   Logical properties so RTL and LTR both work */
+
+/* Main column + 380px side column */
+.mc-split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+@media (max-width: 1199px) { .mc-split { grid-template-columns: 1fr; } }
+
+/* ---------- Clinic card ---------- */
+.mc-place {
+    background: var(--neutral-0);
+    border: 1px solid var(--neutral-100);
+    border-radius: 20px;
+    padding: 20px 24px;
+}
+
+    .mc-place.is-inactive { background: var(--neutral-25); }
+    .mc-place.is-inactive .mc-place__top > :not(.mc-place__switch),
+    .mc-place.is-inactive .mc-place__bottom > :not(.mc-btn) { opacity: .55; }
+
+.mc-place__top { display: flex; align-items: flex-start; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--neutral-100); }
+.mc-place__info { flex: 1; min-width: 0; }
+.mc-place__name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--neutral-900); }
+.mc-place__address { font-size: 12px; font-weight: 500; color: var(--neutral-600); }
+
+.mc-place__bottom { display: flex; align-items: center; gap: 24px; padding-top: 16px; flex-wrap: wrap; }
+.mc-place__fee { font-size: 12px; color: var(--neutral-600); }
+    .mc-place__fee strong { font-size: 20px; font-weight: 600; color: var(--neutral-900); margin-inline: 4px; }
+.mc-place__meta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--neutral-600); }
+    .mc-place__meta svg { width: 14px; height: 14px; }
+.mc-place__bottom .mc-btn { margin-inline-start: auto; }
+
+.mc-place__switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--neutral-600); margin: 0; }
+.mc-place__switch form { margin: 0; }
+
+.mc-tile-48 {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-50);
+    color: var(--primary-600);
+}
+
+    .mc-tile-48 svg { width: 22px; height: 22px; }
+    .mc-tile-48--blue { background: var(--secondary-50); color: var(--secondary-500); }
+    .mc-tile-48--grey { background: var(--neutral-50); color: var(--neutral-400); }
+
+/* Small pill with a dot (Clinic / Hospital) */
+.mc-type-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--primary-50); color: var(--primary-700); }
+    .mc-type-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .mc-type-pill--blue { background: var(--secondary-50); color: var(--secondary-500); }
+
+/* Switch that submits its form (40×22) */
+.mc-switch { position: relative; display: inline-block; width: 40px; height: 22px; margin: 0; cursor: pointer; }
+    .mc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.mc-switch__track { position: absolute; inset: 0; border-radius: 999px; background: var(--neutral-200); transition: background .15s; }
+    .mc-switch__track::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--neutral-0); transition: inset-inline-start .15s; }
+.mc-switch input:checked + .mc-switch__track { background: var(--primary-600); }
+    .mc-switch input:checked + .mc-switch__track::after { inset-inline-start: 21px; }
+
+/* Amber note under the list */
+.mc-warn-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--warning-50); font-size: 12px; font-weight: 500; color: var(--neutral-800); }
+    .mc-warn-note svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--warning-500); }
+
+.mc-info-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--info-50); font-size: 12px; font-weight: 500; color: var(--neutral-800); }
+    .mc-info-note svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--info-500); }
+
+.mc-danger-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--danger-50); font-size: 13px; font-weight: 500; color: var(--neutral-800); }
+    .mc-danger-note svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--danger-500); }
+
+.mc-grey-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--neutral-50); font-size: 13px; font-weight: 500; color: var(--neutral-800); }
+    .mc-grey-note svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--neutral-600); }
+
+/* ---------- Schedule ---------- */
+.mc-sched-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.mc-sched-group { border: 1px solid var(--neutral-100); border-radius: 16px; background: var(--neutral-25); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.mc-sched-group__head { display: flex; align-items: center; gap: 10px; }
+    .mc-sched-group__head::before { content: ""; width: 3px; height: 22px; border-radius: 2px; background: var(--primary-600); }
+    .mc-sched-group__head.is-hospital::before { background: var(--secondary-500); }
+.mc-sched-group__name { font-size: 16px; font-weight: 500; color: var(--neutral-900); }
+.mc-sched-group__fee { font-size: 12px; color: var(--neutral-600); }
+.mc-sched-group__head svg { width: 18px; height: 18px; color: var(--primary-600); }
+.mc-sched-group__head.is-hospital svg { color: var(--secondary-500); }
+
+.mc-shift { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 1px solid var(--neutral-100); border-radius: 14px; background: var(--neutral-0); flex-wrap: wrap; }
+    .mc-shift.is-inactive > .mc-shift__body { opacity: .55; }
+.mc-shift__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.mc-shift__line { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--neutral-800); }
+.mc-shift__title { font-weight: 600; color: var(--neutral-900); }
+.mc-shift__meta { display: inline-flex; align-items: center; gap: 6px; }
+    .mc-shift__meta svg { width: 14px; height: 14px; color: var(--neutral-600); }
+.mc-shift__actions { display: flex; align-items: center; gap: 14px; }
+    .mc-shift__actions form { margin: 0; }
+
+.mc-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-day { padding: 2px 10px; border-radius: 999px; background: var(--neutral-50); color: var(--neutral-400); font-size: 12px; font-weight: 500; }
+    .mc-day.is-on { background: var(--primary-600); color: var(--neutral-0); }
+    .is-hospital-shift .mc-day.is-on { background: var(--secondary-500); }
+
+/* Day picker in the add-shift modal */
+.mc-day-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .mc-day-picker input { position: absolute; opacity: 0; pointer-events: none; }
+    .mc-day-picker label { display: flex; align-items: center; justify-content: center; height: 32px; margin: 0; border-radius: 10px; background: var(--neutral-50); color: var(--neutral-600); font-size: 12px; font-weight: 500; cursor: pointer; }
+    .mc-day-picker input:checked + label { background: var(--primary-600); color: var(--neutral-0); }
+    .mc-day-picker input:focus-visible + label { box-shadow: 0 0 0 3px var(--primary-100); }
+
+.mc-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+@media (max-width: 575px) { .mc-row-3 { grid-template-columns: 1fr; } }

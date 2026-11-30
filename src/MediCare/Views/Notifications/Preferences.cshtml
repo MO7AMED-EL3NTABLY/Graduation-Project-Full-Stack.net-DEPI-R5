@@ -1,0 +1,21 @@
+﻿@* Notification preferences page - same card as in Settings (Figma S03). The admin uses this page (no Settings page for admins yet) *@
+@model MVC.PL.ViewModels.Notifications.NotificationPreferencesViewModel
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = L["Notification settings"];
+    ViewData["Subtitle"] = L["Choose how you want to be notified"];
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
+}
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="mc-alert mc-alert--success">@L[msg]</div>
+}
+
+<div style="max-width:760px;">
+    <partial name="~/Views/Notifications/_PreferencesCard.cshtml" model="Model" />
+    <a href="/@Model.CurrentArea/Notifications" class="mc-btn mc-btn--outline mt-3">@L["Back to notifications"]</a>
+</div>

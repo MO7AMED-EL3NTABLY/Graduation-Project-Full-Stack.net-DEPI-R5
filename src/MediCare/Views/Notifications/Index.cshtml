@@ -1,0 +1,147 @@
+﻿@* Notifications (Figma S02 Notifications, D11 for the doctor) *@
+@using MVC.DAL.Enums
+@using MVC.BLL.Common
+@model MVC.PL.ViewModels.Notifications.NotificationsIndexViewModel
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = L["Notifications"];
+    ViewData["Subtitle"] = L["Updates on your appointments, medicines and messages."];
+    var culture = CultureInfo.CurrentUICulture;
+    var area = Model.CurrentArea;
+    var today = CairoTime.ToCairo(DateTimeOffset.UtcNow).Date;
+
+    // Today: "9:00 AM" · Yesterday · "12 Nov" (Cairo time)
+    string Time(DateTimeOffset utc)
+    {
+        var local = CairoTime.ToCairo(utc);
+        if (local.Date == today) return local.ToString("h:mm tt", culture);
+        if (local.Date == today.AddDays(-1)) return L["Yesterday"].Value;
+        return local.ToString("d MMMM", culture);
+    }
+
+    // Icon and tile colour per event (Figma S02)
+    (string Icon, string Tone) Look(NotificationEventType type) => type switch
+    {
+        NotificationEventType.AppointmentReminder => ("clock", ""),
+        NotificationEventType.AppointmentConfirmed => ("calendar", "mc-tile--green"),
+        NotificationEventType.AppointmentCancelled => ("x", "mc-tile--red"),
+        NotificationEventType.MedicationReminder => ("pill", "mc-tile--blue"),
+        NotificationEventType.PrescriptionExpiring => ("file-text", "mc-tile--amber"),
+        NotificationEventType.ScanOrderCreated => ("scan", "mc-tile--amber"),
+        NotificationEventType.ChatMessageReceived => ("message-circle", ""),
+        NotificationEventType.SupportMessageReceived or NotificationEventType.SupportMessageFromUser => ("headphones", "mc-tile--grey"),
+        NotificationEventType.DoctorAwaitingApproval => ("shield", ""),
+        NotificationEventType.DocumentReplacementSubmitted => ("file-text", "mc-tile--amber"),
+        NotificationEventType.ProfileChangeRequested => ("pencil", "mc-tile--blue"),
+        _ => ("bell", "")
+    };
+
+    // Titles are saved in English; translate them when showing (the chat title has the sender's name inside)
+    string Title(string title)
+    {
+        const string chatPrefix = "New message from ";
+        if (title.StartsWith(chatPrefix))
+            return string.Format(L["New message from {0}"].Value, title[chatPrefix.Length..]);
+        return L[title].Value;
+    }
+
+    var groups = Model.Items
+        .GroupBy(i => CairoTime.ToCairo(i.CreatedAtUtc).Date == today)
+        .OrderByDescending(g => g.Key);
+    var pageQuery = Model.UnreadOnly ? "&filter=unread" : "";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
+}
+
+<div class="d-flex flex-column" style="gap:24px;">
+    <div class="mc-notif-toolbar">
+        <nav class="mc-comm-tabs">
+            <a href="/@area/Notifications" class="@(Model.UnreadOnly ? "" : "is-active")">@L["All"]</a>
+            <a href="/@area/Notifications?filter=unread" class="@(Model.UnreadOnly ? "is-active" : "")">@L["Unread"] (@Model.UnreadCount)</a>
+        </nav>
+
+        <div class="mc-notif-actions">
+            <a href="/@area/Notifications/Preferences" class="mc-text-btn mc-text-btn--muted">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>@L["Notification settings"]</span>
+            </a>
+            @if (Model.UnreadCount > 0)
+            {
+                <form method="post" action="/@area/Notifications/MarkAllAsRead" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="mc-text-btn">
+                        <i data-lucide="check-check"></i>
+                        <span>@L["Mark all as read"]</span>
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="mc-comm-card">
+        @if (!Model.Items.Any())
+        {
+            <div class="mc-empty-state">
+                <i data-lucide="bell-off"></i>
+                <div>@L["No notifications yet."]</div>
+            </div>
+        }
+        else
+        {
+            <div class="mc-notif-list">
+                @foreach (var group in groups)
+                {
+                    <div class="mc-notif-group">@(group.Key ? L["Today"] : L["Earlier"])</div>
+                    @foreach (var item in group)
+                    {
+                        var look = Look(item.EventType);
+                        <div class="mc-notif-item @(item.IsRead ? "" : "is-unread")">
+                            <span class="mc-tile @look.Tone"><i data-lucide="@look.Icon"></i></span>
+
+                            <a href="/@area/Notifications/Open/@item.NotificationId" class="mc-notif-link">
+                                <span class="mc-notif-title">@Title(item.Title)</span>
+                                <span class="mc-notif-body">@item.Body</span>
+                            </a>
+
+                            <div class="mc-notif-side">
+                                <span class="mc-notif-time">
+                                    @if (!item.IsRead)
+                                    {
+                                        <span class="mc-dot"></span>
+                                    }
+                                    @Time(item.CreatedAtUtc)
+                                </span>
+                                @* Mark as read / unread - exists in the code (not in Figma) *@
+                                <form method="post" action="/@area/Notifications/@(item.IsRead ? "MarkAsUnread" : "MarkAsRead")/@item.NotificationId" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="mc-notif-toggle">@(item.IsRead ? L["Mark as unread"] : L["Mark as read"])</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mc-pager">
+            @if (Model.CurrentPage > 1)
+            {
+                <a class="mc-btn mc-btn--outline" href="/@area/Notifications?page=@(Model.CurrentPage - 1)@pageQuery">@L["Previous"]</a>
+            }
+            <span class="text-muted small">@Model.CurrentPage / @Model.TotalPages</span>
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a class="mc-btn mc-btn--outline" href="/@area/Notifications?page=@(Model.CurrentPage + 1)@pageQuery">@L["Next"]</a>
+            }
+        </nav>
+    }
+
+    <div class="mc-comm-note">
+        <i data-lucide="circle-alert"></i>
+        <span>@L["You can mark notifications as read, but you can't delete them. Choose the channels for each event in Settings."]</span>
+    </div>
+</div>

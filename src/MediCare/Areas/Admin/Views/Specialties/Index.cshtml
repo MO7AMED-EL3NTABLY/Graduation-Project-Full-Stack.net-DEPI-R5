@@ -1,0 +1,180 @@
+﻿@* Specialties (Figma A04 Specialties) *@
+@using MVC.PL.ViewModels.Specialties
+@model SpecialtiesPageViewModel
+@{
+    ViewData["Title"] = L["Specialties"];
+    ViewData["Subtitle"] = L["Create and manage the specialties patients see."].Value;
+    var isAr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/schedule.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<div class="mc-split">
+    @* ===== Specialties ===== *@
+    <div class="mc-stack">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="mc-card"><p class="mc-empty">@L["Nothing to show here."]</p></div>
+        }
+        @foreach (var s in Model.Items)
+        {
+            <article class="mc-spec @(s.IsActive ? "" : "is-inactive")">
+                <div class="mc-spec__body">
+                    <div class="mc-spec__info">
+                        <div class="mc-spec__name">
+                            <span>@(isAr ? s.NameAr : s.NameEn)</span>
+                            <span class="mc-badge @(s.IsActive ? "mc-badge--success" : "mc-badge--neutral")">@(s.IsActive ? L["Active"] : L["Inactive"])</span>
+                        </div>
+                        <div class="mc-spec__en">
+                            @if (isAr)
+                            {
+                                @L["In English:"] <span dir="ltr">@s.NameEn</span>
+                            }
+                            else
+                            {
+                                @L["In Arabic:"] <span dir="rtl">@s.NameAr</span>
+                            }
+                        </div>
+                        <span class="mc-count-pill">@string.Format(L["{0} doctors"].Value, s.DoctorsCount)</span>
+                    </div>
+
+                    <div class="mc-spec__actions">
+                        <form asp-action="SetActive" asp-route-id="@s.SpecialtyId" method="post">
+                            <input type="hidden" name="isActive" value="@(s.IsActive ? "false" : "true")" />
+                            <label class="mc-switch" title="@(s.IsActive ? L["Deactivate"] : L["Activate"])">
+                                <input type="checkbox" @(s.IsActive ? "checked" : "") onchange="this.form.submit()" />
+                                <span class="mc-switch__track"></span>
+                            </label>
+                        </form>
+                        @* Figma A04 "Edit": opens the edit modal filled with this specialty *@
+                        <button type="button" class="mc-btn mc-btn--outline mc-btn--sm" data-bs-toggle="modal" data-bs-target="#modal-edit-specialty"
+                                data-modal-fill='@Json.Serialize(new { id = s.SpecialtyId, nameEn = s.NameEn, nameAr = s.NameAr, name = isAr ? s.NameAr : s.NameEn })'>@L["Edit"]</button>
+                        @* Delete (not in Figma): only a specialty no doctor uses; otherwise deactivate it *@
+                        @if (s.DoctorsCount == 0)
+                        {
+                            <button type="button" class="mc-btn mc-btn--outline mc-btn--sm mc-btn--danger-outline" data-bs-toggle="modal" data-bs-target="#modal-delete-specialty"
+                                    data-modal-fill='@Json.Serialize(new { id = s.SpecialtyId, name = isAr ? s.NameAr : s.NameEn })'>@L["Delete"]</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="mc-btn mc-btn--outline mc-btn--sm mc-btn--danger-outline" disabled
+                                    title="@L["This specialty is used by doctors, so it can't be deleted. Deactivate it instead."]">@L["Delete"]</button>
+                        }
+                    </div>
+                </div>
+
+                <div class="mc-spec__image" style="@(s.HasImage ? $"background-image:url('/files/specialty/{s.SpecialtyId}?v={DateTime.UtcNow.Ticks}')" : "")">
+                    @if (!s.HasImage)
+                    {
+                        <i data-lucide="image"></i>
+                    }
+                </div>
+            </article>
+        }
+
+        <div class="mc-warn-note">
+            <i data-lucide="circle-alert"></i>
+            <span>@L["Deactivating a specialty keeps it on current doctors but stops it from being chosen in the future."]</span>
+        </div>
+    </div>
+
+    @* ===== Add specialty ===== *@
+    <section class="mc-card">
+        <h2 class="mc-card__title mb-3">@L["Add specialty"]</h2>
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+            }
+
+            <label class="mc-image-drop" id="specialty-image-box">
+                <span class="mc-image-drop__icon"><i data-lucide="image"></i></span>
+                <span class="mc-image-drop__title">@L["Specialty image"]</span>
+                <span class="mc-image-drop__hint" id="specialty-image-label">@L["Shown on the home page and in search · JPG or PNG"]</span>
+                <span class="mc-image-drop__action">@L["Upload image"]</span>
+                <input type="file" asp-for="NewSpecialty.Image" accept=".jpg,.jpeg,.png"
+                       onchange="document.getElementById('specialty-image-label').textContent = this.files[0]?.name || ''; document.getElementById('specialty-image-box').classList.toggle('has-file', !!this.files.length);" />
+            </label>
+
+            <div class="mc-field">
+                <label class="mc-label" asp-for="NewSpecialty.NameEn">@L["Name in English"]</label>
+                <input class="mc-input" asp-for="NewSpecialty.NameEn" dir="ltr" placeholder="e.g. Dermatology" />
+            </div>
+            <div class="mc-field">
+                <label class="mc-label" asp-for="NewSpecialty.NameAr">@L["Name in Arabic"]</label>
+                <input class="mc-input" asp-for="NewSpecialty.NameAr" dir="rtl" placeholder="مثال: الجلدية" />
+            </div>
+            <button type="submit" class="mc-btn mc-btn--primary mc-btn--block mc-btn--lg">@L["Save specialty"]</button>
+        </form>
+    </section>
+</div>
+
+@* ===== Edit specialty ===== *@
+<div class="modal fade mc-modal" id="modal-edit-specialty" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="id" data-fill="id" />
+            <div class="modal-header">
+                <div>
+                    <span class="mc-modal__icon"><i data-lucide="pencil"></i></span>
+                    <h3 class="modal-title">@L["Edit specialty"] — <span data-fill="name"></span></h3>
+                    <p class="mc-modal__subtitle">@L["Choose a new image only if you want to replace the current one."]</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mc-field">
+                    <label class="mc-label" for="edit-name-en">@L["Name in English"]</label>
+                    <input class="mc-input" id="edit-name-en" name="nameEn" data-fill="nameEn" dir="ltr" required />
+                </div>
+                <div class="mc-field">
+                    <label class="mc-label" for="edit-name-ar">@L["Name in Arabic"]</label>
+                    <input class="mc-input" id="edit-name-ar" name="nameAr" data-fill="nameAr" dir="rtl" required />
+                </div>
+                <div class="mc-field mb-0">
+                    <label class="mc-label" for="edit-image">@L["Specialty image"]</label>
+                    <input class="mc-input" id="edit-image" type="file" name="image" accept=".jpg,.jpeg,.png" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="mc-btn mc-btn--primary">@L["Save changes"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ===== Delete specialty ===== *@
+<div class="modal fade mc-modal" id="modal-delete-specialty" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="Delete" method="post">
+            <input type="hidden" name="id" data-fill="id" />
+            <div class="modal-header">
+                <div>
+                    <span class="mc-modal__icon mc-modal__icon--danger"><i data-lucide="trash-2"></i></span>
+                    <h3 class="modal-title">@L["Delete specialty"] — <span data-fill="name"></span></h3>
+                    <p class="mc-modal__subtitle">@L["The specialty and its image are deleted for good. This can't be undone."]</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="mc-btn mc-btn--danger">@L["Delete"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="Accounts/_Flash" />
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+    <script>
+        // A file chosen for one specialty must not stay selected when the modal opens for another
+        document.getElementById("modal-edit-specialty").addEventListener("show.bs.modal", () => {
+            document.getElementById("edit-image").value = "";
+        });
+    </script>
+}

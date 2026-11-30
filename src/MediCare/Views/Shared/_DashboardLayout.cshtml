@@ -1,5 +1,5 @@
-﻿@* Layout لوحات التحكم (Patient / Doctor / Admin) - Sidebar + Topbar من Figma
-   في الـ View:  ViewData["Title"] = "..."; ViewData["Subtitle"] = "..."; (الـ Subtitle اختياري) *@
+﻿@* Layout for the dashboards (Patient / Doctor / Admin) - Sidebar + Topbar from Figma
+   In the view:  ViewData["Title"] = "..."; ViewData["Subtitle"] = "..."; (Subtitle is optional) *@
 @using MVC.PL.Security
 @{
     var culture = CultureInfo.CurrentUICulture;
@@ -9,6 +9,9 @@
 
     var fullName = User.FindFirst(AppClaimsPrincipalFactory.FullNameClaim)?.Value ?? User.Identity?.Name ?? "";
     var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0])).ToUpper();
+    // The bell: every role (Patient / Doctor / Admin) has its own notifications
+    var bellUrl = $"/{area}/Notifications";
+    var bellCountUrl = $"/{area}/Notifications/UnreadCount";
     var roleLabel = area switch
     {
         AppRoles.Doctor => L["Doctor"].Value,
@@ -39,16 +42,23 @@
                 <div class="mc-topbar__actions">
                     <partial name="_LanguageSwitch" />
 
-                    @* الأدمن مش بيستلم إشعارات، فمفيش جرس عنده *@
-                    @if (area != AppRoles.Admin)
+                    @if (!string.IsNullOrEmpty(area))
                     {
-                        <a class="mc-icon-btn" href="/@area/Notifications" aria-label="@L["Notifications"]">
+                        <a class="mc-icon-btn" style="position:relative;" href="@bellUrl" aria-label="@L["Notifications"]" id="mcBellLink">
                             <i data-lucide="bell" class="mc-icon"></i>
+                            <span id="mcBellBadge"
+                                  style="display:none; position:absolute; top:-4px; inset-inline-end:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#e5484d; color:#fff; font-size:11px; font-weight:700; line-height:18px; text-align:center;">
+                            </span>
                         </a>
                     }
 
                     <div class="mc-user">
-                        <div class="mc-avatar">@initials</div>
+                        @* Own photo if there is one (Figma doctor topbar); the initials stay under it as a fallback *@
+                        <div class="mc-avatar" style="position:relative; overflow:hidden;">
+                            @initials
+                            <img src="/files/photo/@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" alt=""
+                                 style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror="this.remove()" />
+                        </div>
                         <div>
                             <div class="mc-user__name">@fullName</div>
                             <div class="mc-user__role">@roleLabel</div>
@@ -64,6 +74,11 @@
     </div>
 
     <partial name="_Scripts" />
+    <script src="~/js/notify.js" asp-append-version="true"></script>
+    @if (!string.IsNullOrEmpty(area))
+    {
+        <script>MediCareBell.start("@bellCountUrl", "mcBellBadge", "mc-bell-@area", 15000);</script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

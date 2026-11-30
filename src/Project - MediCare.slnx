@@ -2,4 +2,5 @@
   <Project Path="MediCare/MVC.PL.csproj" />
   <Project Path="MVC.BLL/MVC.BLL.csproj" />
   <Project Path="MVC.DAL/MVC.DAL.csproj" />
+  <Project Path="MVC.Tests/MVC.Tests.csproj" />
 </Solution>

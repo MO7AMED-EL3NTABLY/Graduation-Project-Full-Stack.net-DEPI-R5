@@ -1,0 +1,111 @@
+﻿@* Support (Figma S04 Support for the patient, D12 Support for the doctor) *@
+@model MVC.BLL.DTOs.Support.SupportConversationDetailsDto
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = L["Support"];
+    ViewData["Subtitle"] = L["We're here to help."];
+    var supportPhone = ViewBag.SupportPhone as string ?? "";
+    var supportEmail = ViewBag.SupportEmail as string ?? "";
+    var currentArea = ViewBag.CurrentArea as string ?? "Patient";
+    var culture = CultureInfo.CurrentUICulture;
+
+    // "8 Nov · 6:10 PM" in Cairo time, whatever the server's time zone is
+    string FormatTime(DateTimeOffset utc)
+    {
+        var local = MVC.BLL.Common.CairoTime.ToCairo(utc);
+        var today = MVC.BLL.Common.CairoTime.ToCairo(DateTimeOffset.UtcNow).Date;
+        var day = local.Date == today ? L["Today"].Value : local.ToString("d MMMM", culture);
+        return $"{day} · {local.ToString("h:mm tt", culture)}";
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
+}
+
+@if (TempData["SupportError"] is string err)
+{
+    <div class="alert alert-danger rounded-3">@L[err]</div>
+}
+
+<div class="d-flex flex-column" style="gap:24px;">
+    @* ===== Three ways to reach us ===== *@
+    <div class="mc-support-cards">
+        <div class="mc-support-card mc-support-card--featured">
+            <span class="mc-tile mc-tile--lg mc-tile--solid"><i data-lucide="message-circle"></i></span>
+            <h3>@L["Contact us in the app"]</h3>
+            <p>@L["Chat with our team · we usually reply within hours"]</p>
+            <a href="#support-chat" class="mc-btn mc-btn--primary" onclick="document.querySelector('#supportForm input[name=text]')?.focus()">@L["Open chat"]</a>
+        </div>
+        <div class="mc-support-card">
+            <span class="mc-tile mc-tile--lg mc-tile--grey" style="color:var(--primary-600)"><i data-lucide="phone"></i></span>
+            <h3>@L["Call Us"]</h3>
+            <p><span dir="ltr">@supportPhone</span> · @L["Sat–Thu, 9 AM – 9 PM"]</p>
+            <a href="tel:@supportPhone.Replace(" ", "")" class="mc-btn mc-btn--outline">@L["Call now"]</a>
+        </div>
+        <div class="mc-support-card">
+            <span class="mc-tile mc-tile--lg mc-tile--grey" style="color:var(--primary-600)"><i data-lucide="mail"></i></span>
+            <h3>@L["Email Us"]</h3>
+            <p dir="ltr">@supportEmail</p>
+            <a href="mailto:@supportEmail" class="mc-btn mc-btn--outline">@L["Send email"]</a>
+        </div>
+    </div>
+
+    @* ===== The one support conversation of this account ===== *@
+    <div class="mc-comm-card mc-support-chat" id="support-chat">
+        <div class="mc-chat-header mc-chat-header--lg">
+            <span class="mc-tile mc-tile--solid"><i data-lucide="headphones"></i></span>
+            <div>
+                <div class="mc-chat-header__name">@L["Your conversation with MediCare"]</div>
+                <div class="mc-chat-header__sub">@L["One ongoing conversation — all your previous messages stay here."]</div>
+            </div>
+        </div>
+
+        <div class="mc-chat-body" id="supportMessages">
+            @if (Model.HasEarlierMessages)
+            {
+                @* Only the latest messages are loaded; this asks for one more page (MessagePaging) *@
+                <div class="mc-chat-system">
+                    <a class="mc-pill mc-pill--link" href="@Context.Request.Path?limit=@(Model.MessageLimit + MVC.BLL.Common.MessagePaging.PageSize)#support-chat">@L["Load earlier messages"]</a>
+                </div>
+            }
+            @if (!Model.Messages.Any())
+            {
+                <div class="mc-chat-empty js-empty">@L["Send us a message and our support team will reply here."]</div>
+            }
+            @foreach (var m in Model.Messages)
+            {
+                <div class="mc-msg-row @(m.IsFromAdmin ? "" : "is-mine")">
+                    <div class="mc-bubble mc-bubble--wide">
+                        <div>@m.Text</div>
+                        <div class="mc-bubble-meta"><span>@FormatTime(m.SentAtUtc)</span></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <form method="post" action="/@currentArea/Support/Send" class="mc-chat-composer" id="supportForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="conversationId" value="@Model.SupportConversationId" />
+            <div class="mc-chat-composer__row">
+                <input type="text" name="text" class="mc-chat-input" placeholder="@L["Type a message..."]" autocomplete="off" required />
+                <button type="submit" class="mc-chat-send" title="@L["Send"]" aria-label="@L["Send"]">
+                    <i data-lucide="send"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/js/support.js" asp-append-version="true"></script>
+    <script>
+        MediCareSupport.init({
+            conversationId: "@Model.SupportConversationId",
+            isAdminPage: false,
+            supportLabel: @Json.Serialize(L["MediCare Support"].Value),
+            todayLabel: @Json.Serialize(L["Today"].Value),
+            errorLabel: @Json.Serialize(L["Something went wrong."].Value)
+        });
+    </script>
+}

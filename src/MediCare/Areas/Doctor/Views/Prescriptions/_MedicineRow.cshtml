@@ -1,0 +1,37 @@
+﻿@* One medicine row - field names are set by prescriptions.js on submit (Medicines[i].Field) *@
+@model MedicineInputViewModel
+<div class="rx-medicine">
+    <div class="rx-medicine__grid">
+        <div class="mc-field">
+            <label class="mc-label">@L["Medicine name"]</label>
+            <input class="mc-input" data-rx-field="MedicineName" value="@Model.MedicineName" />
+        </div>
+        <div class="mc-field">
+            <label class="mc-label">@L["Dose"]</label>
+            <input class="mc-input" data-rx-field="Dose" value="@Model.Dose" placeholder="5 mg · 1 tablet" />
+        </div>
+        <div class="mc-field">
+            <label class="mc-label">@L["Duration (days)"]</label>
+            <input class="mc-input" type="number" min="1" step="1" data-rx-field="DurationDays" value="@Model.DurationDays" />
+        </div>
+        <button type="button" class="rx-icon-btn rx-icon-btn--danger" data-rx-remove aria-label="@L["Remove"]">
+            <i data-lucide="trash-2" class="mc-icon-sm"></i>
+        </button>
+    </div>
+    <div class="mc-field">
+        <label class="mc-label">@L["Instructions"]</label>
+        <input class="mc-input" data-rx-field="Instructions" value="@Model.Instructions" placeholder="@L["e.g. After food"]" />
+    </div>
+    <div class="mc-field mb-0">
+        <span class="mc-label">@L["Times (Cairo time)"]</span>
+        <div class="rx-times">
+            @foreach (var t in Model.Times)
+            {
+                <partial name="_TimeChip" model="(TimeOnly?)t" />
+            }
+            <button type="button" class="rx-dashed" data-rx-add-time>
+                <i data-lucide="plus" class="mc-icon-sm"></i>@L["Add time"]
+            </button>
+        </div>
+    </div>
+</div>
