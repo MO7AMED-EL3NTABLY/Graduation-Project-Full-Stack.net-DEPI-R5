@@ -11,6 +11,9 @@ namespace MVC.PL.ViewModels.Specialties
 
         [Required(ErrorMessage = "Enter the specialty name in Arabic and English.")]
         public string NameAr { get; set; } = string.Empty;
+
+        // Optional - the specialty card image (JPG/PNG up to 5 MB)
+        public Microsoft.AspNetCore.Http.IFormFile? Image { get; set; }
     }
 
     // Everything the page shows: the table + the form

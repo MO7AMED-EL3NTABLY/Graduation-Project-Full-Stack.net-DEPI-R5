@@ -1,8 +1,12 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Localization;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Constants;
+using MVC.PL.Hubs;
+using MVC.PL.Security;
 
 namespace MVC.PL.Controllers
 {
@@ -14,21 +18,29 @@ namespace MVC.PL.Controllers
     {
         private readonly ISupportService _supportService;
         private readonly IConfiguration _configuration;
+        private readonly IHubContext<SupportHub> _hub;
+        private readonly IStringLocalizer<SharedResource> L;
 
-        public SupportController(ISupportService supportService, IConfiguration configuration)
+        public SupportController(
+            ISupportService supportService,
+            IConfiguration configuration,
+            IHubContext<SupportHub> hub,
+            IStringLocalizer<SharedResource> localizer)
         {
             _supportService = supportService;
             _configuration = configuration;
+            _hub = hub;
+            L = localizer;
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(int? limit, CancellationToken cancellationToken)
         {
-            var conversation = await _supportService.GetOrCreateUserConversationAsync(GetUserId(), cancellationToken);
+            var conversation = await _supportService.GetOrCreateUserConversationAsync(GetUserId(), MVC.BLL.Common.MessagePaging.Normalize(limit), cancellationToken);
 
             // بيانات Call Us و Email Us من الإعدادات (مش من الداتابيز)
             ViewBag.SupportPhone = _configuration["SupportContact:Phone"] ?? "+20 100 000 0000";
-            ViewBag.SupportEmail = _configuration["SupportContact:Email"] ?? "support@medicare.com";
+            ViewBag.SupportEmail = _configuration["SupportContact:Email"] ?? "medicareweb01@gmail.com";
             ViewBag.CurrentArea = GetCurrentArea();
 
             return View("~/Views/Support/Index.cshtml", conversation);
@@ -44,6 +56,15 @@ namespace MVC.PL.Controllers
                 isAdmin: false,
                 text,
                 cancellationToken);
+
+            if (error is null)
+            {
+                var senderName = User.FindFirstValue(AppClaimsPrincipalFactory.FullNameClaim) ?? User.Identity?.Name ?? "";
+                await SupportBroadcaster.BroadcastAsync(_hub, conversationId, senderName, isFromAdmin: false, text, cancellationToken);
+            }
+
+            if (Request.IsAjax())
+                return Json(new { ok = error is null, error = error is null ? null : L[error].Value });
 
             if (error is not null)
                 TempData["SupportError"] = error;

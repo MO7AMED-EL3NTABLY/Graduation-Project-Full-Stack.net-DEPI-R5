@@ -1,0 +1,93 @@
+﻿@* Notification preferences card (Figma S03 Settings) - every toggle saves by itself *@
+@using MVC.DAL.Enums
+@model MVC.PL.ViewModels.Notifications.NotificationPreferencesViewModel
+@{
+    // Event names as written in Figma
+    string EventName(NotificationEventType type) => type switch
+    {
+        NotificationEventType.AppointmentConfirmed => "Appointment confirmed",
+        NotificationEventType.AppointmentCancelled => "Appointment cancelled",
+        NotificationEventType.AppointmentReminder => "Appointment reminder (24 h before)",
+        NotificationEventType.MedicationReminder => "Medicine reminder",
+        NotificationEventType.PrescriptionExpiring => "Prescription about to expire",
+        NotificationEventType.ScanOrderCreated => "New scan order",
+        NotificationEventType.ChatMessageReceived => "New chat message",
+        NotificationEventType.SupportMessageReceived => "Support reply",
+        NotificationEventType.DoctorAwaitingApproval => "Doctor waiting for approval",
+        NotificationEventType.DocumentReplacementSubmitted => "Replacement document submitted",
+        NotificationEventType.ProfileChangeRequested => "Profile change request",
+        NotificationEventType.SupportMessageFromUser => "New support message",
+        _ => type.ToString()
+    };
+}
+<section class="mc-card mc-prefs">
+    <div class="mb-3">
+        <h2 class="mc-card__title">@L["Notification preferences"]</h2>
+        <p class="mc-card__subtitle mb-0">@L["Choose how you want to be notified for each event."]</p>
+    </div>
+
+    <form method="post" action="/@Model.CurrentArea/Notifications/Preferences" class="js-prefs-form m-0">
+        @Html.AntiForgeryToken()
+
+        <div class="mc-prefs-head">
+            <span class="mc-prefs-event"></span>
+            <span class="mc-prefs-col"><i data-lucide="mail"></i>@L["Email"]</span>
+            @if (Model.ShowSms)
+            {
+                <span class="mc-prefs-col"><i data-lucide="smartphone"></i>SMS</span>
+            }
+            <span class="mc-prefs-col"><i data-lucide="bell"></i>@L["App"]</span>
+        </div>
+
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            <div class="mc-prefs-row">
+                <input type="hidden" name="Items[@i].EventType" value="@Model.Items[i].EventType" />
+                <span class="mc-prefs-event">@L[EventName(Model.Items[i].EventType)]</span>
+                <span class="mc-prefs-col">
+                    <label class="mc-toggle" title="@L["Email"]">
+                        <input type="checkbox" name="Items[@i].EmailEnabled" value="true" @(Model.Items[i].EmailEnabled ? "checked" : "") />
+                        <input type="hidden" name="Items[@i].EmailEnabled" value="false" />
+                        <span class="mc-toggle__track"></span>
+                    </label>
+                </span>
+                @if (Model.ShowSms)
+                {
+                    <span class="mc-prefs-col">
+                        <label class="mc-toggle" title="SMS">
+                            <input type="checkbox" name="Items[@i].SmsEnabled" value="true" @(Model.Items[i].SmsEnabled ? "checked" : "") />
+                            <input type="hidden" name="Items[@i].SmsEnabled" value="false" />
+                            <span class="mc-toggle__track"></span>
+                        </label>
+                    </span>
+                }
+                <span class="mc-prefs-col">
+                    <label class="mc-toggle" title="@L["App"]">
+                        <input type="checkbox" name="Items[@i].InAppEnabled" value="true" @(Model.Items[i].InAppEnabled ? "checked" : "") />
+                        <input type="hidden" name="Items[@i].InAppEnabled" value="false" />
+                        <span class="mc-toggle__track"></span>
+                    </label>
+                </span>
+            </div>
+        }
+
+        <noscript><button type="submit" class="mc-btn mc-btn--primary mt-3">@L["Save changes"]</button></noscript>
+    </form>
+
+    <div class="mc-comm-note mt-3" style="color:var(--neutral-800)">
+        <i data-lucide="circle-alert"></i>
+        <span>@L["Default: Email on, App on, SMS off. If you turn off every channel for an event you won't be notified about it. Password reset messages are always sent."]</span>
+    </div>
+</section>
+
+<script>
+    // Each toggle saves the whole form right away (no page reload)
+    document.querySelectorAll(".js-prefs-form input[type=checkbox]").forEach(cb => {
+        cb.addEventListener("change", () => {
+            const form = cb.closest("form");
+            fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } })
+                .then(r => { if (!r.ok) throw new Error(); })
+                .catch(() => { cb.checked = !cb.checked; });
+        });
+    });
+</script>

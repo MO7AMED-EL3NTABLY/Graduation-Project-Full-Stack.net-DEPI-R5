@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Enums;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 
 namespace MVC.BLL.Services.Prescriptions
@@ -18,8 +19,13 @@ namespace MVC.BLL.Services.Prescriptions
         private static readonly TimeSpan HideAfterNotice = TimeSpan.FromDays(3);
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
 
-        public PrescriptionLifecycleService(MediCareDbContext db) => _db = db;
+        public PrescriptionLifecycleService(MediCareDbContext db, INotificationService notifications)
+        {
+            _db = db;
+            _notifications = notifications;
+        }
 
         public async Task RunAsync(CancellationToken cancellationToken)
         {
@@ -92,12 +98,14 @@ namespace MVC.BLL.Services.Prescriptions
 
             foreach (var p in due)
             {
-                var notification = await NotificationRows.NewAsync(_db, p.PatientId, NotificationEventType.PrescriptionExpiring,
-                    "Prescription will be removed soon",
-                    $"Your prescription \"{p.Diagnosis}\" ended and will be removed from the site in 3 days. Your doctor can renew it.",
-                    nowUtc);
-                notification.PrescriptionId = p.PrescriptionId;
-                _db.Notifications.Add(notification);
+                await _notifications.CreateAsync(new CreateNotificationDto
+                {
+                    UserId = p.PatientId,
+                    EventType = NotificationEventType.PrescriptionExpiring,
+                    Title = "Prescription will be removed soon",
+                    Body = $"Your prescription \"{p.Diagnosis}\" ended and will be removed from the site in 3 days. Your doctor can renew it.",
+                    PrescriptionId = p.PrescriptionId
+                }, saveChanges: false, cancellationToken: ct);
             }
             if (due.Count > 0)
                 await _db.SaveChangesAsync(ct);

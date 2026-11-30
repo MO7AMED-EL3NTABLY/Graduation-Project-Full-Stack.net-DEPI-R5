@@ -27,7 +27,7 @@
 {
     @* Spec §8.4 / D-04 #1: the condition is no longer kept as chronic *@
     <form asp-controller="Prescriptions" asp-action="MakeNonChronic" method="post" class="rx-delete"
-          data-confirm="@L["Change this prescription to non-chronic? Its chronic conditions are removed from the patient's profile, including the same conditions recorded by other doctors."]">
+          data-confirm="@L["Change this prescription to non-chronic? The chronic conditions you recorded for it are removed from the patient's profile unless another prescription still uses them. Other doctors' conditions are not changed."]">
         <input type="hidden" name="prescriptionId" value="@Model.PrescriptionId" />
         <input type="hidden" name="appointmentId" value="@appointmentId" />
         <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm"><i data-lucide="repeat" class="mc-icon-sm"></i> @L["Change to non-chronic"]</button>

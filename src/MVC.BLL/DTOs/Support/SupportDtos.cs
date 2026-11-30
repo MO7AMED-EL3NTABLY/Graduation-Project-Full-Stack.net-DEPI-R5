@@ -16,6 +16,10 @@
         public string OwnerUserId { get; set; } = null!;
         public string OwnerName { get; set; } = null!;
         public string OwnerEmail { get; set; } = null!;
+        public string OwnerRole { get; set; } = string.Empty; // Patient / Doctor (admin page: "Patient · email · since March 2026")
+        public DateTimeOffset CreatedAtUtc { get; set; }
+        public bool HasEarlierMessages { get; set; } // Older messages exist beyond MessageLimit
+        public int MessageLimit { get; set; }
         public IReadOnlyList<SupportMessageDto> Messages { get; set; } = Array.Empty<SupportMessageDto>();
     }
 
@@ -25,7 +29,11 @@
         public string OwnerUserId { get; set; } = null!;
         public string OwnerName { get; set; } = null!;
         public string OwnerEmail { get; set; } = null!;
+        public string OwnerRole { get; set; } = string.Empty; // Patient / Doctor (admin list badge + filter tabs)
         public string? LastMessagePreview { get; set; }
         public DateTimeOffset LastActivityUtc { get; set; }
+
+        // آخر رسالة من صاحب المحادثة (مريض/دكتور) ولسه الأدمن مردش عليها
+        public bool IsAwaitingReply { get; set; }
     }
 }

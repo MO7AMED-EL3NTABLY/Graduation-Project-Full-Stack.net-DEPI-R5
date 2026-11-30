@@ -8,5 +8,6 @@
         public string NameAr { get; set; } = string.Empty;
         public bool IsActive { get; set; }
         public int DoctorsCount { get; set; }
+        public bool HasImage { get; set; }
     }
 }
