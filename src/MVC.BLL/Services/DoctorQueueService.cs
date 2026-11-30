@@ -9,10 +9,12 @@ namespace MVC.BLL.Services;
 public class DoctorQueueService : IDoctorQueueService
 {
     private readonly MediCareDbContext _context;
+    private readonly IChatService _chatService;
 
-    public DoctorQueueService(MediCareDbContext context)
+    public DoctorQueueService(MediCareDbContext context, IChatService chatService)
     {
         _context = context;
+        _chatService = chatService;
     }
 
     public async Task<DoctorQueueDto> GetTodayQueueAsync(string doctorId)
@@ -63,7 +65,6 @@ public class DoctorQueueService : IDoctorQueueService
                 });
             }
 
-
             // cancelled bookings at the end, without a turn
             foreach (var r in group.Where(r => r.Status == AppointmentStatus.Cancelled).OrderBy(r => r.BookedAtUtc))
             {
@@ -81,7 +82,8 @@ public class DoctorQueueService : IDoctorQueueService
 
         return result;
     }
-    // The doctor finishes the visit: Confirmed becomes Completed
+
+    // The doctor finishes the visit: Confirmed becomes Completed and opens chat thread
     public async Task<(bool Success, string? Error)> CompleteAsync(string doctorId, Guid appointmentId)
     {
         var today = DateOnly.FromDateTime(CairoTime.Now().DateTime);
@@ -101,6 +103,13 @@ public class DoctorQueueService : IDoctorQueueService
 
         appointment.Status = AppointmentStatus.Completed;
         appointment.CompletedAtUtc = DateTimeOffset.UtcNow;
+
+        // Automatically open the permanent Doctor <-> Patient chat thread
+        await _chatService.EnsureThreadAfterCompletedAppointmentAsync(
+            appointment.PatientId,
+            doctorId,
+            saveChanges: false);
+
         await _context.SaveChangesAsync();
 
         return (true, null);

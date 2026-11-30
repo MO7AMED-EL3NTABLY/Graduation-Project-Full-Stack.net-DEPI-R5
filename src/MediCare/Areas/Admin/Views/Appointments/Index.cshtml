@@ -3,116 +3,112 @@
 @using MVC.DAL.Enums
 @model AdminAppointmentsViewModel
 @{
-    ViewData["Title"] = "Appointments";
+    ViewData["Title"] = L["Appointments"];
+    ViewData["Subtitle"] = L["All bookings in the system"];
     var dateText = Model.Date?.ToString("yyyy-MM-dd");
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
 }
 
-<div class="container-fluid py-4">
-    <h2 class="mb-1">Appointments</h2>
-    <p class="text-muted">All bookings in the system</p>
-
-    <div class="row g-3 mb-4">
+<div class="mc-bk-page">
+    <div class="row g-3">
         <div class="col-6 col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <div class="text-muted small">Confirmed</div>
-                    <div class="fs-3 fw-bold">@Model.Result.Confirmed</div>
-                </div>
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Confirmed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@Model.Result.Confirmed</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <div class="text-muted small">Completed</div>
-                    <div class="fs-3 fw-bold">@Model.Result.Completed</div>
-                </div>
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Completed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.Result.Completed</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <div class="text-muted small">Cancelled</div>
-                    <div class="fs-3 fw-bold">@Model.Result.Cancelled</div>
-                </div>
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Cancelled"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--danger">@Model.Result.Cancelled</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <div class="text-muted small">Missed</div>
-                    <div class="fs-3 fw-bold">@Model.Result.Missed</div>
-                </div>
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Missed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.Result.Missed</div>
             </div>
         </div>
     </div>
 
-    <form method="get" class="row g-2 mb-3">
-        <div class="col-md-4">
-            <input type="text" name="search" value="@Model.Search" class="form-control"
-                   placeholder="Search by patient or doctor name" />
-        </div>
-        <div class="col-md-3">
-            <select name="status" class="form-select">
-                <option value="">All statuses</option>
-                @foreach (var s in Enum.GetValues<AppointmentStatus>())
-                {
-                    <option value="@s" selected="@(Model.Status == s)">@s</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-3">
-            <input type="date" name="date" value="@dateText" class="form-control" />
-        </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-primary w-100">Filter</button>
-        </div>
-    </form>
+    <div class="mc-bk-card">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="@L["Search by patient or doctor name"]" />
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">@L["All statuses"]</option>
+                    @foreach (var s in Enum.GetValues<AppointmentStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@L[s.ToString()]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="date" value="@dateText" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="mc-bk-btn-primary w-100">@L["Filter"]</button>
+            </div>
+        </form>
+    </div>
 
     @if (!Model.Result.Items.Items.Any())
     {
-        <div class="alert alert-info">No appointments found.</div>
+        <div class="mc-bk-empty">@L["No appointments found."]</div>
     }
     else
     {
-        <div class="card">
+        <div class="mc-bk-card p-0 overflow-hidden">
             <div class="table-responsive">
-                <table class="table align-middle mb-0">
+                <table class="table mc-bk-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Shift</th>
-                            <th>Patient</th>
-                            <th>Doctor</th>
-                            <th>Location</th>
-                            <th>Turn</th>
-                            <th>Fee (EGP)</th>
-                            <th>Status</th>
+                            <th>@L["Date"]</th>
+                            <th>@L["Shift"]</th>
+                            <th>@L["Patient"]</th>
+                            <th>@L["Doctor"]</th>
+                            <th>@L["Location"]</th>
+                            <th>@L["Turn"]</th>
+                            <th>@L["Fee (EGP)"]</th>
+                            <th>@L["Status"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var a in Model.Result.Items.Items)
                         {
-                            var badge = a.Status switch
+                            var pillClass = a.Status switch
                             {
-                                AppointmentStatus.Confirmed => "bg-success",
-                                AppointmentStatus.Completed => "bg-primary",
-                                AppointmentStatus.Cancelled => "bg-secondary",
-                                _ => "bg-warning text-dark"
+                                AppointmentStatus.Confirmed => "mc-bk-pill--success",
+                                AppointmentStatus.Completed => "mc-bk-pill--info",
+                                AppointmentStatus.Cancelled => "mc-bk-pill--muted",
+                                _ => "mc-bk-pill--warning"
                             };
 
                             <tr>
-                                <td>@a.Date.ToString("ddd, d MMM yyyy")</td>
-                                <td>@a.StartTime.ToString("h:mm tt") – @a.EndTime.ToString("h:mm tt")</td>
-                                <td>@a.PatientName</td>
+                                <td>@a.Date.ToString("ddd, d MMM yyyy", culture)</td>
+                                <td>@a.StartTime.ToString("h:mm tt", culture) – @a.EndTime.ToString("h:mm tt", culture)</td>
+                                <td class="fw-semibold">@a.PatientName</td>
                                 <td>@a.DoctorName</td>
                                 <td>@a.LocationName</td>
                                 <td>@(a.TurnNumber > 0 ? $"#{a.TurnNumber}" : "—")</td>
                                 <td>@a.VisitFee.ToString("0")</td>
                                 <td>
-                                    <span class="badge @badge">@a.Status</span>
+                                    <span class="mc-bk-pill @pillClass">@L[a.Status.ToString()]</span>
                                     @if (!string.IsNullOrWhiteSpace(a.CancellationReason))
                                     {
-                                        <div class="text-muted small">@a.CancellationReason</div>
+                                        <div class="text-muted small mt-1">@L[a.CancellationReason]</div>
                                     }
                                 </td>
                             </tr>
@@ -124,8 +120,8 @@
 
         @if (Model.Result.Items.TotalPages > 1)
         {
-            <nav class="mt-3">
-                <ul class="pagination">
+            <nav class="mt-2">
+                <ul class="pagination mc-bk-pagination mb-0">
                     @for (var p = 1; p <= Model.Result.Items.TotalPages; p++)
                     {
                         <li class="page-item @(p == Model.Result.Items.Page ? "active" : "")">

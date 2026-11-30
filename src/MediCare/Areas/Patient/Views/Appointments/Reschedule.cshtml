@@ -1,87 +1,104 @@
 ﻿@model RescheduleViewModel
 @{
-    ViewData["Title"] = "Change appointment";
+    ViewData["Title"] = L["Change appointment"];
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
 }
 
-<div class="container py-4">
-    <a asp-action="Index" class="text-decoration-none">&larr; Back to my appointments</a>
+<div class="mc-bk-page">
+    <div>
+        <a asp-action="Index" class="mc-bk-back">
+            <i data-lucide="arrow-left" class="mc-icon-sm"></i>
+            <span>@L["Back to my appointments"]</span>
+        </a>
+    </div>
 
-    <h2 class="mt-2 mb-3">Change your appointment</h2>
-
-    <div class="alert alert-info">
-        Your current appointment: <strong>@Model.Doctor.FullName</strong>
-        &middot; @Model.Current.LocationName
-        &middot; @Model.Current.Date.ToString("ddd, d MMM")
-        &middot; @Model.Current.StartTime.ToString("h:mm tt") – @Model.Current.EndTime.ToString("h:mm tt").
-        <br />It is cancelled only after you confirm the new one.
+    <div class="mc-bk-card" style="background:var(--primary-50);border-color:var(--primary-200)">
+        <div class="fw-semibold mb-1">
+            @L["Your current appointment"]: <strong>@Model.Doctor.FullName</strong>
+            &middot; @Model.Current.LocationName
+            &middot; @Model.Current.Date.ToString("ddd, d MMM", culture)
+            &middot; @Model.Current.StartTime.ToString("h:mm tt", culture) – @Model.Current.EndTime.ToString("h:mm tt", culture)
+        </div>
+        <div class="text-muted small">@L["It is cancelled only after you confirm the new one."]</div>
     </div>
 
     @if (TempData["Error"] is string error)
     {
-        <div class="alert alert-warning">@error</div>
+        <div class="alert alert-warning rounded-3 mb-0">@L[error]</div>
     }
 
     @if (Model.SelectedLocation is null)
     {
-        <div class="alert alert-info">This doctor has no available locations yet.</div>
+        <div class="mc-bk-empty">@L["This doctor has no available locations yet."]</div>
     }
     else
     {
-        <h5 class="mb-3">1 · Choose where to meet the doctor</h5>
-        <div class="row g-3 mb-4">
-            @foreach (var loc in Model.Doctor.Locations)
-            {
-                var active = loc.DoctorLocationId == Model.SelectedLocation.DoctorLocationId;
-                <div class="col-md-4">
-                    <a asp-action="Reschedule" asp-route-id="@Model.Current.AppointmentId"
-                       asp-route-locationId="@loc.DoctorLocationId" class="text-decoration-none text-reset">
-                        <div class="card h-100 @(active ? "border-success border-2" : "")">
-                            <div class="card-body">
-                                <span class="badge bg-light text-dark border">@loc.LocationType</span>
-                                <div class="fw-semibold mt-1">@loc.Name</div>
+        <div>
+            <h5 class="mc-bk-section-title">@L["1 · Choose where to meet the doctor"]</h5>
+            <div class="row g-3">
+                @foreach (var loc in Model.Doctor.Locations)
+                {
+                    var active = loc.DoctorLocationId == Model.SelectedLocation.DoctorLocationId;
+                    <div class="col-md-4">
+                        <a asp-action="Reschedule" asp-route-id="@Model.Current.AppointmentId"
+                           asp-route-locationId="@loc.DoctorLocationId" class="text-reset d-block h-100">
+                            <div class="mc-bk-card mc-bk-card--hover h-100 @(active ? "mc-bk-card--selected" : "")">
+                                <span class="mc-bk-pill @(active ? "mc-bk-pill--primary" : "")">@L[loc.LocationType.ToString()]</span>
+                                <div class="fw-bold mt-2">@loc.Name</div>
                                 <div class="text-muted small">@loc.Address</div>
-                                <div class="mt-2">Visit fee: <strong>EGP @loc.VisitFee.ToString("0")</strong></div>
+                                <div class="mt-2 small">
+                                    @L["Visit fee"]: <strong>@loc.VisitFee.ToString("0") @L["EGP"]</strong>
+                                </div>
                             </div>
-                        </div>
-                    </a>
-                </div>
-            }
+                        </a>
+                    </div>
+                }
+            </div>
         </div>
 
-        <h5 class="mb-3">2 · Pick a new day and shift</h5>
-        @foreach (var day in Model.Days)
-        {
-            <div class="card mb-2">
-                <div class="card-body d-flex flex-wrap gap-3 align-items-center">
-                    <div class="fw-semibold" style="min-width:110px">@day.Date.ToString("ddd d MMM")</div>
+        <div>
+            <h5 class="mc-bk-section-title">@L["2 · Pick a new day and shift"]</h5>
+            <div class="d-flex flex-column gap-2">
+                @foreach (var day in Model.Days)
+                {
+                    <div class="mc-bk-card py-3">
+                        <div class="d-flex flex-wrap gap-3 align-items-center">
+                            <div class="fw-bold" style="min-width:130px">@day.Date.ToString("ddd d MMM", culture)</div>
 
-                    @if (day.IsOff)
-                    {
-                        <span class="text-muted">Off</span>
-                    }
-                    else
-                    {
-                        @foreach (var shift in day.Shifts)
-                        {
-                            var isCurrent = day.Date == Model.Current.Date && shift.ShiftId == Model.Current.ShiftId;
-                            var blocked = isCurrent || shift.IsFull;
+                            @if (day.IsOff)
+                            {
+                                <span class="mc-bk-pill mc-bk-pill--muted">@L["Off"]</span>
+                            }
+                            else
+                            {
+                                @foreach (var shift in day.Shifts)
+                                {
+                                    var isCurrent = day.Date == Model.Current.Date && shift.ShiftId == Model.Current.ShiftId;
+                                    var blocked = isCurrent || shift.IsFull;
 
-                            <form asp-action="RescheduleHold" method="post" class="m-0">
-                                <input type="hidden" name="id" value="@Model.Current.AppointmentId" />
-                                <input type="hidden" name="locationId" value="@Model.SelectedLocation.DoctorLocationId" />
-                                <input type="hidden" name="shiftId" value="@shift.ShiftId" />
-                                <input type="hidden" name="date" value="@day.Date.ToString("yyyy-MM-dd")" />
-                                <button type="submit"
-                                        class="btn @(blocked ? "btn-outline-secondary" : "btn-outline-success") text-start"
-                                        disabled="@blocked">
-                                    @shift.StartTime.ToString("h:mm tt") – @shift.EndTime.ToString("h:mm tt")
-                                    <div class="small">@(isCurrent ? "Current shift" : shift.IsFull ? "Full" : $"{shift.Left} left")</div>
-                                </button>
-                            </form>
-                        }
-                    }
-                </div>
+                                    <form asp-action="RescheduleHold" method="post" class="m-0">
+                                        <input type="hidden" name="id" value="@Model.Current.AppointmentId" />
+                                        <input type="hidden" name="locationId" value="@Model.SelectedLocation.DoctorLocationId" />
+                                        <input type="hidden" name="shiftId" value="@shift.ShiftId" />
+                                        <input type="hidden" name="date" value="@day.Date.ToString("yyyy-MM-dd")" />
+                                        <button type="submit" class="mc-bk-shift-btn" disabled="@blocked">
+                                            <div class="fw-semibold">
+                                                @shift.StartTime.ToString("h:mm tt", culture) – @shift.EndTime.ToString("h:mm tt", culture)
+                                            </div>
+                                            <div class="small opacity-75">
+                                                @(isCurrent ? L["Current shift"].Value : shift.IsFull ? L["Full"].Value : string.Format(L["{0} left"].Value, shift.Left))
+                                            </div>
+                                        </button>
+                                    </form>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
             </div>
-        }
+        </div>
     }
 </div>

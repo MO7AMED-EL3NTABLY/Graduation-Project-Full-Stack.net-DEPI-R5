@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MVC.BLL.DTOs;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Enums;
@@ -11,10 +12,17 @@ public class MyAppointmentsService : IMyAppointmentsService
     private static readonly TimeSpan CancelWindow = TimeSpan.FromHours(6);
 
     private readonly MediCareDbContext _context;
+    private readonly INotificationService _notifications;
+    private readonly IReminderService _reminders;
 
-    public MyAppointmentsService(MediCareDbContext context)
+    public MyAppointmentsService(
+        MediCareDbContext context,
+        INotificationService notifications,
+        IReminderService reminders)
     {
         _context = context;
+        _notifications = notifications;
+        _reminders = reminders;
     }
 
     public async Task<IReadOnlyList<MyAppointmentDto>> GetMyAppointmentsAsync(string patientId, bool upcoming)
@@ -84,7 +92,9 @@ public class MyAppointmentsService : IMyAppointmentsService
     {
         // the patient can only cancel his own appointment
         var appointment = await _context.Appointments
-            .Include(a => a.Shift)
+            .Include(a => a.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+            .Include(a => a.Doctor).ThenInclude(d => d.User)
+            .Include(a => a.Patient).ThenInclude(p => p.User)
             .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId && a.PatientId == patientId);
 
         if (appointment is null)
@@ -103,6 +113,33 @@ public class MyAppointmentsService : IMyAppointmentsService
         appointment.Status = AppointmentStatus.Cancelled;
         appointment.CancelledAtUtc = DateTimeOffset.UtcNow;
         appointment.CancelledByUserId = patientId;
+
+        var doctorName = appointment.Doctor.User.FullName;
+        var patientName = appointment.Patient.User.FullName;
+        var locationName = appointment.Shift.DoctorLocation.Location.Name;
+
+        // Cancel scheduled appointment reminder
+        await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
+
+        // Notify patient
+        await _notifications.CreateAsync(new CreateNotificationDto
+        {
+            UserId = patientId,
+            EventType = NotificationEventType.AppointmentCancelled,
+            Title = "Appointment cancelled",
+            Body = $"Your appointment with Dr. {doctorName} at {locationName} on {appointment.AppointmentDate:yyyy-MM-dd} has been cancelled.",
+            AppointmentId = appointment.AppointmentId
+        }, saveChanges: false);
+
+        // Notify doctor
+        await _notifications.CreateAsync(new CreateNotificationDto
+        {
+            UserId = appointment.DoctorId,
+            EventType = NotificationEventType.AppointmentCancelled,
+            Title = "Appointment cancelled by patient",
+            Body = $"{patientName} cancelled their appointment at {locationName} on {appointment.AppointmentDate:yyyy-MM-dd}.",
+            AppointmentId = appointment.AppointmentId
+        }, saveChanges: false);
 
         await _context.SaveChangesAsync();
 
