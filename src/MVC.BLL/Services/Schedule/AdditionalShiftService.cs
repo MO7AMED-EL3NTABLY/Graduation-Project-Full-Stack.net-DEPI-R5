@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.DTOs.Schedule;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
@@ -14,10 +15,17 @@ namespace MVC.BLL.Services.Schedule
         private const int MaxPatientsLimit = 200;
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
+        private readonly IReminderService _reminders;
 
-        public AdditionalShiftService(MediCareDbContext db)
+        public AdditionalShiftService(
+            MediCareDbContext db,
+            INotificationService notifications,
+            IReminderService reminders)
         {
             _db = db;
+            _notifications = notifications;
+            _reminders = reminders;
         }
 
         // Only today and later: old extra shifts are history
@@ -62,10 +70,13 @@ namespace MVC.BLL.Services.Schedule
             if (shift is null)
                 return ServiceResult.Fail("Shift not found.");
 
-            // Changing the date or time would break bookings that already exist
-            var hasBookings = await _db.Appointments.AnyAsync(a =>
-                a.AdditionalShiftId == additionalShiftId && a.Status == AppointmentStatus.Confirmed);
-            if (hasBookings)
+            // Changing the date or time would break bookings or active holds that already exist
+            var utcNow = DateTimeOffset.UtcNow;
+            var hasBookingsOrHolds = await _db.Appointments.AnyAsync(a =>
+                    a.AdditionalShiftId == additionalShiftId && a.Status == AppointmentStatus.Confirmed)
+                || await _db.BookingHolds.AnyAsync(h =>
+                    h.AdditionalShiftId == additionalShiftId && h.ExpiresAtUtc > utcNow);
+            if (hasBookingsOrHolds)
                 return ServiceResult.Fail("This shift has upcoming bookings and can't be edited.");
 
             var error = await ValidateAsync(doctorId, input, additionalShiftId);
@@ -85,9 +96,14 @@ namespace MVC.BLL.Services.Schedule
         public async Task<ServiceResult> SetActiveAsync(string doctorId, Guid additionalShiftId, bool isActive)
         {
             var shift = await UpcomingOf(doctorId)
+                .Include(s => s.DoctorLocation).ThenInclude(dl => dl.Location)
+                .Include(s => s.DoctorLocation).ThenInclude(dl => dl.Doctor).ThenInclude(d => d.User)
                 .FirstOrDefaultAsync(s => s.AdditionalShiftId == additionalShiftId);
             if (shift is null)
                 return ServiceResult.Fail("Shift not found.");
+
+            if (shift.IsActive == isActive)
+                return ServiceResult.Success();
 
             if (isActive && await _db.VacationDays.AnyAsync(v => v.DoctorId == doctorId
                 && v.StartDate <= shift.ShiftDate && shift.ShiftDate <= v.EndDate))
@@ -95,8 +111,61 @@ namespace MVC.BLL.Services.Schedule
             if (isActive && await OverlapsAsync(doctorId, shift.ShiftDate, shift.StartTime, shift.EndTime, additionalShiftId))
                 return ServiceResult.Fail("This shift overlaps another active shift.");
 
-            shift.IsActive = isActive; // Turning off only stops new bookings
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+
+            shift.IsActive = isActive;
+
+            // Spec Section 6.3 & 13: Deactivating an additional shift invalidates its active holds.
+            // If deactivated before it starts, cancels its Confirmed appointments, cancels reminders,
+            // and notifies patients. If already in progress, keeps Confirmed appointments valid.
+            if (!isActive)
+            {
+                var utcNow = DateTimeOffset.UtcNow;
+                var nowCairo = CairoTime.Now();
+                var today = DateOnly.FromDateTime(nowCairo.DateTime);
+                var nowTime = TimeOnly.FromDateTime(nowCairo.DateTime);
+
+                var holds = await _db.BookingHolds
+                    .Where(h => h.AdditionalShiftId == additionalShiftId)
+                    .ToListAsync();
+                if (holds.Count > 0)
+                    _db.BookingHolds.RemoveRange(holds);
+
+                var hasStarted = shift.ShiftDate < today
+                    || (shift.ShiftDate == today && shift.StartTime <= nowTime);
+
+                if (!hasStarted)
+                {
+                    var appointments = await _db.Appointments
+                        .Where(a => a.AdditionalShiftId == additionalShiftId
+                                 && a.Status == AppointmentStatus.Confirmed)
+                        .ToListAsync();
+
+                    var doctorName = shift.DoctorLocation.Doctor.User.FullName;
+                    var locationName = shift.DoctorLocation.Location.Name;
+
+                    foreach (var appointment in appointments)
+                    {
+                        appointment.Status = AppointmentStatus.Cancelled;
+                        appointment.CancelledAtUtc = utcNow;
+                        appointment.CancelledByUserId = null; // System cancellation
+                        appointment.CancellationReason = null;
+
+                        await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
+                        await _notifications.CreateAsync(new CreateNotificationDto
+                        {
+                            UserId = appointment.PatientId,
+                            EventType = NotificationEventType.AppointmentCancelled,
+                            Title = "Appointment cancelled",
+                            Body = $"Your appointment with Dr. {doctorName} at {locationName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled because the shift was deactivated.",
+                            AppointmentId = appointment.AppointmentId
+                        }, saveChanges: false);
+                    }
+                }
+            }
+
             await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return ServiceResult.Success();
         }
@@ -160,17 +229,17 @@ namespace MVC.BLL.Services.Schedule
 
             var day = date.DayOfWeek;
             var weekly = await _db.Shifts
-    .Where(s => s.IsActive && !s.IsDeleted
-        && !s.DoctorLocation.IsDeleted
-        && s.DoctorLocation.DoctorId == doctorId
-        && s.ShiftDays.Any(d => d.DayOfWeek == day))
-    .Select(s => new
-    {
-        s.StartTime,
-        s.EndTime,
-        Exception = s.ShiftExceptions.FirstOrDefault(e => e.ExceptionDate == date)
-    })
-    .ToListAsync();
+                .Where(s => s.IsActive && !s.IsDeleted
+                    && !s.DoctorLocation.IsDeleted
+                    && s.DoctorLocation.DoctorId == doctorId
+                    && s.ShiftDays.Any(d => d.DayOfWeek == day))
+                .Select(s => new
+                {
+                    s.StartTime,
+                    s.EndTime,
+                    Exception = s.ShiftExceptions.FirstOrDefault(e => e.ExceptionDate == date)
+                })
+                .ToListAsync();
 
             // A blocked shift is free that day, and special hours replace the usual ones
             return weekly.Any(s =>
@@ -181,9 +250,7 @@ namespace MVC.BLL.Services.Schedule
 
         private static DateTime CairoNow()
         {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo");
-            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone);
+            return CairoTime.Now().DateTime;
         }
     }
 }
