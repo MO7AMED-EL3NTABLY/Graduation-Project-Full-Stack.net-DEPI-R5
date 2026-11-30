@@ -13,6 +13,7 @@ namespace MVC.BLL.DTOs.Clinics
         public string Address { get; set; } = null!;
         public decimal VisitFee { get; set; }
         public bool IsActive { get; set; }
+        public int WeeklyShifts { get; set; } // Active weekly shifts at this place ("3 weekly shifts" - Figma D05)
     }
 
     // Data coming from the add / edit form

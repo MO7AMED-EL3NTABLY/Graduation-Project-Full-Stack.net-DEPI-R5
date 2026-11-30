@@ -21,19 +21,22 @@ namespace MVC.BLL.Services.Accounts
         private readonly IFileStorage _files;
         private readonly IEmailSender _email;
         private readonly IPhoneVerificationService _phoneVerification;
+        private readonly INotificationService _notifications;
 
         public AccountService(
             MediCareDbContext db,
             UserManager<ApplicationUser> userManager,
             IFileStorage files,
             IEmailSender email,
-            IPhoneVerificationService phoneVerification)
+            IPhoneVerificationService phoneVerification,
+            INotificationService notifications)
         {
             _db = db;
             _userManager = userManager;
             _files = files;
             _email = email;
             _phoneVerification = phoneVerification;
+            _notifications = notifications;
         }
 
         public Task<List<SpecialtyDto>> GetActiveSpecialtiesAsync() =>
@@ -54,7 +57,10 @@ namespace MVC.BLL.Services.Accounts
             if (dto.DateOfBirth > today || dto.DateOfBirth < today.AddYears(-120))
                 errors.Add("Enter a valid date of birth.");
 
-            AddIfError(errors, FileRules.ValidatePhoto(dto.Photo));
+            // The patient's photo is optional - checked only if one was chosen (the doctor's photo stays required)
+            var hasPhoto = dto.Photo is { Length: > 0 };
+            if (hasPhoto)
+                AddIfError(errors, FileRules.ValidatePhoto(dto.Photo));
             if (errors.Count > 0)
                 return ServiceResult<string>.Fail(errors);
 
@@ -62,8 +68,12 @@ namespace MVC.BLL.Services.Accounts
             string userId;
             try
             {
-                var photoKey = await _files.SaveAsync(dto.Photo!, PhotosFolder);
-                savedKeys.Add(photoKey);
+                string? photoKey = null;
+                if (hasPhoto)
+                {
+                    photoKey = await _files.SaveAsync(dto.Photo!, PhotosFolder);
+                    savedKeys.Add(photoKey);
+                }
 
                 // The account, role and profile in one transaction - everything is saved or nothing is
                 await using var transaction = await _db.Database.BeginTransactionAsync();
@@ -268,12 +278,21 @@ namespace MVC.BLL.Services.Accounts
                 return ServiceResult.Success();
 
             var result = await _userManager.ConfirmEmailAsync(user, token);
-            return result.Succeeded
-                ? ServiceResult.Success()
-                : ServiceResult.Fail("This confirmation link is invalid or has expired.");
+            if (!result.Succeeded)
+                return ServiceResult.Fail("This confirmation link is invalid or has expired.");
+
+            // The email just became confirmed: if it's a doctor and the phone is confirmed too, tell the admins
+            await _notifications.NotifyAdminsIfDoctorReadyForReviewAsync(userId);
+            return ServiceResult.Success();
         }
 
         // ---------------- Doctor approval status ----------------
+
+        public Task<ApprovalStatus?> GetDoctorApprovalStatusAsync(string doctorId) =>
+            _db.DoctorProfiles
+               .Where(d => d.DoctorId == doctorId)
+               .Select(d => (ApprovalStatus?)d.ApprovalStatus)
+               .FirstOrDefaultAsync();
 
         public async Task<DoctorStatusDto?> GetDoctorStatusAsync(string doctorId)
         {
@@ -329,6 +348,12 @@ namespace MVC.BLL.Services.Accounts
                 _db.DoctorDocuments.Add(NewPendingDocument(doctorId, DoctorDocumentType.License, license!, licenseKey, now));
                 _db.DoctorDocuments.Add(NewPendingDocument(doctorId, DoctorDocumentType.GraduationCertificate, graduationCertificate!, certificateKey, now));
                 profile.ApprovalStatus = ApprovalStatus.Pending;
+
+                // Admin notification in the same save (and the same transaction)
+                var doctorName = await _db.Users.Where(u => u.Id == doctorId).Select(u => u.FullName).FirstAsync();
+                await _notifications.NotifyAdminsAsync(NotificationEventType.DoctorAwaitingApproval,
+                    "Doctor resubmitted documents", doctorName, saveChanges: false);
+
                 await _db.SaveChangesAsync();
                 await transaction.CommitAsync();
             }
@@ -390,7 +415,7 @@ namespace MVC.BLL.Services.Accounts
             return null;
         }
 
-        private static ApplicationUser NewUser(string fullName, string email, string phone, string photoKey) => new()
+        private static ApplicationUser NewUser(string fullName, string email, string phone, string? photoKey) => new()
         {
             UserName = email.Trim(),
             Email = email.Trim(),

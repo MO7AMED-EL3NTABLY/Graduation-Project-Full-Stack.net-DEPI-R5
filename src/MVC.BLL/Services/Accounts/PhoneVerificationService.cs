@@ -20,12 +20,18 @@ namespace MVC.BLL.Services.Accounts
         private readonly MediCareDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ISmsSender _sms;
+        private readonly INotificationService _notifications;
 
-        public PhoneVerificationService(MediCareDbContext db, UserManager<ApplicationUser> userManager, ISmsSender sms)
+        public PhoneVerificationService(
+            MediCareDbContext db,
+            UserManager<ApplicationUser> userManager,
+            ISmsSender sms,
+            INotificationService notifications)
         {
             _db = db;
             _userManager = userManager;
             _sms = sms;
+            _notifications = notifications;
         }
 
         public async Task<ServiceResult> SendCodeAsync(string userId, string targetPhoneNumber)
@@ -123,6 +129,8 @@ namespace MVC.BLL.Services.Accounts
             if (user is null)
                 return ServiceResult.Fail("Account not found.");
 
+            var phoneWasConfirmed = user.PhoneNumberConfirmed; // false = first verification (registration)
+
             // The number changes only after the code is verified - in the same transaction as using the code
             await using var transaction = await _db.Database.BeginTransactionAsync();
             latest.UsedAtUtc = now;
@@ -133,6 +141,10 @@ namespace MVC.BLL.Services.Accounts
                 return ServiceResult.Fail(update.Errors.Select(e => e.Description));
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
+
+            // First phone verification: if it's a doctor and the email is confirmed too, tell the admins
+            if (!phoneWasConfirmed)
+                await _notifications.NotifyAdminsIfDoctorReadyForReviewAsync(userId);
 
             return ServiceResult.Success();
         }

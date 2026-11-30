@@ -15,12 +15,18 @@ namespace MVC.BLL.Services.Accounts
         private readonly MediCareDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IFileStorage _files;
+        private readonly INotificationService _notifications;
 
-        public DoctorProfileService(MediCareDbContext db, UserManager<ApplicationUser> userManager, IFileStorage files)
+        public DoctorProfileService(
+            MediCareDbContext db,
+            UserManager<ApplicationUser> userManager,
+            IFileStorage files,
+            INotificationService notifications)
         {
             _db = db;
             _userManager = userManager;
             _files = files;
+            _notifications = notifications;
         }
 
         public async Task<DoctorProfileDto?> GetAsync(string doctorId)
@@ -184,6 +190,10 @@ namespace MVC.BLL.Services.Accounts
             }
 
             _db.DoctorProfileChangeRequests.Add(request);
+
+            // Admin notification in the same save
+            await _notifications.NotifyAdminsAsync(NotificationEventType.ProfileChangeRequested,
+                "New profile change request", await DoctorNameAsync(doctorId), saveChanges: false);
             try
             {
                 await _db.SaveChangesAsync();
@@ -234,6 +244,8 @@ namespace MVC.BLL.Services.Accounts
                 var document = AccountService.NewPendingDocument(doctorId, type, file!, key, DateTimeOffset.UtcNow);
                 document.ReplacesDocumentId = replacesId;
                 _db.DoctorDocuments.Add(document);
+                await _notifications.NotifyAdminsAsync(NotificationEventType.DocumentReplacementSubmitted,
+                    "New replacement document", await DoctorNameAsync(doctorId), saveChanges: false);
                 await _db.SaveChangesAsync();
             }
             catch (DbUpdateException)
@@ -249,6 +261,9 @@ namespace MVC.BLL.Services.Accounts
 
             return ServiceResult.Success();
         }
+
+        private Task<string> DoctorNameAsync(string doctorId) =>
+            _db.Users.Where(u => u.Id == doctorId).Select(u => u.FullName).FirstAsync();
 
         public async Task<ServiceResult> AddSurgeryAsync(string doctorId, string surgeryName, string? description)
         {

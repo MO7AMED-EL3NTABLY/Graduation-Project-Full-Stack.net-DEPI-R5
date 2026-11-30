@@ -20,7 +20,11 @@ namespace MVC.PL
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews()
+            builder.Services.AddControllersWithViews(options =>
+                {
+                    // A doctor who isn't approved yet can only open Profile / Settings / Support / Notifications
+                    options.Filters.Add<MVC.PL.Security.DoctorApprovalGateFilter>();
+                })
                 // Validation messages are translated from the same SharedResource file
                 .AddDataAnnotationsLocalization(options =>
                     options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
@@ -31,20 +35,6 @@ namespace MVC.PL
             // Database - MediCareDbContext on SQL Server
             builder.Services.AddDbContext<MediCareDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-            // الإشعارات - Module 6
-            builder.Services.AddScoped<MVC.BLL.Interfaces.INotificationService, MVC.BLL.Services.NotificationService>();
-
-            builder.Services.AddScoped<MVC.BLL.Interfaces.IReminderService, MVC.BLL.Services.ReminderService>();
-            builder.Services.AddSingleton<MVC.BLL.Interfaces.IMediCareEmailSender, MVC.BLL.Services.DevNotificationChannelSenders>();
-            builder.Services.AddSingleton<MVC.BLL.Interfaces.IMediCareSmsSender, MVC.BLL.Services.DevNotificationChannelSenders>();
-            builder.Services.AddHostedService<MVC.PL.BackgroundServices.ReminderWorker>();
-            builder.Services.AddHostedService<MVC.PL.BackgroundServices.NotificationDeliveryWorker>();
-
-            builder.Services.AddSignalR();
-            builder.Services.AddScoped<MVC.BLL.Interfaces.IChatService, MVC.BLL.Services.ChatService>();
-
-            builder.Services.AddScoped<MVC.BLL.Interfaces.ISupportService, MVC.BLL.Services.SupportService>();
 
             // Identity - المستخدمين والـ Roles (Patient, Doctor, Admin)
             // Identity - users and roles (Patient, Doctor, Admin)
@@ -66,6 +56,22 @@ namespace MVC.PL
             .AddTokenProvider<PasswordResetTokenProvider<ApplicationUser>>(PasswordResetTokenProvider<ApplicationUser>.ProviderName)
             .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>(); // Adds FullName to the claims
 
+            // Sign in with Google (optional): works only when the keys exist in User Secrets
+            //   dotnet user-secrets set "Authentication:Google:ClientId" "..."
+            //   dotnet user-secrets set "Authentication:Google:ClientSecret" "..."
+            // Without the keys the app runs normally and the Google button is hidden
+            var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+            var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+            if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+            {
+                builder.Services.AddAuthentication().AddGoogle(options =>
+                {
+                    options.ClientId = googleClientId;
+                    options.ClientSecret = googleClientSecret;
+                    options.SignInScheme = IdentityConstants.ExternalScheme; // Identity's temporary external cookie
+                });
+            }
+
             // Login and access-denied pages (built in the Accounts module)
             builder.Services.ConfigureApplicationCookie(options =>
             {
@@ -73,14 +79,22 @@ namespace MVC.PL
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
 
+            // ===== Business services (BLL) - one line per module =====
             // Module 1 (Accounts): services + protected files outside wwwroot + SMS (Fake - written to the log)
-            builder.Services.AddAccountsModule(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads"));
+            builder.Services.AddAccountsModule(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads"), builder.Environment.IsDevelopment());
             builder.Services.AddSingleton<AccountFlowProtector>();
+            // Module 2 (Specialties, Clinics, Shifts)
             builder.Services.AddClinicsModule();
-
             // Module 4 (Prescriptions & Medical Profile)
             builder.Services.AddPrescriptionsModule();
-            builder.Services.AddHostedService<MVC.PL.Workers.PrescriptionLifecycleWorker>(); // Medicine/prescription end + PrescriptionExpiring
+            // Modules 5 + 6 (Chat, Notifications, Reminders, Support)
+            builder.Services.AddCommunicationsModule();
+            builder.Services.AddSignalR();
+
+            // ===== Background workers (all in MVC.PL/BackgroundServices) =====
+            builder.Services.AddHostedService<MVC.PL.BackgroundServices.ReminderWorker>();               // Appointment + medication reminders
+            builder.Services.AddHostedService<MVC.PL.BackgroundServices.NotificationDeliveryWorker>();   // Email/SMS after commit (3 attempts)
+            builder.Services.AddHostedService<MVC.PL.BackgroundServices.PrescriptionLifecycleWorker>();  // Medicine/prescription end + PrescriptionExpiring
 
             // Email:
             // - Smtp section exists (User Secrets / environment) -> real SMTP, and every setting is validated at startup
@@ -162,6 +176,7 @@ namespace MVC.PL
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
             app.MapHub<MVC.PL.Hubs.ChatHub>("/hubs/chat");
+            app.MapHub<MVC.PL.Hubs.SupportHub>("/hubs/support");
 
             app.Run();
         }

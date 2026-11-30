@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,8 +19,6 @@ namespace MVC.PL.Controllers
     public class AccountController : Controller
     {
         private const string ResetTicketKey = "mc-reset-ticket";
-        private const string ResetUserKey = "mc-reset-user";
-        private const string ResetTokenKey = "mc-reset-token";
 
         private readonly IAccountService _accounts;
         private readonly IPhoneVerificationService _phone;
@@ -104,6 +104,84 @@ namespace MVC.PL.Controllers
             return RedirectForState(state, model.ReturnUrl);
         }
 
+        // ================= Sign in with Google =================
+        // Google only proves who the person is. The account rules stay the same:
+        // - The Google email must belong to an existing Patient/Doctor account (registration still needs phone, date of birth...)
+        // - The account still goes through phone/email verification and doctor approval like a normal login
+        // - Admin accounts sign in with email and password only
+
+        [HttpPost]
+        public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+        {
+            var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Account", new { area = "", returnUrl });
+            var properties = _signIn.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return Challenge(properties, provider);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+        {
+            if (remoteError is not null)
+                return ExternalLoginFailed("Google sign-in was cancelled or failed. Please try again.");
+
+            var info = await _signIn.GetExternalLoginInfoAsync();
+            if (info is null)
+                return ExternalLoginFailed("Google sign-in was cancelled or failed. Please try again.");
+
+            // 1) Already linked to an account
+            var user = await _users.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+
+            // 2) Not linked yet: find the account by the Google email and link it
+            var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+            if (user is null && !string.IsNullOrWhiteSpace(email))
+            {
+                var userId = await _accounts.FindUserIdByEmailAsync(email);
+                user = userId is null ? null : await _users.FindByIdAsync(userId);
+                if (user is not null && !await _users.IsInRoleAsync(user, AppRoles.Admin))
+                {
+                    var linked = await _users.AddLoginAsync(user, info);
+                    if (!linked.Succeeded)
+                        return ExternalLoginFailed("Google sign-in was cancelled or failed. Please try again.");
+                }
+            }
+
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+
+            // 3) No account with this email: create one first (the email and name are filled in for them)
+            if (user is null)
+            {
+                var name = info.Principal.FindFirstValue(ClaimTypes.Name);
+                this.Flash(L["There is no account with this Google email yet. Create your account first, then you can sign in with Google."], success: false);
+                return RedirectToAction(nameof(RegisterPatient), new { email, fullName = name });
+            }
+
+            if (await _users.IsInRoleAsync(user, AppRoles.Admin))
+                return ExternalLoginFailed("Admin accounts sign in with email and password only.");
+
+            if (await _users.IsLockedOutAsync(user))
+                return ExternalLoginFailed("Too many failed attempts. Your account is locked for 15 minutes.");
+
+            // Same states as the normal login
+            var state = await _accounts.GetLoginStateAsync(user.Id);
+            if (state == LoginState.Inactive)
+                return ExternalLoginFailed("This account has been deactivated. Please contact support.");
+
+            if (state == LoginState.NeedsVerification)
+            {
+                _flow.SetVerifyCookie(Response, user.Id);
+                return RedirectToAction(nameof(VerifyPhone));
+            }
+
+            await _signIn.SignInAsync(user, isPersistent: false, authenticationMethod: info.LoginProvider);
+            return RedirectForState(state, returnUrl);
+        }
+
+        private IActionResult ExternalLoginFailed(string message)
+        {
+            this.Flash(L[message], success: false);
+            return RedirectToAction(nameof(Login));
+        }
+
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
@@ -132,11 +210,17 @@ namespace MVC.PL.Controllers
                 : RedirectToAction(nameof(RegisterPatient));
 
         [HttpGet]
-        public async Task<IActionResult> RegisterPatient()
+        public async Task<IActionResult> RegisterPatient(string? email = null, string? fullName = null)
         {
             if (User.Identity?.IsAuthenticated == true)
                 return await RedirectSignedInUserAsync();
-            return View(new RegisterPatientViewModel());
+
+            // email / fullName come from "Sign in with Google" when there is no account yet
+            return View(new RegisterPatientViewModel
+            {
+                Email = email ?? string.Empty,
+                FullName = fullName ?? string.Empty
+            });
         }
 
         [HttpPost]
@@ -507,10 +591,11 @@ namespace MVC.PL.Controllers
                 var result = await _reset.VerifySmsCodeAsync(userId, model.Code);
                 if (result.Succeeded)
                 {
+                    // Same route as the email link (userId + one-time reset token, valid 1 hour).
+                    // Before, the token went through TempData, which is read only once: a second request to the
+                    // page found it empty and showed "Your reset session has expired"
                     TempData.Remove(ResetTicketKey);
-                    TempData[ResetUserKey] = userId;
-                    TempData[ResetTokenKey] = result.Value;
-                    return RedirectToAction(nameof(ResetPassword));
+                    return RedirectToAction(nameof(ResetPassword), new { userId, token = result.Value });
                 }
                 ModelState.AddErrors(result, L);
             }
@@ -533,12 +618,10 @@ namespace MVC.PL.Controllers
             return RedirectToAction(nameof(ResetCode));
         }
 
-        // From the email link (userId + token in the query) or after the SMS code (from TempData)
+        // From the email link or after the SMS code: userId + token in the query in both cases
         [HttpGet]
         public IActionResult ResetPassword(string? userId = null, string? token = null)
         {
-            userId ??= TempData[ResetUserKey] as string;
-            token ??= TempData[ResetTokenKey] as string;
             if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
                 return ResetExpired();
 

@@ -1,67 +1,165 @@
-﻿@using MVC.BLL.DTOs.Support
+﻿@* Support inbox (Figma A07 Support inbox) *@
+@using MVC.BLL.DTOs.Support
+@using MVC.BLL.Common
 @model SupportConversationDetailsDto?
 @{
     ViewData["Title"] = L["Support inbox"];
+    ViewData["Subtitle"] = L["One ongoing conversation per user — no tickets."];
     var conversations = ViewBag.Conversations as IReadOnlyList<SupportConversationSummaryDto>
         ?? Array.Empty<SupportConversationSummaryDto>();
+    var roleFilter = ViewBag.RoleFilter as string;
+    var culture = CultureInfo.CurrentUICulture;
+
+    string Initials(string name) => string.Concat(
+        (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0])).ToUpper();
+
+    // Bubble time (Cairo time, whatever the server's time zone is)
+    string FormatTime(DateTimeOffset utc)
+    {
+        var local = CairoTime.ToCairo(utc);
+        var today = CairoTime.ToCairo(DateTimeOffset.UtcNow).Date;
+        var t = local.ToString("h:mm tt", culture);
+        return local.Date == today ? t : $"{local.ToString("d MMMM", culture)} · {t}";
+    }
+
+    // List time: "2m" / "1h" / "Yesterday" / "12 Nov"
+    string ListTime(DateTimeOffset utc)
+    {
+        var local = CairoTime.ToCairo(utc);
+        var now = CairoTime.ToCairo(DateTimeOffset.UtcNow);
+        var minutes = (int)(now - local).TotalMinutes;
+        if (minutes < 60) return string.Format(L["{0}m"].Value, Math.Max(1, minutes));
+        if (local.Date == now.Date) return string.Format(L["{0}h"].Value, minutes / 60);
+        if (local.Date == now.Date.AddDays(-1)) return L["Yesterday"].Value;
+        return local.ToString("d MMM", culture);
+    }
+
+    string Tab(string? role) => roleFilter == role ? "is-active" : "";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
 }
 
 @if (TempData["SupportError"] is string err)
 {
-    <div class="alert alert-danger">@L[err]</div>
+    <div class="alert alert-danger rounded-3">@L[err]</div>
 }
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="list-group">
-            @if (!conversations.Any())
-            {
-                <div class="list-group-item text-muted text-center py-4">@L["No support conversations yet."]</div>
-            }
-            @foreach (var c in conversations)
-            {
-                var isActive = Model?.SupportConversationId == c.SupportConversationId;
-                <a href="/Admin/SupportInbox?conversationId=@c.SupportConversationId"
-                   class="list-group-item list-group-item-action @(isActive ? "active" : "")">
-                    <div class="fw-bold">@c.OwnerName</div>
-                    <small class="d-block opacity-75">@c.OwnerEmail</small>
-                    <small class="d-block text-truncate opacity-75">@(c.LastMessagePreview ?? L["No messages yet"].Value)</small>
-                </a>
-            }
+<div class="mc-comm-card mc-chat-shell" id="supportInbox" data-active-id="@Model?.SupportConversationId">
+    @* ===== Conversations list ===== *@
+    <div class="mc-chat-list mc-chat-list--wide">
+        <div class="mc-chat-list__tabs">
+            <nav class="mc-comm-tabs">
+                <a href="/Admin/SupportInbox" class="@Tab(null)">@L["All"]</a>
+                <a href="/Admin/SupportInbox?role=Patient" class="@Tab(AppRoles.Patient)">@L["Patients"]</a>
+                <a href="/Admin/SupportInbox?role=Doctor" class="@Tab(AppRoles.Doctor)">@L["Doctors"]</a>
+            </nav>
         </div>
+
+        @if (!conversations.Any())
+        {
+            <div class="mc-chat-empty py-4">@L["No support conversations yet."]</div>
+        }
+        @foreach (var c in conversations)
+        {
+            var isActive = Model?.SupportConversationId == c.SupportConversationId;
+            var isDoctor = c.OwnerRole == AppRoles.Doctor;
+            <a href="/Admin/SupportInbox?conversationId=@(c.SupportConversationId)@(roleFilter is null ? "" : "&role=" + roleFilter)"
+               class="mc-thread-row mc-thread-row--top @(isActive ? "is-active" : "")"
+               data-conversation-id="@c.SupportConversationId">
+                <span class="mc-avatar-circle mc-avatar-circle--sm @(isDoctor ? "mc-avatar-circle--doctor" : "")">@Initials(c.OwnerName)</span>
+                <span class="mc-thread-row__body">
+                    <span class="mc-thread-row__line">
+                        <span class="mc-thread-row__name">@c.OwnerName</span>
+                        <span class="mc-thread-row__time">@ListTime(c.LastActivityUtc)</span>
+                    </span>
+                    <span class="mc-thread-row__line">
+                        <span class="mc-thread-row__preview js-preview">@(c.LastMessagePreview ?? L["No messages yet"].Value)</span>
+                        <span class="mc-dot js-awaiting" title="@L["Awaiting reply"]" style="@(c.IsAwaitingReply ? "" : "display:none;")"></span>
+                    </span>
+                    <span>
+                        @if (isDoctor)
+                        {
+                            <span class="mc-pill mc-pill--primary">@L["Doctor"]</span>
+                        }
+                        else
+                        {
+                            <span class="mc-pill mc-pill--info">@L["Patient"]</span>
+                        }
+                    </span>
+                </span>
+            </a>
+        }
     </div>
 
-    <div class="col-md-8">
+    @* ===== Conversation ===== *@
+    <div class="mc-chat-panel">
         @if (Model is null)
         {
-            <div class="card p-4 text-center text-muted">@L["Select a support conversation to reply."]</div>
+            <div class="mc-chat-empty">
+                <i data-lucide="headphones" style="width:42px;height:42px;opacity:.4;" class="mb-2"></i>
+                <div>@L["Select a support conversation to reply."]</div>
+            </div>
         }
         else
         {
-            <div class="card">
-                <div class="card-header">
-                    <strong>@Model.OwnerName</strong>
-                    <span class="text-muted small">(@Model.OwnerEmail)</span>
+            var roleLabel = Model.OwnerRole == AppRoles.Doctor ? L["Doctor"].Value : L["Patient"].Value;
+            var since = string.Format(L["Conversation since {0}"].Value, CairoTime.ToCairo(Model.CreatedAtUtc).ToString("MMMM yyyy", culture));
+            <div class="mc-chat-header mc-chat-header--lg">
+                <span class="mc-avatar-circle mc-avatar-circle--sm @(Model.OwnerRole == AppRoles.Doctor ? "mc-avatar-circle--doctor" : "")">@Initials(Model.OwnerName)</span>
+                <div class="overflow-hidden">
+                    <div class="mc-chat-header__name">@Model.OwnerName</div>
+                    <div class="mc-chat-header__sub">@roleLabel · <span dir="ltr">@Model.OwnerEmail</span> · @since</div>
                 </div>
-                <div class="card-body" style="max-height: 420px; overflow-y: auto;">
-                    @foreach (var m in Model.Messages)
+            </div>
+
+            <div class="mc-chat-body" id="supportMessages">
+                <div class="mc-chat-system">
+                    @if (Model.HasEarlierMessages)
                     {
-                        <div class="mb-2 d-flex @(m.IsFromAdmin ? "justify-content-end" : "justify-content-start")">
-                            <div class="p-2 rounded border @(m.IsFromAdmin ? "bg-primary text-white" : "bg-light")" style="max-width: 75%;">
-                                <small class="d-block fw-bold opacity-75">@(m.IsFromAdmin ? L["Admin"].Value : m.SenderName)</small>
-                                <div>@m.Text</div>
-                                <small class="d-block opacity-75 mt-1">@m.SentAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
-                            </div>
-                        </div>
+                        @* Only the latest messages are loaded; this asks for one more page (MessagePaging) *@
+                        <a class="mc-pill mc-pill--link" href="/Admin/SupportInbox?conversationId=@(Model.SupportConversationId)@(roleFilter is null ? "" : "&role=" + roleFilter)&limit=@(Model.MessageLimit + MessagePaging.PageSize)">@L["Load earlier messages"]</a>
+                    }
+                    else
+                    {
+                        <span class="mc-pill">@L["Earlier messages in the conversation stay visible — there are no tickets or closing."]</span>
                     }
                 </div>
-                <form method="post" action="/Admin/SupportInbox/Reply" class="card-footer d-flex gap-2">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="conversationId" value="@Model.SupportConversationId" />
-                    <input type="text" name="text" class="form-control" placeholder="@L["Write your reply..."]" required />
-                    <button type="submit" class="btn btn-primary">@L["Send reply"]</button>
-                </form>
+                @foreach (var m in Model.Messages)
+                {
+                    <div class="mc-msg-row @(m.IsFromAdmin ? "is-mine" : "")">
+                        <div class="mc-bubble">
+                            <div>@m.Text</div>
+                            <div class="mc-bubble-meta"><span>@FormatTime(m.SentAtUtc)</span></div>
+                        </div>
+                    </div>
+                }
             </div>
+
+            <form method="post" action="/Admin/SupportInbox/Reply" class="mc-chat-composer" id="supportForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="conversationId" value="@Model.SupportConversationId" />
+                <div class="mc-chat-composer__row">
+                    <input type="text" name="text" class="mc-chat-input" placeholder="@L["Write a reply..."]" autocomplete="off" required />
+                    <button type="submit" class="mc-chat-send" title="@L["Send reply"]" aria-label="@L["Send reply"]">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </form>
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/js/support.js" asp-append-version="true"></script>
+    <script>
+        MediCareSupport.init({
+            conversationId: "@Model?.SupportConversationId",
+            isAdminPage: true,
+            supportLabel: @Json.Serialize(L["MediCare Support"].Value),
+            todayLabel: @Json.Serialize(L["Today"].Value),
+            errorLabel: @Json.Serialize(L["Something went wrong."].Value)
+        });
+    </script>
+}

@@ -107,58 +107,5 @@ namespace MVC.BLL.Services
             if (saveChanges)
                 await _dbContext.SaveChangesAsync(cancellationToken);
         }
-
-        public async Task ScheduleMedicationRemindersAsync(
-            Guid prescriptionMedicineId,
-            IReadOnlyList<DateTimeOffset> dueTimesUtc,
-            bool saveChanges = true,
-            CancellationToken cancellationToken = default)
-        {
-            if (dueTimesUtc.Count == 0)
-                return;
-
-            var existingDueTimes = await _dbContext.Reminders
-                .AsNoTracking()
-                .Where(r => r.PrescriptionMedicineId == prescriptionMedicineId && r.Status != ReminderStatus.Cancelled)
-                .Select(r => r.DueAtUtc)
-                .ToListAsync(cancellationToken);
-
-            var existingSet = existingDueTimes.ToHashSet();
-
-            foreach (var due in dueTimesUtc.Distinct())
-            {
-                if (existingSet.Contains(due))
-                    continue;
-
-                _dbContext.Reminders.Add(new Reminder
-                {
-                    PrescriptionMedicineId = prescriptionMedicineId,
-                    DueAtUtc = due,
-                    Status = ReminderStatus.Pending
-                });
-            }
-
-            if (saveChanges)
-                await _dbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        public async Task CancelPendingMedicationRemindersAsync(
-            Guid prescriptionMedicineId,
-            bool saveChanges = true,
-            CancellationToken cancellationToken = default)
-        {
-            var pending = await _dbContext.Reminders
-                .Where(r => r.PrescriptionMedicineId == prescriptionMedicineId && r.Status == ReminderStatus.Pending)
-                .ToListAsync(cancellationToken);
-
-            if (pending.Count == 0)
-                return;
-
-            foreach (var r in pending)
-                r.Status = ReminderStatus.Cancelled;
-
-            if (saveChanges)
-                await _dbContext.SaveChangesAsync(cancellationToken);
-        }
     }
 }

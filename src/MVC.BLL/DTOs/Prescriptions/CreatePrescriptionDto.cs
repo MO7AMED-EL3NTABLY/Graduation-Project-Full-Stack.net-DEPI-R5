@@ -91,7 +91,7 @@ namespace MVC.BLL.DTOs.Prescriptions
         public TreatmentType TreatmentType { get; set; } // Locked: set when the prescription was created
         public List<string> ConditionNames { get; set; } = new();
         public DateOnly CreatedOn { get; set; }
-        public List<RenewMedicineFormDto> Medicines { get; set; } = new(); // Active medicines only
+        public List<RenewMedicineFormDto> Medicines { get; set; } = new(); // Active ones; for a finished prescription, its last medicines (fix 5)
     }
 
     public class RenewMedicineFormDto

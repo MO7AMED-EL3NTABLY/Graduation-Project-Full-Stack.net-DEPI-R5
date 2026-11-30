@@ -34,7 +34,7 @@ html[dir="rtl"] input[type="tel"].mc-input, html[dir="rtl"] input[type="email"].
 .mc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 @media (max-width: 575px) { .mc-row { grid-template-columns: 1fr; } }
 
-.field-validation-error, .mc-error { font-size: 12px; color: var(--danger-500); }
+.field-validation-error { font-size: 12px; color: var(--danger-500); }
 .validation-summary-errors ul { margin: 0; padding-inline-start: 18px; }
 .validation-summary-valid { display: none; }
 
@@ -43,7 +43,6 @@ html[dir="rtl"] input[type="tel"].mc-input, html[dir="rtl"] input[type="email"].
 
 .mc-link { color: var(--primary-600); font-weight: 500; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .mc-link:hover { color: var(--primary-700); text-decoration: underline; }
-.mc-link--danger { color: var(--danger-500); }
 
 /* ---------- Buttons (additions to site.css) ---------- */
 .mc-btn { gap: 8px; font-family: inherit; }
@@ -226,13 +225,14 @@ html[lang="ar"] .mc-auth__title { line-height: 1.4; letter-spacing: 0; }
 .mc-reason p { margin: 0; font-size: 14px; color: var(--neutral-900); white-space: pre-line; }
 
 /* ---------- Dashboard cards ---------- */
-.mc-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.mc-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+/* Figma: main column + 380px side column, 24px gap, 16px between cards */
+.mc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+.mc-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (max-width: 1199px) { .mc-grid { grid-template-columns: 1fr; } }
 
-.mc-card { background: var(--neutral-0); border: 1px solid var(--neutral-100); border-radius: 16px; padding: 20px; }
+.mc-card { background: var(--neutral-0); border: 1px solid var(--neutral-100); border-radius: 20px; padding: 24px; }
 .mc-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.mc-card__title { margin: 0; font-size: 18px; font-weight: 600; color: var(--neutral-900); }
+.mc-card__title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--neutral-900); }
 .mc-card__subtitle { margin: 2px 0 0; font-size: 12px; color: var(--neutral-600); }
 .mc-card__foot { display: flex; justify-content: flex-end; margin-top: 4px; }
 
@@ -316,7 +316,6 @@ html[dir="rtl"] .mc-chip { padding: 5px 12px 5px 6px; }
 .mc-doc__meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 13px; }
 .mc-doc__name { font-weight: 500; color: var(--neutral-900); }
 .mc-doc__sub { font-size: 12px; color: var(--neutral-600); }
-.mc-doc__arrow { display: flex; align-items: center; justify-content: center; color: var(--neutral-400); }
 
 /* ---------- Table (change requests) ---------- */
 .mc-table-wrap { background: var(--neutral-0); border: 1px solid var(--neutral-100); border-radius: 16px; overflow-x: auto; margin-bottom: 16px; }
@@ -332,12 +331,18 @@ html[dir="rtl"] .mc-chip { padding: 5px 12px 5px 6px; }
 .mc-table__muted { color: var(--neutral-600); }
 
 /* ---------- Modal ---------- */
-.mc-modal .modal-content { border: 0; border-radius: 18px; padding: 8px; }
-.mc-modal .modal-header { border: 0; padding: 16px 16px 0; }
-.mc-modal .modal-title { font-size: 18px; font-weight: 600; }
+/* Modals (Figma DM01–DM05, M01–M04): radius 20, icon tile, 24px title, two equal buttons */
+.mc-modal .modal-content { border: 0; border-radius: 20px; padding: 12px; }
+.mc-modal .modal-header { border: 0; padding: 16px 16px 0; align-items: flex-start; }
+.mc-modal .modal-title { font-size: 24px; font-weight: 600; line-height: 1.4; color: var(--neutral-900); }
 .mc-modal .modal-body { padding: 16px; }
-.mc-modal .modal-footer { border: 0; padding: 0 16px 16px; gap: 8px; }
-.mc-modal .modal-footer > * { margin: 0; }
+.mc-modal .modal-footer { border: 0; padding: 0 16px 16px; gap: 12px; flex-wrap: nowrap; }
+.mc-modal .modal-footer > * { margin: 0; flex: 1; min-height: 48px; }
+.mc-modal__icon { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-50); color: var(--primary-600); margin-bottom: 16px; }
+.mc-modal__icon--danger { background: var(--danger-50); color: var(--danger-500); }
+.mc-modal__subtitle { margin: 6px 0 0; font-size: 14px; color: var(--neutral-600); }
+.mc-btn--danger { background: var(--danger-500); color: var(--neutral-0); }
+.mc-btn--danger:hover { background: #d33a3f; color: var(--neutral-0); }
 
 /* ---------- Flash messages ---------- */
 .mc-flash { position: fixed; inset-block-start: 20px; inset-inline-end: 20px; z-index: 1080; display: flex; align-items: center; gap: 10px; max-width: 380px; padding: 12px 16px; border-radius: 12px; background: var(--neutral-900); color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgba(15, 27, 38, .2); animation: mc-flash-in .2s ease-out; }

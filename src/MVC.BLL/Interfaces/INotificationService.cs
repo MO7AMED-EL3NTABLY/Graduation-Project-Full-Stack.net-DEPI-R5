@@ -22,6 +22,27 @@ namespace MVC.BLL.Interfaces
             string userId,
             int page = 1,
             int pageSize = 20,
+            CancellationToken cancellationToken = default,
+            bool unreadOnly = false); // تبويب "غير المقروءة" في Figma S02
+
+        // عدد كل إشعارات الصندوق (للـ Pagination)
+        Task<int> GetInboxCountAsync(
+            string userId,
+            CancellationToken cancellationToken = default,
+            bool unreadOnly = false);
+
+        // إشعار لكل الأدمنز النشطين (قرار 2026-11-29: الأدمن بقى بيستلم إشعارات)
+        Task NotifyAdminsAsync(
+            MVC.DAL.Enums.NotificationEventType eventType,
+            string title,
+            string body,
+            bool saveChanges = true,
+            CancellationToken cancellationToken = default);
+
+        // لو الدكتور ده لسه مخلّص تأكيد الإيميل والموبايل وحالته Pending -> إشعار للأدمنز إنه مستني المراجعة
+        // بيتنادى بس لحظة ما التأكيد يتغير من false لـ true (عشان الإشعار ميتكررش)
+        Task NotifyAdminsIfDoctorReadyForReviewAsync(
+            string userId,
             CancellationToken cancellationToken = default);
 
         // عدد الإشعارات غير المقروءة (للجرس اللي في الـ Topbar)
@@ -43,15 +64,18 @@ namespace MVC.BLL.Interfaces
         // قراءة إعدادات الإشعارات (بالقيم الافتراضية لو المستخدم لسه مغيرهاش)
         Task<IReadOnlyList<NotificationPreferenceDto>> GetUserPreferencesAsync(
             string userId,
-            bool isDoctor,
+            string role,
             CancellationToken cancellationToken = default);
 
         // حفظ تعديلات المستخدم لإعدادات الإشعارات
         Task UpdateUserPreferencesAsync(
             string userId,
-            bool isDoctor,
+            string role,
             IReadOnlyList<NotificationPreferenceDto> preferences,
             CancellationToken cancellationToken = default);
         Task<bool> MarkAsUnreadAsync(Guid notificationId, string userId, CancellationToken cancellationToken = default);
+
+        // لما المستخدم يضغط على الإشعار: نعلّمه مقروء ونرجّع بياناته عشان نوديه لصفحة المصدر
+        Task<NotificationDto?> OpenAsync(Guid notificationId, string userId, CancellationToken cancellationToken = default);
     }
 }

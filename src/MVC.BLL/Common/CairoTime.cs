@@ -9,6 +9,9 @@
         // Current Cairo date and time
         public static DateTime Now(DateTimeOffset utcNow) => TimeZoneInfo.ConvertTime(utcNow, Zone).DateTime;
 
+        // UTC instant -> Cairo date and time (for showing times in the pages, whatever the server's time zone is)
+        public static DateTime ToCairo(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, Zone).DateTime;
+
         // Cairo date + Cairo time -> UTC instant
         public static DateTimeOffset ToUtc(DateOnly date, TimeOnly time)
         {

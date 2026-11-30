@@ -46,16 +46,57 @@
         }
     };
 }
-<aside class="mc-sidebar">
-    <a href="/@area" class="mc-sidebar__logo"><partial name="_Logo" /></a>
+@inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider ActionsProvider
+@inject MVC.BLL.Interfaces.IDoctorApprovalService ApprovalService
+@inject MVC.BLL.Interfaces.IProfileChangeRequestService ChangeRequestService
+@inject MVC.BLL.Interfaces.ISupportService SupportService
+@{
+    // Hide links to pages that aren't built yet (no controller) so they don't open a 404
+    // They show up by themselves as soon as the teammate adds the controller
+    var existing = ActionsProvider.ActionDescriptors.Items
+        .Select(a => (Area: a.RouteValues.TryGetValue("area", out var ar) ? ar ?? "" : "",
+                      Controller: a.RouteValues.TryGetValue("controller", out var c) ? c ?? "" : ""))
+        .ToHashSet();
+    bool Exists(string controller) =>
+        existing.Any(e => string.Equals(e.Controller, controller, StringComparison.OrdinalIgnoreCase)
+            && (string.Equals(e.Area, area, StringComparison.OrdinalIgnoreCase) || e.Area == "")); // "" = shared controllers like Support
+    items = items.Where(i => Exists(i.Controller)).ToArray();
 
+    // A doctor who isn't approved yet sees only the pages they are allowed to open (the server checks too - DoctorApprovalGateFilter)
+    var doctorNotApproved = area == AppRoles.Doctor
+        && Context.Items[MVC.PL.Security.DoctorApprovalGateFilter.ApprovedItemKey] is false;
+    if (doctorNotApproved)
+    {
+        items = items.Where(i => MVC.PL.Security.DoctorApprovalGateFilter.AllowedWhileNotApproved.Contains(i.Controller)).ToArray();
+    }
+}
+<aside class="mc-sidebar">
+    <a href="@(doctorNotApproved ? "/Account/Pending" : "/" + area)" class="mc-sidebar__logo"><partial name="_Logo" /></a>
+
+    @{
+        // Admin: red counters next to the items that have waiting work (Figma admin sidebar)
+        var counts = new Dictionary<string, int>();
+        if (area == AppRoles.Admin)
+        {
+            var approvals = await ApprovalService.GetCountsAsync();
+            var changes = await ChangeRequestService.GetCountsAsync();
+            counts["DoctorApprovals"] = approvals.Initial + approvals.Replacements;
+            counts["ChangeRequests"] = changes.Pending;
+            counts["SupportInbox"] = await SupportService.CountAwaitingReplyAsync();
+        }
+    }
     @foreach (var item in items)
     {
         var href = item.Controller == "Home" ? $"/{area}" : $"/{area}/{item.Controller}";
         var isActive = string.Equals(controller, item.Controller, StringComparison.OrdinalIgnoreCase);
+        var count = counts.GetValueOrDefault(item.Controller);
         <a href="@href" class="mc-sidebar__item @(isActive ? "is-active" : "") @(item.Danger ? "mc-sidebar__item--danger" : "")">
             <i data-lucide="@item.Icon" class="mc-icon"></i>
             <span>@L[item.Text]</span>
+            @if (count > 0)
+            {
+                <span class="mc-sidebar__count">@(count > 99 ? "99+" : count.ToString())</span>
+            }
         </a>
     }
 

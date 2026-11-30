@@ -11,12 +11,25 @@ namespace MVC.PL.Controllers
     public class FilesController : Controller
     {
         private readonly IFileAccessService _files;
+        private readonly ISpecialtyService _specialties;
         private readonly UserManager<ApplicationUser> _users;
 
-        public FilesController(IFileAccessService files, UserManager<ApplicationUser> users)
+        public FilesController(IFileAccessService files, ISpecialtyService specialties, UserManager<ApplicationUser> users)
         {
             _files = files;
+            _specialties = specialties;
             _users = users;
+        }
+
+        // Specialty card image - public (it shows on the specialty cards for everyone)
+        [HttpGet("/files/specialty/{id:guid}")]
+        public async Task<IActionResult> Specialty(Guid id)
+        {
+            var file = await _specialties.GetImageAsync(id);
+            if (file is null)
+                return NotFound();
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(file.Content, file.ContentType);
         }
 
         // An approved doctor's photo is public; otherwise only its owner and the admin

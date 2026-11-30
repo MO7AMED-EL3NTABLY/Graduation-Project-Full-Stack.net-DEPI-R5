@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MVC.BLL.Common;
 using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
+using MVC.DAL.Constants;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Notifications;
 using MVC.DAL.Enums;
@@ -101,14 +103,15 @@ namespace MVC.BLL.Services
             string userId,
             int page = 1,
             int pageSize = 20,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            bool unreadOnly = false)
         {
             page = Math.Max(1, page);
             pageSize = Math.Clamp(pageSize, 1, 50);
 
             return await _dbContext.Notifications
                 .AsNoTracking()
-                .Where(n => n.UserId == userId && n.InAppEnabled)
+                .Where(n => n.UserId == userId && n.InAppEnabled && (!unreadOnly || !n.IsRead))
                 .OrderByDescending(n => n.CreatedAtUtc)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
@@ -160,14 +163,71 @@ namespace MVC.BLL.Services
         }
     
 
-    // الأحداث المسموحة للدكتور حسب الـ Schema (المريض بيستلم الـ 8 أحداث)
-        private static readonly NotificationEventType[] DoctorEventTypes =
+        // الأحداث المسموحة لكل Role موجودة في MVC.BLL.Common.NotificationAudience
+
+        public async Task<int> GetInboxCountAsync(
+            string userId,
+            CancellationToken cancellationToken = default,
+            bool unreadOnly = false)
         {
-            NotificationEventType.AppointmentConfirmed,
-            NotificationEventType.AppointmentCancelled,
-            NotificationEventType.ChatMessageReceived,
-            NotificationEventType.SupportMessageReceived
-        };
+            return await _dbContext.Notifications
+                .AsNoTracking()
+                .CountAsync(n => n.UserId == userId && n.InAppEnabled && (!unreadOnly || !n.IsRead), cancellationToken);
+        }
+
+        public async Task NotifyAdminsAsync(
+            NotificationEventType eventType,
+            string title,
+            string body,
+            bool saveChanges = true,
+            CancellationToken cancellationToken = default)
+        {
+            // كل الأدمنز النشطين (الـ Role من جداول Identity)
+            var adminIds = await (
+                from ur in _dbContext.UserRoles
+                join r in _dbContext.Roles on ur.RoleId equals r.Id
+                join u in _dbContext.Users on ur.UserId equals u.Id
+                where r.Name == AppRoles.Admin && u.IsActive
+                select u.Id).ToListAsync(cancellationToken);
+
+            foreach (var adminId in adminIds)
+            {
+                await CreateAsync(new CreateNotificationDto
+                {
+                    UserId = adminId,
+                    EventType = eventType,
+                    Title = title,
+                    Body = body.Length > 300 ? body[..300] + "..." : body
+                }, saveChanges: false, cancellationToken: cancellationToken);
+            }
+
+            if (saveChanges)
+                await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task NotifyAdminsIfDoctorReadyForReviewAsync(
+            string userId,
+            CancellationToken cancellationToken = default)
+        {
+            var doctorName = await _dbContext.DoctorProfiles
+                .AsNoTracking()
+                .Where(d => d.DoctorId == userId
+                    && d.ApprovalStatus == ApprovalStatus.Pending
+                    && d.User.EmailConfirmed
+                    && d.User.PhoneNumberConfirmed)
+                .Select(d => d.User.FullName)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (doctorName is null)
+                return;
+
+            await NotifyAdminsAsync(
+                NotificationEventType.DoctorAwaitingApproval,
+                "New doctor waiting for approval",
+                doctorName,
+                saveChanges: true,
+                cancellationToken: cancellationToken);
+        }
 
         public async Task MarkAllAsReadAsync(
             string userId,
@@ -188,12 +248,10 @@ namespace MVC.BLL.Services
 
         public async Task<IReadOnlyList<NotificationPreferenceDto>> GetUserPreferencesAsync(
             string userId,
-            bool isDoctor,
+            string role,
             CancellationToken cancellationToken = default)
         {
-            var allowedEvents = isDoctor
-                ? DoctorEventTypes
-                : Enum.GetValues<NotificationEventType>();
+            var allowedEvents = NotificationAudience.For(role);
 
             var saved = await _dbContext.NotificationPreferences
                 .AsNoTracking()
@@ -220,13 +278,11 @@ namespace MVC.BLL.Services
 
         public async Task UpdateUserPreferencesAsync(
             string userId,
-            bool isDoctor,
+            string role,
             IReadOnlyList<NotificationPreferenceDto> preferences,
             CancellationToken cancellationToken = default)
         {
-            var allowedSet = isDoctor
-                ? DoctorEventTypes.ToHashSet()
-                : Enum.GetValues<NotificationEventType>().ToHashSet();
+            var allowedSet = NotificationAudience.For(role).ToHashSet();
 
             var existing = await _dbContext.NotificationPreferences
                 .Where(p => p.UserId == userId)
@@ -266,6 +322,40 @@ namespace MVC.BLL.Services
             {
                 row.IsEnabled = isEnabled;
             }
+        }
+
+        public async Task<NotificationDto?> OpenAsync(
+            Guid notificationId,
+            string userId,
+            CancellationToken cancellationToken = default)
+        {
+            var notification = await _dbContext.Notifications
+                .FirstOrDefaultAsync(
+                    n => n.NotificationId == notificationId && n.UserId == userId && n.InAppEnabled,
+                    cancellationToken);
+
+            if (notification is null)
+                return null;
+
+            if (!notification.IsRead)
+            {
+                notification.IsRead = true;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            return new NotificationDto
+            {
+                NotificationId = notification.NotificationId,
+                EventType = notification.EventType,
+                Title = notification.Title,
+                Body = notification.Body,
+                IsRead = notification.IsRead,
+                CreatedAtUtc = notification.CreatedAtUtc,
+                AppointmentId = notification.AppointmentId,
+                ChatThreadId = notification.ChatThreadId,
+                ScanOrderId = notification.ScanOrderId,
+                PrescriptionId = notification.PrescriptionId
+            };
         }
 
         public async Task<bool> MarkAsUnreadAsync(

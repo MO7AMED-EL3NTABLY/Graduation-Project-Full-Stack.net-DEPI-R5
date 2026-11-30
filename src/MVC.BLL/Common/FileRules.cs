@@ -16,6 +16,14 @@ namespace MVC.BLL.Common
             return Validate(file, PhotoExtensions, MaxPhotoBytes, "Profile photo must be a JPG or PNG image up to 5 MB.");
         }
 
+        // Optional image (specialty card): no file = OK
+        public static string? ValidateOptionalImage(FileUpload? file)
+        {
+            if (file is null || file.Length == 0)
+                return null;
+            return Validate(file, PhotoExtensions, MaxPhotoBytes, "The image must be a JPG or PNG file up to 5 MB.");
+        }
+
         public static string? ValidateDocument(FileUpload? file)
         {
             if (file is null || file.Length == 0)

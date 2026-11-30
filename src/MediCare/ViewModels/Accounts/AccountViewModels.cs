@@ -60,7 +60,7 @@ namespace MVC.PL.ViewModels.Accounts
         [MustBeTrue(ErrorMessage = "You must agree to the Terms and Privacy Policy.")]
         public bool AcceptTerms { get; set; }
 
-        [Required(ErrorMessage = "Profile photo is required.")]
+        // Optional for patients (required for doctors only)
         public IFormFile? Photo { get; set; }
     }
 

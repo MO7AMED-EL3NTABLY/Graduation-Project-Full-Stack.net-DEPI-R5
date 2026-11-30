@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace MVC.BLL.Interfaces
 {
-    // عقد التذكيرات - عضو 3 (الحجوزات) وعضو 4 (الأدوية) هيحقنوا الواجهة دي في شغلهم
+    // عقد تذكيرات المواعيد - عضو 3 (الحجوزات) هيحقن الواجهة دي في شغله
     public interface IReminderService
     {
         // لعضو 3: جدولة تذكير ميعاد بعد تأكيد الحجز (قبل 24 ساعة أو فوري لو أقل من 24 ساعة)
@@ -33,17 +33,7 @@ namespace MVC.BLL.Interfaces
             bool saveChanges = true,
             CancellationToken cancellationToken = default);
 
-        // لعضو 4: جدولة تذكيرات جرعات دواء معين
-        Task ScheduleMedicationRemindersAsync(
-            Guid prescriptionMedicineId,
-            IReadOnlyList<DateTimeOffset> dueTimesUtc,
-            bool saveChanges = true,
-            CancellationToken cancellationToken = default);
-
-        // لعضو 4: إلغاء التذكيرات القادمة لدواء تم إيقافه أو روشتة تم إنهاؤها/تجديدها
-        Task CancelPendingMedicationRemindersAsync(
-            Guid prescriptionMedicineId,
-            bool saveChanges = true,
-            CancellationToken cancellationToken = default);
+        // تذكيرات الأدوية مش هنا: PrescriptionService (موديول 4) بيعملها مع الـ DoseLogs في نفس الـ Transaction
+        // وبيلغيها عند الإيقاف/التجديد/الإنهاء (قرار D-04 #2)
     }
 }

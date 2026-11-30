@@ -1,23 +1,61 @@
-﻿@using MVC.BLL.DTOs.Chat
+﻿@* Chats (Figma S01 Chat for the patient, D09 Chats for the doctor) *@
+@using MVC.BLL.DTOs.Chat
+@using MVC.BLL.Common
 @model ChatThreadDetailsDto?
 @{
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
-    ViewData["Title"] = L["Chats"];
-    var threads = ViewBag.Threads as IReadOnlyList<ChatThreadSummaryDto> ?? Array.Empty<ChatThreadSummaryDto>();
     var areaName = ViewBag.AreaName as string ?? "Patient";
+    var isDoctor = areaName == AppRoles.Doctor;
+    ViewData["Title"] = L["Chats"];
+    ViewData["Subtitle"] = isDoctor ? L["Ongoing conversations with your patients."] : L["Talk to doctors you've completed a visit with."];
+    var threads = ViewBag.Threads as IReadOnlyList<ChatThreadSummaryDto> ?? Array.Empty<ChatThreadSummaryDto>();
     var culture = CultureInfo.CurrentUICulture;
+    var isAr = culture.TwoLetterISOLanguageName == "ar";
 
     string Initials(string name) => string.Concat(
         (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0])).ToUpper();
 
-    string FormatChatTime(DateTimeOffset utc)
+    // Message time: "Yesterday · 8:10 PM" / "Today · 9:02 AM" (Cairo time)
+    string MessageTime(DateTimeOffset utc)
     {
-        var local = utc.ToLocalTime();
-        var today = DateTimeOffset.Now.Date;
-        var t = local.ToString("hh:mm tt", culture);
-        if (local.Date == today) return t;
-        if (local.Date == today.AddDays(-1)) return $"{L["Yesterday"]} • {t}";
-        return $"{local.ToString("dd MMM", culture)} • {t}";
+        var local = CairoTime.ToCairo(utc);
+        var today = CairoTime.ToCairo(DateTimeOffset.UtcNow).Date;
+        var t = local.ToString("h:mm tt", culture);
+        if (local.Date == today) return $"{L["Today"]} · {t}";
+        if (local.Date == today.AddDays(-1)) return $"{L["Yesterday"]} · {t}";
+        return $"{local.ToString("d MMM", culture)} · {t}";
+    }
+
+    // List time: "5m" / "9:30 AM" / "Yesterday" / "2 days"
+    string ListTime(DateTimeOffset? utc)
+    {
+        if (utc is null) return "";
+        var local = CairoTime.ToCairo(utc.Value);
+        var now = CairoTime.ToCairo(DateTimeOffset.UtcNow);
+        var minutes = (int)(now - local).TotalMinutes;
+        if (minutes < 60) return string.Format(L["{0}m"].Value, Math.Max(1, minutes));
+        if (local.Date == now.Date) return local.ToString("h:mm tt", culture);
+        if (local.Date == now.Date.AddDays(-1)) return L["Yesterday"].Value;
+        var days = (now.Date - local.Date).Days;
+        return days < 7 ? string.Format(L["{0} days"].Value, days) : local.ToString("d MMM", culture);
+    }
+
+    string FileSize(long? bytes) => bytes switch
+    {
+        null => "",
+        < 1024 * 1024 => $" · {Math.Max(1, bytes.Value / 1024)} KB",
+        _ => $" · {bytes.Value / 1024d / 1024d:0.#} MB"
+    };
+
+    string? Subtitle()
+    {
+        if (Model is null) return null;
+        if (!isDoctor)
+            return isAr ? Model.OtherPartySpecialtyAr : Model.OtherPartySpecialtyEn;
+        var parts = new List<string> { L["Patient"].Value };
+        if (Model.PatientAge is int age) parts.Add(string.Format(L["{0} years"].Value, age));
+        if (Model.PatientGender is { } g) parts.Add(L[g.ToString()].Value);
+        return string.Join(" · ", parts);
     }
 }
 @section Styles {
@@ -30,79 +68,126 @@
 }
 
 <div class="mc-comm-card mc-chat-shell">
+    @* ===== Conversations list ===== *@
     <div class="mc-chat-list">
-        <div class="mc-chat-list-header">@L["Conversations"]</div>
-        @if (!threads.Any())
-        {
-            <div class="p-4 text-center text-muted small">
-                @L["No conversations yet. A chat opens after your first completed appointment."]
-            </div>
-        }
+        <label class="mc-chat-search">
+            <i data-lucide="search"></i>
+            <input type="search" id="chatSearch" placeholder="@(isDoctor ? L["Search patients"] : L["Search conversations"])" autocomplete="off" />
+        </label>
+
         @foreach (var t in threads)
         {
             var isActive = Model?.ChatThreadId == t.ChatThreadId;
-            <a href="/@areaName/Chats?threadId=@t.ChatThreadId" class="mc-thread-row @(isActive ? "is-active" : "")">
-                <div class="mc-avatar-circle">@Initials(t.OtherPartyName)</div>
-                <div class="flex-grow-1 overflow-hidden">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <strong class="text-truncate">@t.OtherPartyName</strong>
+            var showPhoto = t.OtherPartyIsDoctor && t.OtherPartyHasPhoto; // A patient's photo is private
+            <a href="/@areaName/Chats?threadId=@t.ChatThreadId" class="mc-thread-row @(isActive ? "is-active" : "")" data-name="@t.OtherPartyName">
+                @if (showPhoto)
+                {
+                    <span class="mc-avatar-circle" style="background-image:url('/files/photo/@t.OtherPartyUserId')"></span>
+                }
+                else
+                {
+                    <span class="mc-avatar-circle">@Initials(t.OtherPartyName)</span>
+                }
+                <span class="mc-thread-row__body">
+                    <span class="mc-thread-row__line">
+                        <span class="mc-thread-row__name">@t.OtherPartyName</span>
+                        <span class="mc-thread-row__time">@ListTime(t.LastMessageAtUtc)</span>
+                    </span>
+                    <span class="mc-thread-row__line">
+                        <span class="mc-thread-row__preview">@(t.LastMessagePreview ?? L["No messages yet"].Value)</span>
                         @if (t.UnreadCount > 0)
                         {
-                            <span class="badge rounded-pill" style="background:#e5484d;">@t.UnreadCount</span>
+                            <span class="mc-thread-row__count">@t.UnreadCount</span>
                         }
-                    </div>
-                    <div class="small text-muted text-truncate">@(t.LastMessagePreview ?? L["No messages yet"].Value)</div>
-                </div>
+                    </span>
+                </span>
             </a>
+        }
+
+        @if (!isDoctor)
+        {
+            <div class="mc-thread-locked">
+                <span class="mc-thread-locked__avatar"></span>
+                <p>@L["Other doctors appear here after your first completed visit with them."]</p>
+                <i data-lucide="lock"></i>
+            </div>
+        }
+        else if (!threads.Any())
+        {
+            <div class="mc-chat-empty py-4">@L["No conversations yet. A chat opens after your first completed appointment."]</div>
         }
     </div>
 
+    @* ===== Conversation ===== *@
     <div class="mc-chat-panel">
         @if (Model is null)
         {
-            <div class="m-auto text-center text-muted p-4">
+            <div class="mc-chat-empty">
                 <i data-lucide="message-circle" style="width:42px;height:42px;opacity:.4;" class="mb-2"></i>
                 <div>@L["Select a conversation to start messaging."]</div>
             </div>
         }
         else
         {
+            var subtitle = Subtitle();
             <div class="mc-chat-header">
-                <div class="mc-avatar-circle">@Initials(Model.OtherPartyName)</div>
-                <div>
-                    <div class="fw-bold">@Model.OtherPartyName</div>
-                    <small class="text-muted">@(Model.CanSend ? L["Active conversation"] : L["Messaging disabled"])</small>
+                @if (!isDoctor && Model.OtherPartyHasPhoto)
+                {
+                    <span class="mc-avatar-circle" style="background-image:url('/files/photo/@Model.OtherPartyUserId')"></span>
+                }
+                else
+                {
+                    <span class="mc-avatar-circle">@Initials(Model.OtherPartyName)</span>
+                }
+                <div class="flex-grow-1 overflow-hidden">
+                    <div class="mc-chat-header__name">@Model.OtherPartyName</div>
+                    @if (!Model.CanSend)
+                    {
+                        <div class="mc-chat-header__meta">@L["Messaging disabled"]</div>
+                    }
+                    else if (!string.IsNullOrEmpty(subtitle))
+                    {
+                        <div class="mc-chat-header__meta">@subtitle</div>
+                    }
                 </div>
             </div>
 
             <div id="chatMessages" class="mc-chat-body">
+                <div class="mc-chat-system">
+                    @if (Model.HasEarlierMessages)
+                    {
+                        @* Only the latest messages are loaded; this asks for one more page (MessagePaging) *@
+                        <a class="mc-pill mc-pill--link" href="/@areaName/Chats?threadId=@Model.ChatThreadId&limit=@(Model.MessageLimit + MessagePaging.PageSize)">@L["Load earlier messages"]</a>
+                    }
+                    else
+                    {
+                        <span class="mc-pill">@string.Format(L["The chat started after your visit on {0}"].Value, CairoTime.ToCairo(Model.CreatedAtUtc).ToString("d MMMM yyyy", culture))</span>
+                    }
+                </div>
+
                 @foreach (var m in Model.Messages)
                 {
-                    <div class="mc-msg-row @(m.IsMine ? "is-mine" : "is-other")">
+                    <div class="mc-msg-row @(m.IsMine ? "is-mine" : "")">
                         <div class="mc-bubble">
+                            @if (m.HasAttachment)
+                            {
+                                <a class="mc-bubble-file" href="/@areaName/Chats/Attachment?messageId=@m.ChatMessageId" dir="ltr">
+                                    <i data-lucide="file-text"></i>
+                                    <span>@(m.OriginalFileName + FileSize(m.FileSizeBytes))</span>
+                                </a>
+                            }
                             @if (!string.IsNullOrWhiteSpace(m.Text))
                             {
                                 <div>@m.Text</div>
                             }
-                            @if (m.HasAttachment)
-                            {
-                                <div class="mt-2">
-                                    <a href="/@areaName/Chats/Attachment?messageId=@m.ChatMessageId"
-                                       class="d-inline-flex align-items-center gap-1 @(m.IsMine ? "text-white" : "text-primary") text-decoration-underline small">
-                                        <i data-lucide="paperclip" style="width:14px;height:14px;"></i>
-                                        <span>@m.OriginalFileName</span>
-                                    </a>
-                                </div>
-                            }
                             <div class="mc-bubble-meta">
-                                <span>@FormatChatTime(m.SentAtUtc)</span>
                                 @if (m.IsMine)
                                 {
-                                    <span class="mc-ticks read-indicator @(m.IsRead ? "is-read" : "is-sent")"
-                                          title="@(m.IsRead ? L["Read"] : L["Sent"])">
-                                        @(m.IsRead ? "✓✓" : "✓")
+                                    <span class="mc-ticks read-indicator @(m.IsRead ? "is-read" : "is-sent")" title="@(m.IsRead ? L["Read"] : L["Sent"])">
+                                        <i data-lucide="@(m.IsRead ? "check-check" : "check")"></i>
                                     </span>
                                 }
+                                <span>@MessageTime(m.SentAtUtc)</span>
                             </div>
                         </div>
                     </div>
@@ -111,59 +196,169 @@
 
             @if (Model.CanSend)
             {
-                <form method="post" action="/@areaName/Chats/Send" enctype="multipart/form-data" class="mc-chat-composer">
+                <form method="post" action="/@areaName/Chats/Send" enctype="multipart/form-data" class="mc-chat-composer" id="chatForm">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="threadId" value="@Model.ChatThreadId" />
-                    <label class="mc-btn-ghost mb-0" title="@L["Attach file"]" style="cursor:pointer;">
-                        <i data-lucide="paperclip" class="mc-icon-sm"></i>
-                        <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" class="d-none" onchange="document.getElementById('fileLabel').textContent = this.files[0]?.name || '';" />
-                    </label>
-                    <small id="fileLabel" class="text-muted text-truncate" style="max-width:110px;"></small>
-                    <input type="text" name="text" class="mc-chat-input" placeholder="@L["Type a message..."]" />
-                    <button type="submit" class="mc-btn-teal">
-                        <i data-lucide="send" class="mc-icon-sm"></i>
-                        <span>@L["Send"]</span>
-                    </button>
+                    <div class="mc-chat-composer__row">
+                        <label class="mc-chat-attach" title="@L["Attach file"]">
+                            <i data-lucide="paperclip"></i>
+                            <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" class="d-none"
+                                   onchange="document.getElementById('fileLabel').textContent = this.files[0]?.name || '';" />
+                        </label>
+                        <span id="fileLabel" class="mc-chat-file-name"></span>
+                        <input type="text" name="text" class="mc-chat-input" placeholder="@L["Type a message..."]" autocomplete="off" />
+                        <button type="submit" class="mc-chat-send" title="@L["Send"]" aria-label="@L["Send"]">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                    <div class="mc-comm-hint">
+                        <i data-lucide="circle-alert"></i>
+                        <span>@L["Messages can't be deleted after they're sent."]</span>
+                    </div>
                 </form>
             }
             else
             {
-                <div class="p-3 text-center text-muted bg-white border-top small">
-                    @L["Messaging is disabled because one of the accounts is inactive."]
-                </div>
+                <div class="mc-chat-disabled">@L["Messaging is disabled because one of the accounts is inactive."]</div>
             }
         }
     </div>
 </div>
 
-@if (Model is not null)
-{
-    @section Scripts {
+@section Scripts {
+    <script>
+        // Filter the conversations list by name
+        document.getElementById("chatSearch")?.addEventListener("input", e => {
+            const q = e.target.value.trim().toLowerCase();
+            document.querySelectorAll(".mc-thread-row").forEach(row => {
+                row.style.display = !q || (row.dataset.name || "").toLowerCase().includes(q) ? "" : "none";
+            });
+        });
+    </script>
+    @if (Model is not null)
+    {
         <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
         <script>
+            // Live chat: new messages are added to the page (no reload, so what you're typing stays)
             (function () {
                 const box = document.getElementById("chatMessages");
+                const form = document.getElementById("chatForm");
                 if (box) box.scrollTop = box.scrollHeight;
                 if (typeof signalR === "undefined") return;
 
-                const threadId = "@Model.ChatThreadId";
+                const threadId = "@Model.ChatThreadId".toLowerCase();
+                const me = "@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)";
+                const area = "@areaName";
+                // Json.Serialize: Arabic text stays readable inside JavaScript (Razor would HTML-encode it)
+                const labels = {
+                    read: @Json.Serialize(L["Read"].Value),
+                    sent: @Json.Serialize(L["Sent"].Value),
+                    today: @Json.Serialize(L["Today"].Value),
+                    error: @Json.Serialize(L["Something went wrong."].Value)
+                };
+
+                function escapeHtml(text) {
+                    const div = document.createElement("div");
+                    div.textContent = text ?? "";
+                    return div.innerHTML;
+                }
+
+                function formatTime(iso) {
+                    const lang = document.documentElement.lang === "ar" ? "ar-EG" : "en-US";
+                    const t = new Date(iso).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+                    return `${labels.today} · ${t}`;
+                }
+
+                function fileSize(bytes) {
+                    if (!bytes) return "";
+                    return bytes < 1048576 ? ` · ${Math.max(1, Math.round(bytes / 1024))} KB` : ` · ${(bytes / 1048576).toFixed(1)} MB`;
+                }
+
+                function appendMessage(m) {
+                    const mine = m.senderUserId === me;
+                    const row = document.createElement("div");
+                    row.className = "mc-msg-row" + (mine ? " is-mine" : "");
+                    let html = '<div class="mc-bubble">';
+                    if (m.hasAttachment) {
+                        html += `<a class="mc-bubble-file" dir="ltr" href="/${area}/Chats/Attachment?messageId=${m.chatMessageId}">
+                                   <i data-lucide="file-text"></i><span>${escapeHtml(m.originalFileName)}${fileSize(m.fileSizeBytes)}</span></a>`;
+                    }
+                    if (m.text) html += `<div>${escapeHtml(m.text)}</div>`;
+                    html += '<div class="mc-bubble-meta">';
+                    if (mine) html += `<span class="mc-ticks read-indicator is-sent" title="${labels.sent}"><i data-lucide="check"></i></span>`;
+                    html += `<span>${formatTime(m.sentAtUtc)}</span></div></div>`;
+                    row.innerHTML = html;
+                    box.appendChild(row);
+                    if (window.lucide) lucide.createIcons();
+                    box.scrollTop = box.scrollHeight;
+                }
+
                 const connection = new signalR.HubConnectionBuilder()
                     .withUrl("/hubs/chat")
                     .withAutomaticReconnect()
                     .build();
 
-                connection.on("ReceiveMessage", () => window.location.reload());
-                connection.on("MessagesRead", () => {
-                    document.querySelectorAll(".read-indicator").forEach(el => {
-                        el.textContent = "✓✓";
+                connection.on("ReceiveMessage", m => {
+                    if ((m.chatThreadId || "").toLowerCase() !== threadId) return;
+                    appendMessage(m);
+                    if (m.senderUserId !== me) {
+                        connection.invoke("MarkAsRead", threadId).catch(() => { }); // I'm looking at it now
+                        if (window.MediCareSound) window.MediCareSound.play();
+                    }
+                });
+
+                // The other side read my messages: single tick -> double tick
+                connection.on("MessagesRead", (_, readerId) => {
+                    if (readerId === me) return;
+                    document.querySelectorAll(".read-indicator.is-sent").forEach(el => {
+                        el.innerHTML = '<i data-lucide="check-check"></i>';
+                        el.title = labels.read;
                         el.classList.remove("is-sent");
                         el.classList.add("is-read");
                     });
+                    if (window.lucide) lucide.createIcons();
                 });
 
+                let connected = false;
+                connection.onreconnected(() => connection.invoke("JoinThread", threadId));
                 connection.start()
                     .then(() => connection.invoke("JoinThread", threadId))
+                    .then(() => { connected = true; })
                     .catch(err => console.warn("SignalR:", err));
+
+                // Send without reloading the page (falls back to a normal post if SignalR is not connected)
+                if (form) {
+                    form.addEventListener("submit", async e => {
+                        if (!connected) return;
+                        e.preventDefault();
+                        const input = form.querySelector("input[name='text']");
+                        const file = form.querySelector("input[type='file']");
+                        const button = form.querySelector("button[type='submit']");
+                        if (!input.value.trim() && !(file.files && file.files.length)) return;
+
+                        button.disabled = true;
+                        try {
+                            const res = await fetch(form.action, {
+                                method: "POST",
+                                body: new FormData(form),
+                                headers: { "X-Requested-With": "XMLHttpRequest" }
+                            });
+                            const data = res.ok ? await res.json() : { ok: false };
+                            if (data.ok) {
+                                input.value = "";
+                                file.value = "";
+                                document.getElementById("fileLabel").textContent = "";
+                            } else {
+                                alert(data.error || labels.error);
+                            }
+                        } catch {
+                            form.submit();
+                        } finally {
+                            button.disabled = false;
+                            input.focus();
+                        }
+                    });
+                }
             })();
         </script>
     }

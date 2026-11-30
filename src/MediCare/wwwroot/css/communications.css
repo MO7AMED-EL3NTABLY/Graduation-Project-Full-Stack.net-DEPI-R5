@@ -1,300 +1,572 @@
-﻿/* MediCare — Modern UI for Notifications, SignalR Chat & Support */
+﻿/* MediCare — Chat, Support, Support inbox and Notifications
+   Values taken from Figma (03 Prototype — AR / 02 Prototype — EN):
+   S01 Chat, S02 Notifications, S04 Support, A07 Support inbox, D09/D11/D12 (doctor versions)
+   Logical properties (inline-start/end) so the same CSS works in RTL and LTR */
+
+/* ---------- Shared pieces ---------- */
+
+/* White card: Figma radius 20, border neutral/100 */
 .mc-comm-card {
     background: var(--neutral-0);
     border: 1px solid var(--neutral-100);
-    border-radius: 16px;
-    box-shadow: 0 2px 10px rgba(15, 27, 38, 0.04);
+    border-radius: 20px;
     overflow: hidden;
 }
 
-/* Notifications */
-.mc-notif-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.mc-notif-pill {
+/* Segmented tabs (All / Unread, All / Patients / Doctors) */
+.mc-comm-tabs {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: var(--primary-50);
-    color: var(--primary-700);
-    border: 1px solid var(--primary-200);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--neutral-50);
 }
 
-.mc-notif-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--primary-500);
-    flex-shrink: 0;
-}
+    .mc-comm-tabs a {
+        padding: 7px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--neutral-600);
+        white-space: nowrap;
+    }
 
-.mc-notif-item {
+        .mc-comm-tabs a:hover { color: var(--neutral-800); }
+
+        .mc-comm-tabs a.is-active {
+            background: var(--neutral-0);
+            color: var(--primary-700);
+            box-shadow: 0 2px 6px rgba(15, 28, 38, 0.06); /* Shadow/sm */
+        }
+
+/* Small grey note with an icon (bottom of notifications, under the composer) */
+.mc-comm-note {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--neutral-100);
-    transition: background-color 0.15s ease;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--neutral-50);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-600);
 }
 
-    .mc-notif-item:last-child {
-        border-bottom: none;
-    }
+    .mc-comm-note svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-    .mc-notif-item:hover {
-        background: var(--neutral-25);
-    }
+.mc-comm-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-400);
+}
 
-    .mc-notif-item.is-unread {
-        background: var(--primary-50);
-        border-inline-start: 4px solid var(--primary-500);
-    }
+    .mc-comm-hint svg { width: 12px; height: 12px; }
 
-.mc-notif-icon {
+/* Icon tile (40×40, radius ~12) */
+.mc-tile {
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: var(--neutral-50);
-    color: var(--primary-600);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    background: var(--primary-50);
+    color: var(--primary-600);
 }
 
-.mc-notif-item.is-unread .mc-notif-icon {
-    background: var(--primary-100);
-    color: var(--primary-700);
-}
+    .mc-tile svg { width: 18px; height: 18px; }
+    .mc-tile--solid { background: var(--primary-600); color: var(--neutral-0); }
+    .mc-tile--blue { background: var(--secondary-50); color: var(--secondary-500); }
+    .mc-tile--green { background: var(--success-50); color: var(--success-500); }
+    .mc-tile--amber { background: var(--warning-50); color: var(--warning-500); }
+    .mc-tile--red { background: var(--danger-50); color: var(--danger-500); }
+    .mc-tile--grey { background: var(--neutral-50); color: var(--neutral-600); }
+    .mc-tile--lg { width: 52px; height: 52px; border-radius: 15px; }
+        .mc-tile--lg svg { width: 24px; height: 24px; }
 
-.mc-notif-time {
-    font-size: 12px;
-    color: var(--neutral-400);
+/* Round initials avatar */
+.mc-avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--secondary-100);
+    color: var(--secondary-700);
+    font-size: 14px;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
 }
 
-/* Modern Switches for Preferences */
-.mc-switch {
-    width: 42px;
-    height: 22px;
-    cursor: pointer;
-    accent-color: var(--primary-500);
+    .mc-avatar-circle--sm { width: 40px; height: 40px; font-size: 12px; color: var(--neutral-800); }
+    .mc-avatar-circle--doctor { background-color: var(--primary-100); color: var(--neutral-800); }
+
+/* Small pill badge (Patient / Doctor / system line) */
+.mc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--neutral-100);
+    color: var(--neutral-600);
 }
 
-/* Chat & Support Workspace */
+/* "Load earlier messages" (MessagePaging) */
+.mc-pill--link { color: var(--primary-700); text-decoration: none; cursor: pointer; }
+.mc-pill--link:hover { background: var(--primary-50); }
+
+    .mc-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .mc-pill--info { background: var(--info-50); color: var(--info-500); }
+    .mc-pill--primary { background: var(--primary-50); color: var(--primary-700); }
+
+.mc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary-600);
+    flex-shrink: 0;
+}
+
+/* ---------- Chat / Support inbox workspace (list + conversation) ---------- */
 .mc-chat-shell {
-    display: grid;
-    grid-template-columns: 310px 1fr;
+    display: flex;
+    height: calc(100vh - 190px);
     min-height: 560px;
-    max-height: 680px;
-}
-
-@media (max-width: 900px) {
-    .mc-chat-shell {
-        grid-template-columns: 1fr;
-        max-height: none;
-    }
 }
 
 .mc-chat-list {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 12px;
     border-inline-end: 1px solid var(--neutral-100);
     overflow-y: auto;
-    background: var(--neutral-0);
 }
 
-.mc-chat-list-header {
-    padding: 16px 18px;
-    font-weight: 700;
-    color: var(--neutral-900);
-    border-bottom: 1px solid var(--neutral-100);
+    .mc-chat-list--wide { width: 340px; }
+
+.mc-chat-list__tabs { display: flex; padding: 0 4px 8px; }
+
+.mc-chat-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--neutral-50);
+    color: var(--neutral-400);
 }
+
+    .mc-chat-search svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .mc-chat-search input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        outline: none;
+        font-size: 14px;
+        color: var(--neutral-900);
+    }
+
+        .mc-chat-search input::placeholder { color: var(--neutral-400); }
 
 .mc-thread-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--neutral-50);
-    color: var(--neutral-800);
-    transition: background-color 0.15s;
+    padding: 12px;
+    border-radius: 14px;
+    color: inherit;
 }
 
-    .mc-thread-row:hover {
-        background: var(--neutral-25);
-        color: var(--neutral-900);
-    }
+    .mc-thread-row:hover { background: var(--neutral-25); color: inherit; }
+    .mc-thread-row.is-active { background: var(--primary-50); }
+    .mc-thread-row--top { align-items: flex-start; }
 
-    .mc-thread-row.is-active {
-        background: var(--primary-50);
-        border-inline-start: 3px solid var(--primary-500);
-    }
+.mc-thread-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 
-.mc-avatar-circle {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--primary-100);
-    color: var(--primary-700);
-    font-weight: 700;
-    font-size: 14px;
-    display: inline-flex;
+.mc-thread-row__line {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 500;
 }
+
+.mc-thread-row__name { font-size: 14px; color: var(--neutral-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-thread-row__time { font-size: 12px; color: var(--neutral-400); white-space: nowrap; }
+.mc-thread-row__preview { font-size: 12px; color: var(--neutral-600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mc-thread-row__count {
+    min-width: 20px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--primary-600);
+    color: var(--neutral-0);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* "Other doctors appear here after the first completed visit" */
+.mc-thread-locked {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--neutral-25);
+    opacity: .8;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-600);
+}
+
+    .mc-thread-locked__avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--neutral-100); flex-shrink: 0; }
+    .mc-thread-locked p { flex: 1; margin: 0; }
+    .mc-thread-locked svg { width: 14px; height: 14px; flex-shrink: 0; }
 
 .mc-chat-panel {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    background: var(--neutral-25);
 }
 
 .mc-chat-header {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 20px;
-    background: var(--neutral-0);
+    padding: 14px 24px;
     border-bottom: 1px solid var(--neutral-100);
 }
 
+    .mc-chat-header--lg { padding-block: 16px; }
+
+.mc-chat-header__name { font-size: 16px; font-weight: 500; color: var(--neutral-900); }
+.mc-chat-header__meta { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--neutral-600); }
+.mc-chat-header__meta .mc-dot { background: var(--success-500); }
+
 .mc-chat-body {
     flex: 1;
-    padding: 20px;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
+    padding: 20px 24px;
+    background: var(--neutral-25);
 }
 
-.mc-msg-row {
-    display: flex;
-}
+.mc-chat-system { display: flex; justify-content: center; }
 
-    .mc-msg-row.is-mine {
-        justify-content: flex-end;
-    }
+.mc-chat-empty { margin: auto; text-align: center; color: var(--neutral-400); font-size: 14px; }
 
-    .mc-msg-row.is-other {
-        justify-content: flex-start;
-    }
+/* Messages: the other side at the start, mine at the end */
+.mc-msg-row { display: flex; justify-content: flex-start; }
+    .mc-msg-row.is-mine { justify-content: flex-end; }
 
 .mc-bubble {
-    max-width: 72%;
-    padding: 11px 15px;
+    max-width: min(420px, 80%);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 16px;
     border-radius: 16px;
-    font-size: 14.5px;
-    line-height: 1.55;
-    box-shadow: 0 1px 3px rgba(15, 27, 38, 0.05);
+    background: var(--neutral-0);
+    border: 1px solid var(--neutral-100);
+    color: var(--neutral-800);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
+
+.mc-bubble--wide { max-width: min(440px, 80%); }
 
 .mc-msg-row.is-mine .mc-bubble {
-    background: var(--primary-500);
-    color: #ffffff;
-    border-end-end-radius: 4px;
+    background: var(--primary-600);
+    border-color: var(--primary-600);
+    color: var(--neutral-0);
 }
 
-.mc-msg-row.is-other .mc-bubble {
-    background: var(--neutral-0);
-    color: var(--neutral-900);
-    border: 1px solid var(--neutral-100);
-    border-end-start-radius: 4px;
-}
 
 .mc-bubble-meta {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 5px;
-    margin-top: 5px;
-    font-size: 11px;
-    opacity: 0.85;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-400);
 }
 
-.mc-ticks {
+.mc-msg-row.is-mine .mc-bubble-meta { color: var(--primary-100); }
+
+.mc-ticks { display: inline-flex; }
+    .mc-ticks svg { width: 14px; height: 14px; }
+    .mc-ticks.is-sent { opacity: .6; }
+
+/* File inside a bubble */
+.mc-bubble-file {
     display: inline-flex;
     align-items: center;
-    font-weight: 700;
-    letter-spacing: -2px;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--neutral-50);
+    color: inherit;
     font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
 }
 
-    .mc-ticks.is-read {
-        color: #bbf7d0;
-    }
+    .mc-bubble-file svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .mc-bubble-file:hover { color: inherit; text-decoration: underline; }
+    .mc-msg-row.is-mine .mc-bubble-file { background: rgba(255, 255, 255, .16); color: var(--neutral-0); }
 
-    .mc-ticks.is-sent {
-        color: rgba(255, 255, 255, 0.7);
-    }
-
+/* Composer */
 .mc-chat-composer {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 18px;
-    background: var(--neutral-0);
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 24px;
     border-top: 1px solid var(--neutral-100);
+    background: var(--neutral-0);
 }
+
+.mc-chat-composer__row { display: flex; align-items: center; gap: 12px; }
 
 .mc-chat-input {
     flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
     border: 1px solid var(--neutral-200);
-    border-radius: 999px;
-    padding: 10px 16px;
+    border-radius: 12px;
     font-size: 14px;
+    color: var(--neutral-900);
+    background: var(--neutral-0);
     outline: none;
 }
 
-    .mc-chat-input:focus {
-        border-color: var(--primary-500);
-    }
+    .mc-chat-input::placeholder { color: var(--neutral-400); }
+    .mc-chat-input:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px var(--primary-100); }
 
-.mc-btn-teal {
-    background: var(--primary-500);
-    color: #ffffff;
-    border: none;
-    border-radius: 12px;
-    padding: 9px 18px;
-    font-size: 14px;
-    font-weight: 600;
+.mc-chat-attach {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    color: var(--neutral-600);
+    cursor: pointer;
+    margin: 0;
+}
+
+    .mc-chat-attach svg { width: 20px; height: 20px; }
+
+.mc-chat-send {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 13px;
+    background: var(--primary-600);
+    color: var(--neutral-0);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
 }
 
-    .mc-btn-teal:hover {
-        background: var(--primary-600);
-        color: #ffffff;
-    }
+    .mc-chat-send:hover { background: var(--primary-700); }
+    .mc-chat-send:disabled { opacity: .6; cursor: default; }
+    .mc-chat-send svg { width: 18px; height: 18px; }
 
-.mc-btn-ghost {
+.mc-chat-file-name { font-size: 12px; color: var(--neutral-600); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mc-chat-disabled { padding: 14px 24px; border-top: 1px solid var(--neutral-100); text-align: center; font-size: 14px; color: var(--neutral-600); }
+
+@media (max-width: 991px) {
+    .mc-chat-shell { flex-direction: column; height: auto; }
+    .mc-chat-list, .mc-chat-list--wide { width: 100%; border-inline-end: 0; border-bottom: 1px solid var(--neutral-100); max-height: 280px; }
+    .mc-chat-panel { min-height: 520px; }
+}
+
+/* ---------- Support (patient / doctor) ---------- */
+.mc-support-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 991px) { .mc-support-cards { grid-template-columns: 1fr; } }
+
+.mc-support-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 24px;
+    border-radius: 20px;
+    border: 1px solid var(--neutral-100);
     background: var(--neutral-0);
-    color: var(--neutral-700, #334155);
-    border: 1px solid var(--neutral-200);
-    border-radius: 10px;
-    padding: 7px 13px;
-    font-size: 13px;
-    font-weight: 600;
+}
+
+    .mc-support-card--featured { background: var(--primary-50); border-color: var(--primary-200); }
+    .mc-support-card h3 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--neutral-900); }
+    .mc-support-card p { margin: 0; font-size: 14px; color: var(--neutral-600); }
+    .mc-support-card .mc-btn { width: 100%; margin-top: auto; }
+
+.mc-support-chat { display: flex; flex-direction: column; height: calc(100vh - 430px); min-height: 460px; }
+
+.mc-chat-header__sub { font-size: 12px; font-weight: 500; color: var(--neutral-600); }
+
+/* ---------- Notifications ---------- */
+.mc-notif-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.mc-notif-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+.mc-text-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--primary-700);
     cursor: pointer;
 }
 
-    .mc-btn-ghost:hover {
-        background: var(--neutral-50);
+    .mc-text-btn svg { width: 16px; height: 16px; }
+    .mc-text-btn:hover { color: var(--primary-600); }
+    .mc-text-btn--muted { color: var(--neutral-600); }
+
+.mc-notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 24px;
+}
+
+.mc-notif-group { padding-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--neutral-400); }
+    .mc-notif-group + .mc-notif-item, .mc-notif-item + .mc-notif-group { margin-top: 0; }
+    .mc-notif-item + .mc-notif-group { padding-top: 12px; }
+
+.mc-notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+}
+
+    .mc-notif-item.is-unread { background: var(--primary-50); }
+
+.mc-notif-link { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; font-size: 14px; }
+    .mc-notif-link:hover { color: inherit; }
+    .mc-notif-link:hover .mc-notif-title { color: var(--primary-700); }
+
+.mc-notif-title { font-weight: 500; color: var(--neutral-900); }
+.mc-notif-body { color: var(--neutral-600); }
+
+.mc-notif-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.mc-notif-time { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--neutral-400); white-space: nowrap; }
+
+/* Mark read / unread (exists in the code, not in Figma - kept small) */
+.mc-notif-toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--neutral-400);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .mc-notif-toggle:hover { color: var(--primary-700); }
+
+.mc-empty-state { padding: 48px 16px; text-align: center; color: var(--neutral-400); }
+    .mc-empty-state svg { width: 36px; height: 36px; margin-bottom: 8px; opacity: .6; }
+
+.mc-pager { display: flex; justify-content: center; align-items: center; gap: 12px; }
+
+/* ---------- Notification preferences (Settings card + Preferences page) ---------- */
+.mc-prefs-head {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--neutral-50);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-600);
+}
+
+.mc-prefs-row {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid var(--neutral-100);
+}
+
+.mc-prefs-event { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: var(--neutral-900); }
+
+.mc-prefs-col {
+    width: 96px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+    .mc-prefs-col svg { width: 14px; height: 14px; }
+
+/* Toggle switch 40×22 */
+.mc-toggle { position: relative; display: inline-block; width: 40px; height: 22px; margin: 0; cursor: pointer; }
+    .mc-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.mc-toggle__track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--neutral-200);
+    transition: background .15s;
+}
+
+    .mc-toggle__track::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        inset-inline-start: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--neutral-0);
+        transition: inset-inline-start .15s;
     }
+
+.mc-toggle input:checked + .mc-toggle__track { background: var(--primary-600); }
+    .mc-toggle input:checked + .mc-toggle__track::after { inset-inline-start: 21px; }
+.mc-toggle input:focus-visible + .mc-toggle__track { box-shadow: 0 0 0 3px var(--primary-100); }

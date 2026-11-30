@@ -8,6 +8,12 @@ namespace MVC.BLL.Common
     {
         private const string Brand = "#0F8A7E";
 
+        // Notification emails (sent by the delivery worker): the text is encoded and its new lines are kept
+        public static string NotificationEmail(string subject, string body) =>
+            "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\">" +
+            $"<h3 style=\"margin:0 0 8px\">{WebUtility.HtmlEncode(subject)}</h3>" +
+            $"<p style=\"margin:0\">{WebUtility.HtmlEncode(body).Replace("\n", "<br>")}</p></div>";
+
         public static string ActionEmail(string fullName, string heading, string message, string buttonText, string link, string note)
         {
             var name = WebUtility.HtmlEncode(fullName);

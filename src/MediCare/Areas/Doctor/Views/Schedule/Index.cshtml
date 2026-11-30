@@ -1,8 +1,11 @@
-﻿@using MVC.PL.ViewModels.Schedule
+﻿@* Schedule (Figma D06 Schedule — the "Recurring shifts" part, + DM02 Add weekly shift)
+   The week view, exceptions, additional shifts and vacations in Figma have no code yet, so they are not shown *@
+@using MVC.DAL.Enums
+@using MVC.PL.ViewModels.Schedule
 @model SchedulePageViewModel
 @{
     ViewData["Title"] = L["Schedule"];
-    ViewData["Subtitle"] = L["Manage your weekly shifts."].Value;
+    ViewData["Subtitle"] = L["Your week at a glance: shifts, bookings and time off."].Value;
     var editing = Model.Form.Id is not null;
     var culture = CultureInfo.CurrentUICulture; // Day names in the page language
     var week = new[]
@@ -10,123 +13,186 @@
         DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday,
         DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday
     };
+    // Open the modal again when editing or when the form has errors
+    var openModal = editing || !ViewData.ModelState.IsValid ? "modal-shift" : null;
+
+    // Morning / evening / night label from the start time (display only - not stored)
+    string ShiftLabel(TimeOnly start) => start.Hour switch
+    {
+        < 12 => L["Morning shift"].Value,
+        < 18 => L["Evening shift"].Value,
+        _ => L["Night shift"].Value
+    };
+    string Time(TimeOnly t) => t.ToString("h:mm tt", culture);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/schedule.css" asp-append-version="true" />
 }
 
-@if (Model.Clinics.Count == 0)
-{
-    <div class="mc-card">
-        <p class="mc-empty">@L["Add a clinic first."]</p>
-        <a href="/Doctor/Clinics" class="mc-btn mc-btn--primary">@L["Add clinic"]</a>
-    </div>
-}
-else
-{
-    <div class="mc-card mb-3">
-        <div class="mc-card__head">
-            <h2 class="mc-card__title">@(editing ? L["Edit shift"] : L["Add shift"])</h2>
-        </div>
-        <form asp-action="Save" method="post" novalidate>
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
-            }
-            <input type="hidden" asp-for="Form.Id" />
-            <div class="mc-field">
-                <span class="mc-label">@L["Days"]</span>
-                <div class="d-flex flex-wrap gap-3">
-                    @foreach (var day in week)
-                    {
-                        <label class="mc-check">
-                            <input type="checkbox" name="Form.Days" value="@day" checked="@Model.Form.Days.Contains(day)" />
-                            @culture.DateTimeFormat.GetDayName(day)
-                        </label>
-                    }
-                </div>
-            </div>
-            <div class="mc-row">
-                <div class="mc-field">
-                    <label class="mc-label" asp-for="Form.ClinicId">@L["Clinic"]</label>
-                    <select class="mc-input" asp-for="Form.ClinicId">
-                        <option value="">@L["Choose a clinic."]</option>
-                        @foreach (var c in Model.Clinics)
-                        {
-                            <option value="@c.DoctorLocationId">@c.Name</option>
-                        }
-                    </select>
-                </div>
-                <div class="mc-field">
-                    <label class="mc-label" asp-for="Form.MaxPatients">@L["Max patients"]</label>
-                    <input class="mc-input" asp-for="Form.MaxPatients" type="number" min="1" max="200" dir="ltr" />
-                </div>
-                <div class="mc-field">
-                    <label class="mc-label" asp-for="Form.StartTime">@L["Start time"]</label>
-                    <input class="mc-input" asp-for="Form.StartTime" type="time" asp-format="{0:HH:mm}" dir="ltr" />
-                </div>
-                <div class="mc-field">
-                    <label class="mc-label" asp-for="Form.EndTime">@L["End time"]</label>
-                    <input class="mc-input" asp-for="Form.EndTime" type="time" asp-format="{0:HH:mm}" dir="ltr" />
-                </div>
-            </div>
-            <button type="submit" class="mc-btn mc-btn--primary">@(editing ? L["Save changes"] : L["Add"])</button>
-            @if (editing)
-            {
-                <a href="/Doctor/Schedule" class="mc-btn mc-btn--outline">@L["Cancel"]</a>
-            }
-        </form>
-    </div>
-
-    @if (Model.Items.Count == 0)
+<div data-open-modal="@openModal">
+    @if (Model.Clinics.Count == 0)
     {
-        <div class="mc-card"><p class="mc-empty">@L["Nothing to show here."]</p></div>
+        <div class="mc-card">
+            <p class="mc-empty">@L["Add a clinic first."]</p>
+            <a href="/Doctor/Clinics" class="mc-btn mc-btn--primary">@L["Add clinic"]</a>
+        </div>
     }
     else
     {
-        <div class="mc-table-wrap">
-            <table class="mc-table">
-                <thead>
-                    <tr>
-                        <th>@L["Clinic"]</th>
-                        <th>@L["Days"]</th>
-                        <th>@L["Time"]</th>
-                        <th>@L["Max patients"]</th>
-                        <th>@L["Status"]</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var s in Model.Items)
-                    {
-                        <tr>
-                            <td>@s.ClinicName</td>
-                            <td>@string.Join(" / ", week.Where(s.Days.Contains).Select(culture.DateTimeFormat.GetDayName))</td>
-                            <td>@s.StartTime.ToString("h:mm tt") - @s.EndTime.ToString("h:mm tt")</td>
-                            <td>@s.MaxPatients</td>
-                            <td>
-                                <span class="mc-badge @(s.IsActive ? "mc-badge--success" : "mc-badge--neutral")">
-                                    @(s.IsActive ? L["Active"] : L["Inactive"])
-                                </span>
-                            </td>
-                            <td>
-                                <div class="mc-table__actions">
-                                    <a asp-action="Index" asp-route-id="@s.ShiftId" class="mc-btn mc-btn--outline mc-btn--sm">@L["Edit"]</a>
+        <div class="mc-sched-head">
+            <span></span>
+            <a href="/Doctor/Schedule" class="mc-btn mc-btn--primary" data-bs-toggle="@(editing ? null : "modal")" data-bs-target="@(editing ? null : "#modal-shift")">
+                <i data-lucide="plus" class="mc-icon-sm"></i>@L["Add shift"]
+            </a>
+        </div>
+
+        <section class="mc-card">
+            <div class="mb-3">
+                <h2 class="mc-card__title">@L["Recurring shifts"]</h2>
+                <p class="mc-card__subtitle mb-0">@L["Weekly templates for each place. Booked days stay protected when you edit."]</p>
+            </div>
+
+            @if (Model.Items.Count == 0)
+            {
+                <p class="mc-empty">@L["Nothing to show here."]</p>
+            }
+
+            <div class="d-flex flex-column gap-3">
+                @foreach (var clinic in Model.Clinics.Where(c => Model.Items.Any(s => s.DoctorLocationId == c.DoctorLocationId)))
+                {
+                    var isHospital = clinic.LocationType == LocationType.Hospital;
+                    <div class="mc-sched-group @(isHospital ? "is-hospital-shift" : "")">
+                        <div class="mc-sched-group__head @(isHospital ? "is-hospital" : "")">
+                            <i data-lucide="@(isHospital ? "building-2" : "map-pin")"></i>
+                            <div>
+                                <div class="mc-sched-group__name">@clinic.Name</div>
+                                <div class="mc-sched-group__fee">@L["Visit fee"] @clinic.VisitFee.ToString("0.##") @L["EGP"]</div>
+                            </div>
+                        </div>
+
+                        @foreach (var s in Model.Items.Where(s => s.DoctorLocationId == clinic.DoctorLocationId))
+                        {
+                            <div class="mc-shift @(s.IsActive ? "" : "is-inactive")">
+                                <div class="mc-shift__body">
+                                    <div class="mc-shift__line">
+                                        <span class="mc-shift__title">@ShiftLabel(s.StartTime)</span>
+                                        <span class="mc-shift__meta"><i data-lucide="clock"></i><bdi>@Time(s.StartTime) – @Time(s.EndTime)</bdi></span>
+                                        <span class="mc-shift__meta"><i data-lucide="users"></i>@string.Format(L["{0} patients"].Value, s.MaxPatients)</span>
+                                    </div>
+                                    <div class="mc-days">
+                                        @foreach (var day in week)
+                                        {
+                                            <span class="mc-day @(s.Days.Contains(day) ? "is-on" : "")">@culture.DateTimeFormat.GetDayName(day)</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="mc-shift__actions">
                                     <form asp-action="SetActive" asp-route-id="@s.ShiftId" method="post">
                                         <input type="hidden" name="isActive" value="@(s.IsActive ? "false" : "true")" />
-                                        <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm">
-                                            @(s.IsActive ? L["Deactivate"] : L["Activate"])
-                                        </button>
+                                        <label class="mc-switch" title="@(s.IsActive ? L["Deactivate"] : L["Activate"])">
+                                            <input type="checkbox" @(s.IsActive ? "checked" : "") onchange="this.form.submit()" />
+                                            <span class="mc-switch__track"></span>
+                                        </label>
                                     </form>
+                                    <a asp-action="Index" asp-route-id="@s.ShiftId" class="mc-btn mc-btn--outline mc-btn--sm">@L["Edit"]</a>
                                 </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <div class="mc-info-note mt-3">
+            <i data-lucide="circle-alert"></i>
+            <span>@L["Shifts can't overlap or run past midnight. Use separate shifts for days with different hours."]</span>
+        </div>
+
+        @* ===== DM02 Add / edit weekly shift ===== *@
+        <div class="modal fade mc-modal" id="modal-shift" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" asp-action="Save" method="post" novalidate>
+                    <div class="modal-header">
+                        <div>
+                            <span class="mc-modal__icon"><i data-lucide="plus"></i></span>
+                            <h3 class="modal-title">@(editing ? L["Edit shift"] : L["Add weekly shift"])</h3>
+                            <p class="mc-modal__subtitle">@L["A recurring template for one place."]</p>
+                        </div>
+                        @if (editing)
+                        {
+                            <a href="/Doctor/Schedule" class="btn-close" aria-label="@L["Close"]"></a>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                        }
+                    </div>
+                    <div class="modal-body">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+                        }
+                        <input type="hidden" asp-for="Form.Id" />
+
+                        <div class="mc-field">
+                            <label class="mc-label" asp-for="Form.ClinicId">@L["Place"]</label>
+                            <select class="mc-input" asp-for="Form.ClinicId">
+                                <option value="">@L["Choose a clinic."]</option>
+                                @foreach (var c in Model.Clinics)
+                                {
+                                    <option value="@c.DoctorLocationId">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mc-field">
+                            <span class="mc-label">@L["Days"]</span>
+                            <div class="mc-day-picker">
+                                @foreach (var day in week)
+                                {
+                                    <input type="checkbox" id="day-@day" name="Form.Days" value="@day" checked="@Model.Form.Days.Contains(day)" />
+                                    <label for="day-@day">@culture.DateTimeFormat.GetDayName(day)</label>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mc-row-3">
+                            <div class="mc-field">
+                                <label class="mc-label" asp-for="Form.StartTime">@L["Start"]</label>
+                                <input class="mc-input" asp-for="Form.StartTime" type="time" asp-format="{0:HH:mm}" dir="ltr" />
+                            </div>
+                            <div class="mc-field">
+                                <label class="mc-label" asp-for="Form.EndTime">@L["End"]</label>
+                                <input class="mc-input" asp-for="Form.EndTime" type="time" asp-format="{0:HH:mm}" dir="ltr" />
+                            </div>
+                            <div class="mc-field">
+                                <label class="mc-label" asp-for="Form.MaxPatients">@L["Max patients"]</label>
+                                <input class="mc-input" asp-for="Form.MaxPatients" type="number" min="1" max="200" dir="ltr" />
+                            </div>
+                        </div>
+
+                        <div class="mc-info-note">
+                            <i data-lucide="info"></i>
+                            <span>@L["The shift can't overlap your other shifts (at any place) or run past midnight. Use separate shifts for days with different hours."]</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        @if (editing)
+                        {
+                            <a href="/Doctor/Schedule" class="mc-btn mc-btn--outline">@L["Cancel"]</a>
+                        }
+                        else
+                        {
+                            <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                        }
+                        <button type="submit" class="mc-btn mc-btn--primary">@L["Save shift"]</button>
+                    </div>
+                </form>
+            </div>
         </div>
     }
-}
+</div>
 
 @section Scripts {
     <partial name="Accounts/_Flash" />

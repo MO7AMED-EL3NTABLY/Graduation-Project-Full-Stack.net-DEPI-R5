@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.DTOs.Prescriptions;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
@@ -18,8 +19,13 @@ namespace MVC.BLL.Services.Prescriptions
         private const int HideAfterFinishDays = 3; // Finished NonChronic prescriptions are hidden 3 days later (§8.3)
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
 
-        public PrescriptionService(MediCareDbContext db) => _db = db;
+        public PrescriptionService(MediCareDbContext db, INotificationService notifications)
+        {
+            _db = db;
+            _notifications = notifications;
+        }
 
         // ================= New Prescription =================
 
@@ -148,7 +154,14 @@ namespace MVC.BLL.Services.Prescriptions
             if (visit is null || error is not null)
                 return null;
 
-            return await OwnPrescriptions(doctorUserId, visit, nowUtc)
+            var head = await OwnPrescriptions(doctorUserId, visit, nowUtc)
+                .Where(p => p.PrescriptionId == prescriptionId)
+                .Select(p => new { p.Status, p.FinishedAtUtc })
+                .FirstOrDefaultAsync();
+            if (head is null)
+                return null;
+
+            var form = await OwnPrescriptions(doctorUserId, visit, nowUtc)
                 .Where(p => p.PrescriptionId == prescriptionId)
                 .Select(p => new RenewFormDto
                 {
@@ -158,22 +171,25 @@ namespace MVC.BLL.Services.Prescriptions
                     Diagnosis = p.Diagnosis,
                     TreatmentType = p.TreatmentType,
                     ConditionNames = p.PrescriptionConditions.Select(pc => pc.PatientCondition.Name).ToList(),
-                    CreatedOn = p.Appointment.AppointmentDate,
-                    Medicines = p.Medicines
-                        .Where(m => m.Status == PrescriptionMedicineStatus.Active)
-                        .OrderBy(m => m.MedicineName)
-                        .Select(m => new RenewMedicineFormDto
-                        {
-                            PrescriptionMedicineId = m.PrescriptionMedicineId,
-                            MedicineName = m.MedicineName,
-                            Dose = m.Dose,
-                            DurationDays = m.DurationDays,
-                            Instructions = m.Instructions,
-                            Times = m.Times.OrderBy(t => t.TimeOfDay).Select(t => t.TimeOfDay).ToList()
-                        })
-                        .ToList()
+                    CreatedOn = p.Appointment.AppointmentDate
                 })
                 .FirstOrDefaultAsync();
+            if (form is null)
+                return null;
+
+            form.Medicines = await RenewableMedicines(prescriptionId, head.Status, head.FinishedAtUtc)
+                .OrderBy(m => m.MedicineName)
+                .Select(m => new RenewMedicineFormDto
+                {
+                    PrescriptionMedicineId = m.PrescriptionMedicineId,
+                    MedicineName = m.MedicineName,
+                    Dose = m.Dose,
+                    DurationDays = m.DurationDays,
+                    Instructions = m.Instructions,
+                    Times = m.Times.OrderBy(t => t.TimeOfDay).Select(t => t.TimeOfDay).ToList()
+                })
+                .ToListAsync();
+            return form;
         }
 
         // Renew updates the same prescription (§8.2): kept medicines restart from today, stopped ones stop,
@@ -193,14 +209,16 @@ namespace MVC.BLL.Services.Prescriptions
                 return ServiceResult.Fail(error ?? "Appointment not found.");
 
             var prescription = await OwnPrescriptions(doctorUserId, visit, nowUtc)
-                .Include(p => p.Medicines.Where(m => m.Status == PrescriptionMedicineStatus.Active))
                 .FirstOrDefaultAsync(p => p.PrescriptionId == dto.PrescriptionId);
             if (prescription is null)
                 return ServiceResult.Fail("Prescription not found.");
 
-            // The form must list every active medicine exactly once (kept or stopped)
+            // The medicines the form started from (tracked, so EF adds them to prescription.Medicines)
+            var renewable = await RenewableMedicines(prescription.PrescriptionId, prescription.Status, prescription.FinishedAtUtc).ToListAsync();
+
+            // The form must list every one of them exactly once (kept or stopped)
             var sentIds = dto.Medicines.Where(m => m.PrescriptionMedicineId is not null).Select(m => m.PrescriptionMedicineId!.Value).ToList();
-            var activeIds = prescription.Medicines.Select(m => m.PrescriptionMedicineId).ToHashSet();
+            var activeIds = renewable.Select(m => m.PrescriptionMedicineId).ToHashSet();
             if (sentIds.Count != sentIds.Distinct().Count() || !activeIds.SetEquals(sentIds))
                 return ServiceResult.Fail("This prescription was just updated. Reload the page and try again.");
 
@@ -224,14 +242,21 @@ namespace MVC.BLL.Services.Prescriptions
                     continue;
                 }
 
-                var medicine = prescription.Medicines.First(m => m.PrescriptionMedicineId == item.PrescriptionMedicineId);
+                var medicine = renewable.First(m => m.PrescriptionMedicineId == item.PrescriptionMedicineId);
                 if (item.Stop)
                 {
-                    // Row and old dose logs stay as history
-                    medicine.Status = PrescriptionMedicineStatus.Stopped;
-                    medicine.StoppedAtUtc = nowUtc;
+                    // Row and old dose logs stay as history (an already stopped one keeps its stop time)
+                    if (medicine.Status == PrescriptionMedicineStatus.Active)
+                    {
+                        medicine.Status = PrescriptionMedicineStatus.Stopped;
+                        medicine.StoppedAtUtc = nowUtc;
+                    }
                     continue;
                 }
+
+                // A medicine of a finished prescription starts again (Spec: on Renew the course restarts)
+                medicine.Status = PrescriptionMedicineStatus.Active;
+                medicine.StoppedAtUtc = null;
 
                 // Same row: a dose change overwrites the old value (§8.2)
                 medicine.Dose = item.Dose.Trim();
@@ -404,9 +429,10 @@ namespace MVC.BLL.Services.Prescriptions
             return ServiceResult.Success();
         }
 
-        // The creating doctor changes his Chronic prescription to NonChronic (Spec §8.4, D-04 #1):
-        // its conditions are no longer kept as chronic - every PatientConditions record of the same patient
-        // with the same name is removed (with its prescription links), whoever created it
+        // The creating doctor changes his Chronic prescription to NonChronic (Spec §8.4, D-04 #1 as updated 2026-11-30):
+        // this prescription's condition links are removed, and the conditions this doctor created are deleted
+        // when no other prescription is still linked to them. Other doctors' conditions and links are never touched
+        // (only the creating doctor may delete a condition, and their Chronic prescriptions keep their conditions)
         public async Task<ServiceResult> MakeNonChronicAsync(string doctorUserId, Guid prescriptionId)
         {
             var nowUtc = DateTimeOffset.UtcNow;
@@ -417,8 +443,7 @@ namespace MVC.BLL.Services.Prescriptions
                     p.TreatmentType,
                     p.Status,
                     p.FinishedAtUtc,
-                    p.Appointment.PatientId,
-                    Names = p.PrescriptionConditions.Select(pc => pc.PatientCondition.Name).ToList()
+                    LinkedConditionIds = p.PrescriptionConditions.Select(pc => pc.PatientConditionId).ToList()
                 })
                 .FirstOrDefaultAsync();
             if (prescription is null)
@@ -426,17 +451,20 @@ namespace MVC.BLL.Services.Prescriptions
             if (prescription.TreatmentType != TreatmentType.Chronic)
                 return ServiceResult.Fail("This prescription is already non-chronic.");
 
-            // Same condition = same name for the same patient (trimmed, ignoring case)
-            var names = prescription.Names.Select(n => n.Trim().ToLower()).Distinct().ToList();
-            var conditionIds = await _db.PatientConditions
-                .Where(c => c.PatientId == prescription.PatientId && names.Contains(c.Name.Trim().ToLower()))
-                .Select(c => c.PatientConditionId)
-                .ToListAsync();
+            var linkedIds = prescription.LinkedConditionIds;
 
             await using var transaction = await _db.Database.BeginTransactionAsync();
 
-            await _db.PrescriptionConditions.Where(pc => conditionIds.Contains(pc.PatientConditionId)).ExecuteDeleteAsync();
-            await _db.PatientConditions.Where(c => conditionIds.Contains(c.PatientConditionId)).ExecuteDeleteAsync();
+            // 1) Only this prescription's links (a NonChronic prescription has no conditions)
+            await _db.PrescriptionConditions.Where(pc => pc.PrescriptionId == prescriptionId).ExecuteDeleteAsync();
+
+            // 2) This doctor's own conditions that no other prescription uses any more
+            //    (a condition still linked can't be deleted - Schema: PatientConditions)
+            await _db.PatientConditions
+                .Where(c => linkedIds.Contains(c.PatientConditionId)
+                            && c.CreatedByDoctorId == doctorUserId
+                            && !c.PrescriptionConditions.Any())
+                .ExecuteDeleteAsync();
 
             // A finished NonChronic prescription is hidden 3 days after its Finish (§8.3)
             DateTimeOffset? visibleUntil = prescription.Status == PrescriptionStatus.Finished && prescription.FinishedAtUtc is DateTimeOffset finished
@@ -518,6 +546,23 @@ namespace MVC.BLL.Services.Prescriptions
             _db.PatientConditions.Where(c => c.PatientId == visit.PatientId
                                              && (c.CreatedByDoctorId == doctorUserId || visit.ShareMedicalProfile));
 
+        // The medicines a Renew starts from (fix 5, 2026-11-30):
+        //  - Active prescription: its Active medicines (as before)
+        //  - Finished prescription (on its own or by Finish): the medicines still running when it ended
+        //    (stopped at or after FinishedAtUtc) and those that ran their whole course (no Cancelled dose),
+        //    so the doctor doesn't get an empty form. Medicines he stopped earlier in a Renew are not listed.
+        //    The doctor can still stop any of them in the form.
+        private IQueryable<PrescriptionMedicine> RenewableMedicines(Guid prescriptionId, PrescriptionStatus status, DateTimeOffset? finishedAtUtc)
+        {
+            var medicines = _db.PrescriptionMedicines.Where(m => m.PrescriptionId == prescriptionId);
+            if (status != PrescriptionStatus.Finished || finishedAtUtc is not DateTimeOffset end)
+                return medicines.Where(m => m.Status == PrescriptionMedicineStatus.Active);
+
+            return medicines.Where(m => m.Status == PrescriptionMedicineStatus.Active
+                                        || (m.StoppedAtUtc != null && m.StoppedAtUtc >= end)
+                                        || !m.DoseLogs.Any(l => l.Status == DoseLogStatus.Cancelled));
+        }
+
         // Pending doses and medication reminders after now -> Cancelled (rows are kept)
         private async Task CancelFutureAsync(ICollection<Guid> medicineIds, DateTimeOffset nowUtc)
         {
@@ -549,12 +594,15 @@ namespace MVC.BLL.Services.Prescriptions
             prescription.ScanOrders.Add(order);
 
             var doctorName = await _db.Users.Where(u => u.Id == doctorUserId).Select(u => u.FullName).FirstAsync();
-            var notification = await NotificationRows.NewAsync(_db, patientId, NotificationEventType.ScanOrderCreated,
-                "New lab or scan request",
-                $"Dr. {doctorName} requested: {order.ScanName}. You can upload the result from your medical profile.",
-                nowUtc);
-            notification.ScanOrder = order;
-            _db.Notifications.Add(notification);
+            // Saved with the order in the caller's SaveChanges (one transaction)
+            await _notifications.CreateAsync(new CreateNotificationDto
+            {
+                UserId = patientId,
+                EventType = NotificationEventType.ScanOrderCreated,
+                Title = "New lab or scan request",
+                Body = $"Dr. {doctorName} requested: {order.ScanName}. You can upload the result from your medical profile.",
+                ScanOrderId = order.ScanOrderId
+            }, saveChanges: false);
         }
 
         private static List<string> ValidateScanOrders(IEnumerable<ScanOrderInputDto> orders)
