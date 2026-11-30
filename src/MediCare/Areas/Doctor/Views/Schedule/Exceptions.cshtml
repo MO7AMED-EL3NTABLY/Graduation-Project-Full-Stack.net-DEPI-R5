@@ -1,0 +1,138 @@
+﻿@using MVC.DAL.Enums
+@using MVC.PL.ViewModels.Schedule
+@model ShiftExceptionsPageViewModel
+@{
+    ViewData["Title"] = L["Exceptions"];
+    ViewData["Subtitle"] = L["Change or cancel a shift on one date."].Value;
+    var culture = CultureInfo.CurrentUICulture; // Day names in the page language
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+    <style>
+        /* The time boxes are only needed for special hours */
+        form:has(option[value="Blocked"]:checked) #special-hours { display: none; }
+    </style>
+}
+
+<a asp-action="Index" class="mc-btn mc-btn--outline mb-3">@L["Weekly shifts"]</a>
+
+@if (Model.Shifts.Count == 0)
+{
+    <div class="mc-card">
+        <p class="mc-empty">@L["Add a shift first."]</p>
+        <a asp-action="Index" class="mc-btn mc-btn--primary">@L["Add shift"]</a>
+    </div>
+}
+else
+{
+    <div class="mc-card mb-3">
+        <div class="mc-card__head">
+            <h2 class="mc-card__title">@L["Add exception"]</h2>
+        </div>
+        <form asp-action="SaveException" method="post" novalidate>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+            }
+            <div class="mc-row">
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Form.ShiftId">@L["Shift"]</label>
+                    <select class="mc-input" asp-for="Form.ShiftId">
+                        <option value="">@L["Choose a shift."]</option>
+                        @foreach (var s in Model.Shifts)
+                        {
+                            var days = string.Join(" / ", s.Days.Select(culture.DateTimeFormat.GetDayName));
+                            <option value="@s.ShiftId">
+                                @s.ClinicName - @days - @s.StartTime.ToString("h:mm tt") - @s.EndTime.ToString("h:mm tt") @(s.IsActive ? "" : "(" + L["Inactive"].Value + ")")
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Form.Date">@L["Date"]</label>
+                    <input class="mc-input" asp-for="Form.Date" type="date" asp-format="{0:yyyy-MM-dd}" dir="ltr" />
+                </div>
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Form.ExceptionType">@L["Type"]</label>
+                    <select class="mc-input" asp-for="Form.ExceptionType">
+                        <option value="@ShiftExceptionType.Blocked">@L["Cancel this day"]</option>
+                        <option value="@ShiftExceptionType.SpecialWorkingHours">@L["Special hours"]</option>
+                    </select>
+                    <span class="mc-hint">@L["Bookings on a cancelled day are cancelled too."]</span>
+                </div>
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Form.Reason">@L["Reason (optional)"]</label>
+                    <input class="mc-input" asp-for="Form.Reason" maxlength="500" />
+                </div>
+            </div>
+            <div class="mc-row" id="special-hours">
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Form.StartTime">@L["Start time"]</label>
+                    <input class="mc-input" asp-for="Form.StartTime" type="time" asp-format="{0:HH:mm}" dir="ltr" />
+                </div>
+                <div class="mc-field">
+                    <label class="mc-label" asp-for="Form.EndTime">@L["End time"]</label>
+                    <input class="mc-input" asp-for="Form.EndTime" type="time" asp-format="{0:HH:mm}" dir="ltr" />
+                </div>
+            </div>
+            <button type="submit" class="mc-btn mc-btn--primary">@L["Add"]</button>
+        </form>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="mc-card"><p class="mc-empty">@L["Nothing to show here."]</p></div>
+    }
+    else
+    {
+        <div class="mc-table-wrap">
+            <table class="mc-table">
+                <thead>
+                    <tr>
+                        <th>@L["Clinic"]</th>
+                        <th>@L["Date"]</th>
+                        <th>@L["Usual time"]</th>
+                        <th>@L["Type"]</th>
+                        <th>@L["Reason"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Items)
+                    {
+                        <tr>
+                            <td>@e.ClinicName</td>
+                            <td>@e.ExceptionDate.ToString("dddd d MMMM yyyy")</td>
+                            <td>@e.ShiftStartTime.ToString("h:mm tt") - @e.ShiftEndTime.ToString("h:mm tt")</td>
+                            <td>
+                                @if (e.ExceptionType == ShiftExceptionType.Blocked)
+                                {
+                                    <span class="mc-badge mc-badge--neutral">@L["Day cancelled"]</span>
+                                }
+                                else
+                                {
+                                    <span class="mc-badge mc-badge--success">@L["Special hours"]</span>
+                                    <div>@e.StartTime?.ToString("h:mm tt") - @e.EndTime?.ToString("h:mm tt")</div>
+                                }
+                            </td>
+                            <td>@e.Reason</td>
+                            <td>
+                                <div class="mc-table__actions">
+                                    <form asp-action="DeleteException" asp-route-id="@e.ShiftExceptionId" method="post"
+                                          data-confirm="@L["Delete this exception? The shift goes back to its usual hours."]">
+                                        <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm">@L["Delete"]</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="Accounts/_Flash" />
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+}
