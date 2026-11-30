@@ -47,8 +47,8 @@
                 <span class="mc-prefs-col">
                     <label class="mc-toggle" title="@L["Email"]">
                         <input type="checkbox" name="Items[@i].EmailEnabled" value="true" @(Model.Items[i].EmailEnabled ? "checked" : "") />
-                        <input type="hidden" name="Items[@i].EmailEnabled" value="false" />
                         <span class="mc-toggle__track"></span>
+                        <input type="hidden" name="Items[@i].EmailEnabled" value="false" />
                     </label>
                 </span>
                 @if (Model.ShowSms)
@@ -56,16 +56,16 @@
                     <span class="mc-prefs-col">
                         <label class="mc-toggle" title="SMS">
                             <input type="checkbox" name="Items[@i].SmsEnabled" value="true" @(Model.Items[i].SmsEnabled ? "checked" : "") />
-                            <input type="hidden" name="Items[@i].SmsEnabled" value="false" />
                             <span class="mc-toggle__track"></span>
+                            <input type="hidden" name="Items[@i].SmsEnabled" value="false" />
                         </label>
                     </span>
                 }
                 <span class="mc-prefs-col">
                     <label class="mc-toggle" title="@L["App"]">
                         <input type="checkbox" name="Items[@i].InAppEnabled" value="true" @(Model.Items[i].InAppEnabled ? "checked" : "") />
-                        <input type="hidden" name="Items[@i].InAppEnabled" value="false" />
                         <span class="mc-toggle__track"></span>
+                        <input type="hidden" name="Items[@i].InAppEnabled" value="false" />
                     </label>
                 </span>
             </div>

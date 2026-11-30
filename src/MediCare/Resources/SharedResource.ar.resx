@@ -2427,7 +2427,15 @@
 	<data name="Yesterday" xml:space="preserve">
     <value>أمس</value>
 	</data>
-=======
+	<data name="Patient area — placeholder." xml:space="preserve">
+    <value>لوحة تحكم المريض — قيد التطوير.</value>
+  </data>
+	<data name="Doctor area — placeholder." xml:space="preserve">
+    <value>لوحة تحكم الطبيب — قيد التطوير.</value>
+  </data>
+	<data name="Admin area — placeholder." xml:space="preserve">
+    <value>لوحة تحكم الأدمن — قيد التطوير.</value>
+  </data>
   <data name="Extra shifts" xml:space="preserve">
     <value>الشيفتات الإضافية</value>
   </data>

@@ -1,6 +1,4 @@
 // MediCare - Support chat (Patient/Doctor <-> Admin) in real time with SignalR
-// - New messages show up on the other side without a refresh, with a sound
-// - The form is sent with fetch, so the page doesn't reload while typing
 window.MediCareSupport = (function () {
     function escapeHtml(text) {
         const div = document.createElement("div");
@@ -11,7 +9,11 @@ window.MediCareSupport = (function () {
     function formatTime(iso, todayLabel) {
         const d = new Date(iso);
         const lang = document.documentElement.lang || "en";
-        const time = d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+        const time = d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            timeZone: "Africa/Cairo"
+        });
         return `${todayLabel} · ${time}`;
     }
 
@@ -19,14 +21,25 @@ window.MediCareSupport = (function () {
         const box = document.getElementById("supportMessages");
         const form = document.getElementById("supportForm");
         const activeId = (options.conversationId || "").toLowerCase();
+        const seenKeys = new Set();
 
-        if (box) box.scrollTop = box.scrollHeight;
+        function scrollToBottom() {
+            if (!box) return;
+            requestAnimationFrame(() => {
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        scrollToBottom();
 
         function appendMessage(msg) {
             if (!box) return;
+            const msgKey = msg.supportMessageId || msg.messageId || msg.id || `${msg.sentAtUtc}|${msg.text}|${msg.isFromAdmin}`;
+            if (seenKeys.has(msgKey)) return;
+            seenKeys.add(msgKey);
+
             box.querySelector(".js-empty")?.remove();
 
-            // On the admin page the admin's messages are "mine"; on the patient/doctor page it's the opposite
             const isMine = options.isAdminPage ? msg.isFromAdmin : !msg.isFromAdmin;
 
             const row = document.createElement("div");
@@ -37,13 +50,12 @@ window.MediCareSupport = (function () {
                     <div class="mc-bubble-meta"><span>${formatTime(msg.sentAtUtc, options.todayLabel)}</span></div>
                 </div>`;
             box.appendChild(row);
-            box.scrollTop = box.scrollHeight;
+            scrollToBottom();
         }
 
-        // Admin page: update the conversations list (preview + "awaiting reply" dot)
         function updateList(msg) {
             const row = document.querySelector(`[data-conversation-id="${msg.conversationId}" i]`);
-            if (!row) { window.location.reload(); return; } // A brand-new conversation
+            if (!row) { window.location.reload(); return; }
             const preview = row.querySelector(".js-preview");
             if (preview) preview.textContent = msg.text;
             const dot = row.querySelector(".js-awaiting");
@@ -64,12 +76,13 @@ window.MediCareSupport = (function () {
                 if (sameConversation) appendMessage(msg);
                 if (options.isAdminPage) updateList(msg);
 
-                // Sound only for messages coming from the other side
                 const fromOtherSide = options.isAdminPage ? !msg.isFromAdmin : msg.isFromAdmin;
                 if (fromOtherSide && window.MediCareSound) window.MediCareSound.play();
             });
 
-            connection.onreconnected(() => { if (activeId) connection.invoke("JoinConversation", activeId); });
+            connection.onreconnected(() => {
+                if (activeId) connection.invoke("JoinConversation", activeId);
+            });
 
             connection.start()
                 .then(() => activeId ? connection.invoke("JoinConversation", activeId) : null)
@@ -77,15 +90,18 @@ window.MediCareSupport = (function () {
                 .catch(err => console.warn("SignalR (support):", err));
         }
 
-        // Send without reloading the page
         if (form) {
+            let sending = false;
             form.addEventListener("submit", async e => {
-                if (!connected) return; // No live connection: normal post + redirect
+                if (!connected) return;
                 e.preventDefault();
+                if (sending) return;
+
                 const input = form.querySelector("input[name='text']");
                 const button = form.querySelector("button[type='submit']");
                 if (!input.value.trim()) return;
 
+                sending = true;
                 button.disabled = true;
                 try {
                     const res = await fetch(form.action, {
@@ -93,15 +109,30 @@ window.MediCareSupport = (function () {
                         body: new FormData(form),
                         headers: { "X-Requested-With": "XMLHttpRequest" }
                     });
-                    const data = res.ok ? await res.json() : { ok: false };
-                    if (data.ok) {
-                        input.value = ""; // The message itself arrives through SignalR
+
+                    if (!res.ok) {
+                        alert(options.errorLabel);
+                        return;
+                    }
+
+                    const ct = (res.headers.get("content-type") || "").toLowerCase();
+                    if (ct.includes("application/json")) {
+                        const data = await res.json();
+                        if (data.ok) {
+                            input.value = "";
+                            scrollToBottom();
+                        } else {
+                            alert(data.error || options.errorLabel);
+                        }
                     } else {
-                        alert(data.error || options.errorLabel);
+                        // السيرفر حفظ الرسالة ورجّع Redirect بدل JSON - ممنوع نعمل form.submit تاني!
+                        input.value = "";
+                        scrollToBottom();
                     }
                 } catch {
-                    form.submit();
+                    alert(options.errorLabel);
                 } finally {
+                    sending = false;
                     button.disabled = false;
                     input.focus();
                 }
