@@ -1,55 +1,87 @@
 ﻿@model DoctorsIndexViewModel
 @{
-    ViewData["Title"] = "Find a Doctor";
+    ViewData["Title"] = L["Find a doctor"];
+    ViewData["Subtitle"] = L["Browse approved doctors and book your visit."];
+    var isAr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
+    string Initials(string name) => string.Concat(
+        (name ?? "").Replace("Dr.", "")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(w => w[0])).ToUpper();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
 }
 
-<div class="container py-4">
-    <h2 class="mb-4">Find a Doctor</h2>
-
-    <form method="get" class="row g-2 mb-4">
-        <div class="col-md-5">
-            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Search by doctor name" />
-        </div>
-        <div class="col-md-4">
-            <select name="specialtyId" class="form-select">
-                <option value="">All specialties</option>
-                @foreach (var s in Model.Specialties)
-                {
-                    <option value="@s.SpecialtyId" selected="@(Model.SpecialtyId == s.SpecialtyId)">@s.NameEn</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn btn-primary w-100">Search</button>
-        </div>
-    </form>
+<div class="mc-bk-page">
+    <div class="mc-bk-card">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="@L["Search by doctor name"]" />
+            </div>
+            <div class="col-md-4">
+                <select name="specialtyId" class="form-select">
+                    <option value="">@L["All specialties"]</option>
+                    @foreach (var s in Model.Specialties)
+                    {
+                        <option value="@s.SpecialtyId" selected="@(Model.SpecialtyId == s.SpecialtyId)">
+                            @(isAr ? s.NameAr : s.NameEn)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="mc-bk-btn-primary w-100">
+                    <i data-lucide="search" class="mc-icon-sm"></i>
+                    <span>@L["Search"]</span>
+                </button>
+            </div>
+        </form>
+    </div>
 
     @if (!Model.Doctors.Items.Any())
     {
-        <div class="alert alert-info">No doctors found.</div>
+        <div class="mc-bk-empty">@L["No doctors found."]</div>
     }
     else
     {
         <div class="row g-3">
             @foreach (var d in Model.Doctors.Items)
             {
-                <div class="col-md-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">@d.FullName</h5>
-                            <p class="text-muted mb-1">@d.SpecialtyNameEn</p>
-                            <p class="mb-1">@d.YearsOfExperience years of experience</p>
-                            <p class="mb-3">
-                                @if (d.AverageRating.HasValue)
-                                {
-                                    <span><span style="color:#f59e0b">★</span> @d.AverageRating.Value.ToString("0.0") (@d.ReviewsCount)</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">No ratings yet</span>
-                                }
-                            </p>
-                            <a asp-action="Details" asp-route-id="@d.DoctorId" class="btn btn-outline-primary btn-sm">View profile</a>
+                <div class="col-md-6 col-lg-4">
+                    <div class="mc-bk-card mc-bk-card--hover h-100 d-flex flex-column justify-content-between gap-3">
+                        <div class="d-flex gap-3 align-items-start">
+                            <div class="mc-bk-avatar">@Initials(d.FullName)</div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1 fw-bold">@d.FullName</h5>
+                                <div class="text-muted small mb-2">@(isAr ? d.SpecialtyNameAr : d.SpecialtyNameEn)</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="mc-bk-pill">
+                                        @string.Format(L["{0} years of experience"].Value, d.YearsOfExperience)
+                                    </span>
+                                    @if (d.AverageRating.HasValue)
+                                    {
+                                        <span class="mc-bk-pill mc-bk-pill--warning">
+                                            ★ @d.AverageRating.Value.ToString("0.0") (@d.ReviewsCount)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="mc-bk-pill mc-bk-pill--muted">@L["No ratings yet"]</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@d.DoctorId" class="mc-bk-btn-outline flex-grow-1">
+                                @L["View profile"]
+                            </a>
+                            <a asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@d.DoctorId"
+                               class="mc-bk-btn-primary flex-grow-1">
+                                @L["Book appointment"]
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -58,8 +90,8 @@
 
         @if (Model.Doctors.TotalPages > 1)
         {
-            <nav class="mt-4">
-                <ul class="pagination">
+            <nav class="mt-2">
+                <ul class="pagination mc-bk-pagination mb-0">
                     @for (var p = 1; p <= Model.Doctors.TotalPages; p++)
                     {
                         <li class="page-item @(p == Model.Doctors.Page ? "active" : "")">

@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Clinics;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Locations;
@@ -14,10 +15,17 @@ namespace MVC.BLL.Services.Clinics
         private const decimal MaxVisitFee = 100000;
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
+        private readonly IReminderService _reminders;
 
-        public ClinicService(MediCareDbContext db)
+        public ClinicService(
+            MediCareDbContext db,
+            INotificationService notifications,
+            IReminderService reminders)
         {
             _db = db;
+            _notifications = notifications;
+            _reminders = reminders;
         }
 
         public Task<List<ClinicListItemDto>> GetAllAsync(string doctorId) =>
@@ -88,13 +96,14 @@ namespace MVC.BLL.Services.Clinics
         public async Task<ServiceResult> SetActiveAsync(string doctorId, Guid doctorLocationId, bool isActive)
         {
             var clinic = await OwnedBy(doctorId)
+                .Include(d => d.Location)
                 .FirstOrDefaultAsync(d => d.DoctorLocationId == doctorLocationId);
             if (clinic is null)
                 return ServiceResult.Fail("Clinic not found.");
 
             clinic.IsActive = isActive;
             if (!isActive)
-                await CancelUpcomingBookingsAsync(doctorId, doctorLocationId);
+                await CancelUpcomingBookingsAsync(doctorId, doctorLocationId, clinic.Location.Name);
 
             // One SaveChanges = one transaction: the clinic and its bookings change together
             await _db.SaveChangesAsync();
@@ -102,7 +111,7 @@ namespace MVC.BLL.Services.Clinics
             return ServiceResult.Success();
         }
 
-        private async Task CancelUpcomingBookingsAsync(string doctorId, Guid doctorLocationId)
+        private async Task CancelUpcomingBookingsAsync(string doctorId, Guid doctorLocationId, string clinicName)
         {
             var today = CairoToday();
             var now = DateTimeOffset.UtcNow;
@@ -120,7 +129,16 @@ namespace MVC.BLL.Services.Clinics
                 appointment.CancelledAtUtc = now;
                 appointment.CancelledByUserId = doctorId;
                 appointment.CancellationReason = "The clinic was deactivated by the doctor.";
-                // TODO: notify the patient when INotificationService is merged into main
+
+                await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
+                await _notifications.CreateAsync(new CreateNotificationDto
+                {
+                    UserId = appointment.PatientId,
+                    EventType = NotificationEventType.AppointmentCancelled,
+                    Title = "Appointment cancelled",
+                    Body = $"Your appointment at {clinicName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled because the clinic was deactivated.",
+                    AppointmentId = appointment.AppointmentId
+                }, saveChanges: false);
             }
 
             // Temporary holds are deleted so they can't be confirmed

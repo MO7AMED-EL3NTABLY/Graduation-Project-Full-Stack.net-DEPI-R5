@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL.DTOs;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Booking;
@@ -11,10 +12,17 @@ namespace MVC.BLL.Services;
 public class AppointmentService : IAppointmentService
 {
     private readonly MediCareDbContext _context;
+    private readonly INotificationService _notifications;
+    private readonly IReminderService _reminders;
 
-    public AppointmentService(MediCareDbContext context)
+    public AppointmentService(
+        MediCareDbContext context,
+        INotificationService notifications,
+        IReminderService reminders)
     {
         _context = context;
+        _notifications = notifications;
+        _reminders = reminders;
     }
 
     public async Task<ConfirmResultDto> ConfirmHoldAsync(Guid holdId, string patientId)
@@ -25,7 +33,8 @@ public class AppointmentService : IAppointmentService
 
         // only a NewBooking hold can be confirmed here (a Reschedule hold has its own flow)
         var hold = await _context.BookingHolds
-            .Include(h => h.Shift).ThenInclude(s => s!.DoctorLocation)
+            .Include(h => h.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+            .Include(h => h.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Doctor).ThenInclude(d => d.User)
             .FirstOrDefaultAsync(h => h.BookingHoldId == holdId
                                       && h.PatientId == patientId
                                       && h.Purpose == BookingHoldPurpose.NewBooking
@@ -75,11 +84,50 @@ public class AppointmentService : IAppointmentService
             BookedAtUtc = utcNow
         };
 
+        var patientName = await _context.Users
+            .Where(u => u.Id == patientId)
+            .Select(u => u.FullName)
+            .FirstOrDefaultAsync() ?? "A patient";
+        var doctorName = shift.DoctorLocation.Doctor.User.FullName;
+        var locationName = shift.DoctorLocation.Location.Name;
+        var timeRange = $"{times.Value.Start:h:mm tt} - {times.Value.End:h:mm tt}";
+
         _context.Appointments.Add(appointment);
         _context.BookingHolds.Remove(hold);   // the hold row is deleted after confirmation
 
         try
         {
+            await _context.SaveChangesAsync();
+
+            // Notify patient
+            await _notifications.CreateAsync(new CreateNotificationDto
+            {
+                UserId = patientId,
+                EventType = NotificationEventType.AppointmentConfirmed,
+                Title = "Appointment confirmed",
+                Body = $"Your appointment with Dr. {doctorName} at {locationName} on {hold.AppointmentDate:yyyy-MM-dd} ({timeRange}) is confirmed.",
+                AppointmentId = appointment.AppointmentId
+            }, saveChanges: false);
+
+            // Notify doctor
+            await _notifications.CreateAsync(new CreateNotificationDto
+            {
+                UserId = doctorId,
+                EventType = NotificationEventType.AppointmentConfirmed,
+                Title = "New appointment booked",
+                Body = $"{patientName} booked an appointment at {locationName} on {hold.AppointmentDate:yyyy-MM-dd} ({timeRange}).",
+                AppointmentId = appointment.AppointmentId
+            }, saveChanges: false);
+
+            // Schedule 24h (or immediate) reminder for the patient
+            var appointmentStartUtc = CairoTime.ToUtc(hold.AppointmentDate, times.Value.Start);
+            await _reminders.ScheduleAppointmentReminderAsync(
+                appointment.AppointmentId,
+                patientId,
+                appointmentStartUtc,
+                utcNow,
+                saveChanges: false);
+
             await _context.SaveChangesAsync();
             await tx.CommitAsync();
         }

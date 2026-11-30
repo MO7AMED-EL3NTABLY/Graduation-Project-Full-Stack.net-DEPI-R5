@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL.DTOs;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Booking;
@@ -15,10 +16,17 @@ public class RescheduleService : IRescheduleService
     private static readonly TimeSpan ChangeWindow = TimeSpan.FromHours(6);
 
     private readonly MediCareDbContext _context;
+    private readonly INotificationService _notifications;
+    private readonly IReminderService _reminders;
 
-    public RescheduleService(MediCareDbContext context)
+    public RescheduleService(
+        MediCareDbContext context,
+        INotificationService notifications,
+        IReminderService reminders)
     {
         _context = context;
+        _notifications = notifications;
+        _reminders = reminders;
     }
 
     // The appointment the patient wants to change
@@ -262,7 +270,8 @@ public class RescheduleService : IRescheduleService
         var utcNow = DateTimeOffset.UtcNow;
 
         var hold = await _context.BookingHolds
-            .Include(h => h.Shift).ThenInclude(s => s!.DoctorLocation)
+            .Include(h => h.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+            .Include(h => h.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Doctor).ThenInclude(d => d.User)
             .FirstOrDefaultAsync(h => h.BookingHoldId == holdId
                                       && h.PatientId == patientId
                                       && h.Purpose == BookingHoldPurpose.Reschedule
@@ -310,6 +319,14 @@ public class RescheduleService : IRescheduleService
         if (confirmed >= shift.MaxPatients)
             return FailConfirm("This shift is full.");
 
+        var patientName = await _context.Users
+            .Where(u => u.Id == patientId)
+            .Select(u => u.FullName)
+            .FirstOrDefaultAsync() ?? "A patient";
+        var doctorName = shift.DoctorLocation.Doctor.User.FullName;
+        var locationName = shift.DoctorLocation.Location.Name;
+        var timeRange = $"{times.Value.Start:h:mm tt} - {times.Value.End:h:mm tt}";
+
         try
         {
             // 1) cancel the old appointment first (keeps the unique index on patient + doctor + day happy)
@@ -318,6 +335,10 @@ public class RescheduleService : IRescheduleService
             original.CancelledByUserId = patientId;
             original.CancellationReason = "Rescheduled by the patient";
             await _context.SaveChangesAsync();
+
+            // Clean up old appointment's reminders and notifications
+            await _reminders.CancelAppointmentReminderAsync(original.AppointmentId, saveChanges: false);
+            await _notifications.DeleteAppointmentNotificationsAsync(original.AppointmentId, saveChanges: false);
 
             // 2) create the new one and delete the hold
             var appointment = new Appointment
@@ -337,6 +358,34 @@ public class RescheduleService : IRescheduleService
             _context.BookingHolds.Remove(hold);
             await _context.SaveChangesAsync();
 
+            // 3) Notify patient & doctor, and schedule the new reminder
+            await _notifications.CreateAsync(new CreateNotificationDto
+            {
+                UserId = patientId,
+                EventType = NotificationEventType.AppointmentConfirmed,
+                Title = "Appointment rescheduled",
+                Body = $"Your appointment with Dr. {doctorName} has been rescheduled to {hold.AppointmentDate:yyyy-MM-dd} ({timeRange}) at {locationName}.",
+                AppointmentId = appointment.AppointmentId
+            }, saveChanges: false);
+
+            await _notifications.CreateAsync(new CreateNotificationDto
+            {
+                UserId = doctorId,
+                EventType = NotificationEventType.AppointmentConfirmed,
+                Title = "Appointment rescheduled",
+                Body = $"{patientName} rescheduled their appointment to {hold.AppointmentDate:yyyy-MM-dd} ({timeRange}) at {locationName}.",
+                AppointmentId = appointment.AppointmentId
+            }, saveChanges: false);
+
+            var newStartUtc = CairoTime.ToUtc(hold.AppointmentDate, times.Value.Start);
+            await _reminders.ScheduleAppointmentReminderAsync(
+                appointment.AppointmentId,
+                patientId,
+                newStartUtc,
+                utcNow,
+                saveChanges: false);
+
+            await _context.SaveChangesAsync();
             await tx.CommitAsync();
 
             return new ConfirmResultDto { Success = true, AppointmentId = appointment.AppointmentId };
