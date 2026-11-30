@@ -2278,7 +2278,130 @@
   <data name="Change to non-chronic" xml:space="preserve">
     <value>تحويل إلى غير مزمنة</value>
   </data>
-  <!-- Support, notifications, specialty image, Google sign-in (added 2026-11-29) -->
+  <data name="Extra shifts" xml:space="preserve">
+    <value>الشيفتات الإضافية</value>
+  </data>
+  <data name="Manage your one-day extra shifts." xml:space="preserve">
+    <value>إدارة شيفتاتك الإضافية ليوم واحد.</value>
+  </data>
+  <data name="Add extra shift" xml:space="preserve">
+    <value>إضافة شيفت إضافي</value>
+  </data>
+  <data name="Edit extra shift" xml:space="preserve">
+    <value>تعديل الشيفت الإضافي</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Choose the date." xml:space="preserve">
+    <value>اختر التاريخ.</value>
+  </data>
+  <data name="Choose a date and time in the future." xml:space="preserve">
+    <value>اختر تاريخًا ووقتًا في المستقبل.</value>
+  </data>
+  <data name="Exceptions" xml:space="preserve">
+    <value>الاستثناءات</value>
+  </data>
+  <data name="Change or cancel a shift on one date." xml:space="preserve">
+    <value>غيّر أو ألغِ شيفت في يوم محدد.</value>
+  </data>
+  <data name="Add a shift first." xml:space="preserve">
+    <value>أضف شيفت أولاً.</value>
+  </data>
+  <data name="Add exception" xml:space="preserve">
+    <value>إضافة استثناء</value>
+  </data>
+  <data name="Choose a shift." xml:space="preserve">
+    <value>اختر الشيفت.</value>
+  </data>
+  <data name="Cancel this day" xml:space="preserve">
+    <value>إلغاء هذا اليوم</value>
+  </data>
+  <data name="Special hours" xml:space="preserve">
+    <value>مواعيد خاصة</value>
+  </data>
+  <data name="Bookings on a cancelled day are cancelled too." xml:space="preserve">
+    <value>حجوزات اليوم الملغي تُلغى أيضًا.</value>
+  </data>
+  <data name="Day cancelled" xml:space="preserve">
+    <value>اليوم ملغي</value>
+  </data>
+  <data name="Usual time" xml:space="preserve">
+    <value>الموعد المعتاد</value>
+  </data>
+  <data name="Delete this exception? The shift goes back to its usual hours." xml:space="preserve">
+    <value>حذف هذا الاستثناء؟ سيعود الشيفت لمواعيده المعتادة.</value>
+  </data>
+  <data name="Choose the exception type." xml:space="preserve">
+    <value>اختر نوع الاستثناء.</value>
+  </data>
+  <data name="This shift doesn't run on that day." xml:space="preserve">
+    <value>هذا الشيفت لا يعمل في ذلك اليوم.</value>
+  </data>
+  <data name="This shift already has an exception on that date." xml:space="preserve">
+    <value>هذا الشيفت له استثناء بالفعل في ذلك التاريخ.</value>
+  </data>
+  <data name="Exception not found." xml:space="preserve">
+    <value>الاستثناء غير موجود.</value>
+  </data>
+  <data name="The exception was added." xml:space="preserve">
+    <value>تمت إضافة الاستثناء.</value>
+  </data>
+  <data name="The exception was deleted." xml:space="preserve">
+    <value>تم حذف الاستثناء.</value>
+  </data>
+  <data name="Vacations" xml:space="preserve">
+    <value>الإجازات</value>
+  </data>
+  <data name="Set the days you are away from all your clinics." xml:space="preserve">
+    <value>حدد الأيام التي ستغيب فيها عن كل عياداتك.</value>
+  </data>
+  <data name="Add vacation" xml:space="preserve">
+    <value>إضافة إجازة</value>
+  </data>
+  <data name="Start date" xml:space="preserve">
+    <value>تاريخ البداية</value>
+  </data>
+  <data name="End date" xml:space="preserve">
+    <value>تاريخ النهاية</value>
+  </data>
+  <data name="Number of days" xml:space="preserve">
+    <value>عدد الأيام</value>
+  </data>
+  <data name="Bookings on vacation days are cancelled. Continue?" xml:space="preserve">
+    <value>سيتم إلغاء حجوزات أيام الإجازة. هل تريد المتابعة؟</value>
+  </data>
+  <data name="Delete this vacation? Cancelled bookings stay cancelled." xml:space="preserve">
+    <value>حذف هذه الإجازة؟ الحجوزات الملغاة ستظل ملغاة.</value>
+  </data>
+  <data name="Choose the start date." xml:space="preserve">
+    <value>اختر تاريخ البداية.</value>
+  </data>
+  <data name="Choose the end date." xml:space="preserve">
+    <value>اختر تاريخ النهاية.</value>
+  </data>
+  <data name="The vacation can't start in the past." xml:space="preserve">
+    <value>لا يمكن أن تبدأ الإجازة في تاريخ سابق.</value>
+  </data>
+  <data name="The end date can't be before the start date." xml:space="preserve">
+    <value>لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.</value>
+  </data>
+  <data name="This vacation overlaps another vacation." xml:space="preserve">
+    <value>هذه الإجازة تتداخل مع إجازة أخرى.</value>
+  </data>
+  <data name="Vacation not found." xml:space="preserve">
+    <value>الإجازة غير موجودة.</value>
+  </data>
+  <data name="You are on vacation on that date." xml:space="preserve">
+    <value>أنت في إجازة في ذلك التاريخ.</value>
+  </data>
+  <data name="The vacation was added." xml:space="preserve">
+    <value>تمت إضافة الإجازة.</value>
+  </data>
+  <data name="The vacation was deleted." xml:space="preserve">
+    <value>تم حذف الإجازة.</value>
+  </data>
+  <!-- Merged from the review/Figma rounds (member 4, 2026-11-30) -->
   <data name="Active conversation" xml:space="preserve">
     <value>محادثة نشطة</value>
   </data>
@@ -2489,7 +2612,6 @@
   <data name="or" xml:space="preserve">
     <value>أو</value>
   </data>
-  <!-- Admin notifications, chat errors, pagination (added 2026-11-29) -->
   <data name="Previous" xml:space="preserve">
     <value>السابق</value>
   </data>
@@ -2538,7 +2660,6 @@
   <data name="Messaging is disabled while either account is inactive." xml:space="preserve">
     <value>المراسلة متوقفة لأن أحد الحسابين غير نشط.</value>
   </data>
-  <!-- Figma alignment: chat, support, notifications (2026-11-29) -->
   <data name="Ongoing conversations with your patients." xml:space="preserve">
     <value>محادثات مستمرة مع مرضاك.</value>
   </data>
@@ -2662,7 +2783,6 @@
   <data name="Profile change request" xml:space="preserve">
     <value>طلب تعديل بيانات</value>
   </data>
-  <!-- Figma alignment: clinics, schedule, specialties (2026-11-29) -->
   <data name="A recurring template for one place." xml:space="preserve">
     <value>قالب متكرر لمكان واحد.</value>
   </data>
@@ -2783,11 +2903,9 @@
   <data name="{0} weekly shifts" xml:space="preserve">
     <value>{0} شيفتات أسبوعية</value>
   </data>
-  <!-- Message paging (2026-11-30) -->
   <data name="Load earlier messages" xml:space="preserve">
     <value>تحميل الرسائل الأقدم</value>
   </data>
-  <!-- Specialty edit/delete (2026-11-30) -->
   <data name="Choose a new image only if you want to replace the current one." xml:space="preserve">
     <value>اختر صورة جديدة فقط لو عايز تستبدل الصورة الحالية.</value>
   </data>
@@ -2806,7 +2924,6 @@
   <data name="The specialty was deleted." xml:space="preserve">
     <value>تم حذف التخصص.</value>
   </data>
-  <!-- MakeNonChronic own conditions only (2026-11-30) -->
   <data name="Change this prescription to non-chronic? The chronic conditions you recorded for it are removed from the patient&#x27;s profile unless another prescription still uses them. Other doctors&#x27; conditions are not changed." xml:space="preserve">
     <value>تحويل الروشتة دي لغير مزمنة؟ الحالات المزمنة اللي إنت سجلتها ليها هتتشال من ملف المريض، إلا لو روشتة تانية لسه مستخدماها. حالات الدكاترة التانيين مش هتتغير.</value>
   </data>

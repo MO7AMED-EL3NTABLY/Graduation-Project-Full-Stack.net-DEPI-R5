@@ -41,7 +41,12 @@
     else
     {
         <div class="mc-sched-head">
-            <span></span>
+            @* Module 2 pages added by the team (extra shifts, exceptions, vacations) *@
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Additional" class="mc-btn mc-btn--outline">@L["Extra shifts"]</a>
+                <a asp-action="Exceptions" class="mc-btn mc-btn--outline">@L["Exceptions"]</a>
+                <a asp-action="Vacations" class="mc-btn mc-btn--outline">@L["Vacations"]</a>
+            </div>
             <a href="/Doctor/Schedule" class="mc-btn mc-btn--primary" data-bs-toggle="@(editing ? null : "modal")" data-bs-target="@(editing ? null : "#modal-shift")">
                 <i data-lucide="plus" class="mc-icon-sm"></i>@L["Add shift"]
             </a>

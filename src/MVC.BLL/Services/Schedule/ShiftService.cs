@@ -157,7 +157,36 @@ namespace MVC.BLL.Services.Schedule
                 .SelectMany(s => s.ShiftDays.Select(d => d.DayOfWeek))
                 .ToListAsync();
 
-            return busyDays.Any(days.Contains);
+            if (busyDays.Any(days.Contains))
+                return true;
+
+            // Extra shifts that are still to come on one of those week days
+            var today = CairoToday();
+            var extraDates = await _db.AdditionalShifts
+                .Where(s => s.IsActive && !s.IsDeleted
+                    && !s.DoctorLocation.IsDeleted
+                    && s.DoctorLocation.DoctorId == doctorId
+                    && s.ShiftDate >= today
+                    && s.StartTime < end && start < s.EndTime)
+                .Select(s => s.ShiftDate)
+                .ToListAsync();
+
+            if (extraDates.Any(date => days.Contains(date.DayOfWeek)))
+                return true;
+
+            // Special hours set on a coming date by one of the other shifts
+            var specialDates = await _db.ShiftExceptions
+                .Where(e => e.ExceptionDate >= today
+                    && e.ExceptionType == ShiftExceptionType.SpecialWorkingHours
+                    && e.ShiftId != ignoreShiftId
+                    && e.Shift.IsActive && !e.Shift.IsDeleted
+                    && !e.Shift.DoctorLocation.IsDeleted
+                    && e.Shift.DoctorLocation.DoctorId == doctorId
+                    && e.StartTime < end && start < e.EndTime)
+                .Select(e => e.ExceptionDate)
+                .ToListAsync();
+
+            return specialDates.Any(date => days.Contains(date.DayOfWeek));
         }
 
         private Task<bool> HasUpcomingBookingsAsync(Guid shiftId)
