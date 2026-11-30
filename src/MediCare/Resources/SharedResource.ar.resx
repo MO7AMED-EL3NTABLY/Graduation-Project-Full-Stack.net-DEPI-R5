@@ -2278,4 +2278,153 @@
   <data name="Change to non-chronic" xml:space="preserve">
     <value>تحويل إلى غير مزمنة</value>
   </data>
+	
+	<!-- ===== Module 5 & 6: Notifications, Chat & Support (Member 5) ===== -->
+	<data name="Stay updated with your latest alerts" xml:space="preserve">
+    <value>تابع أحدث التنبيهات والإشعارات الخاصة بك</value>
+  </data>
+	<data name="Unread" xml:space="preserve">
+    <value>غير مقروء</value>
+  </data>
+	<data name="Notification settings" xml:space="preserve">
+    <value>إعدادات الإشعارات</value>
+  </data>
+	<data name="Mark all as read" xml:space="preserve">
+    <value>تعليم الكل كمقروء</value>
+  </data>
+	<data name="No notifications yet." xml:space="preserve">
+    <value>لا توجد إشعارات بعد.</value>
+  </data>
+	<data name="Mark as read" xml:space="preserve">
+    <value>تعليم كمقروء</value>
+  </data>
+	<data name="Mark as unread" xml:space="preserve">
+    <value>تعليم كغير مقروء</value>
+  </data>
+	<data name="Choose how you want to be notified" xml:space="preserve">
+    <value>اختر قنوات استلام الإشعارات المناسبة لك</value>
+  </data>
+	<data name="Notification preferences saved." xml:space="preserve">
+    <value>تم حفظ إعدادات الإشعارات بنجاح.</value>
+  </data>
+	<data name="Event" xml:space="preserve">
+    <value>الحدث</value>
+  </data>
+	<data name="In-App" xml:space="preserve">
+    <value>داخل التطبيق</value>
+  </data>
+	<data name="Back to notifications" xml:space="preserve">
+    <value>العودة للإشعارات</value>
+  </data>
+	<data name="AppointmentConfirmed" xml:space="preserve">
+    <value>تأكيد الحجز</value>
+  </data>
+	<data name="AppointmentCancelled" xml:space="preserve">
+    <value>إلغاء الحجز</value>
+  </data>
+	<data name="AppointmentReminder" xml:space="preserve">
+    <value>تذكير بموعد الحجز</value>
+  </data>
+	<data name="MedicationReminder" xml:space="preserve">
+    <value>تذكير بموعد الدواء</value>
+  </data>
+	<data name="PrescriptionExpiring" xml:space="preserve">
+    <value>اقتراب انتهاء الروشتة</value>
+  </data>
+	<data name="ScanOrderCreated" xml:space="preserve">
+    <value>طلب تحليل أو أشعة جديد</value>
+  </data>
+	<data name="ChatMessageReceived" xml:space="preserve">
+    <value>رسالة جديدة في المحادثة</value>
+  </data>
+	<data name="SupportMessageReceived" xml:space="preserve">
+    <value>رد جديد من الدعم الفني</value>
+  </data>
+	<data name="Conversations" xml:space="preserve">
+    <value>المحادثات</value>
+  </data>
+	<data name="No conversations yet. A chat opens after your first completed appointment." xml:space="preserve">
+    <value>لا توجد محادثات بعد. تُفتح المحادثة تلقائيًا بعد أول كشف مكتمل.</value>
+  </data>
+	<data name="No messages yet" xml:space="preserve">
+    <value>لا توجد رسائل بعد</value>
+  </data>
+	<data name="Select a conversation to start messaging." xml:space="preserve">
+    <value>اختر محادثة لبدء المراسلة.</value>
+  </data>
+	<data name="Active conversation" xml:space="preserve">
+    <value>محادثة نشطة</value>
+  </data>
+	<data name="Messaging disabled" xml:space="preserve">
+    <value>المراسلة متوقفة</value>
+  </data>
+	<data name="Attach file" xml:space="preserve">
+    <value>إرفاق ملف</value>
+  </data>
+	<data name="Type a message..." xml:space="preserve">
+    <value>اكتب رسالتك هنا...</value>
+  </data>
+	<data name="Read" xml:space="preserve">
+    <value>مقروءة</value>
+  </data>
+	<data name="Sent" xml:space="preserve">
+    <value>مُرسلة</value>
+  </data>
+	<data name="Messaging is disabled because one of the accounts is inactive." xml:space="preserve">
+    <value>المراسلة متوقفة لأن أحد الحسابين غير نشط حاليًا.</value>
+  </data>
+	<data name="Message must contain text, an attachment, or both." xml:space="preserve">
+    <value>يجب أن تحتوي الرسالة على نص أو مرفق أو كليهما.</value>
+  </data>
+	<data name="You are not authorized to participate in this conversation." xml:space="preserve">
+    <value>ليس لديك صلاحية المشاركة في هذه المحادثة.</value>
+  </data>
+	<data name="Messaging is disabled while either account is inactive." xml:space="preserve">
+    <value>المراسلة متوقفة ما دام أحد الحسابين غير نشط.</value>
+  </data>
+	<data name="Contact MediCare support team anytime" xml:space="preserve">
+    <value>تواصل مع فريق دعم ميدي كير في أي وقت</value>
+  </data>
+	<data name="Call Us" xml:space="preserve">
+    <value>اتصل بنا</value>
+  </data>
+	<data name="Email Us" xml:space="preserve">
+    <value>راسلنا عبر البريد</value>
+  </data>
+	<data name="Contact Us via App" xml:space="preserve">
+    <value>تواصل معنا عبر التطبيق</value>
+  </data>
+	<data name="MediCare Support" xml:space="preserve">
+    <value>دعم ميدي كير</value>
+  </data>
+	<data name="Send us a message and our support team will reply here." xml:space="preserve">
+    <value>أرسل لنا رسالتك وسيرد عليك فريق الدعم هنا.</value>
+  </data>
+	<data name="Write your message to support..." xml:space="preserve">
+    <value>اكتب رسالتك لفريق الدعم...</value>
+  </data>
+	<data name="No support conversations yet." xml:space="preserve">
+    <value>لا توجد محادثات دعم بعد.</value>
+  </data>
+	<data name="Select a support conversation to reply." xml:space="preserve">
+    <value>اختر محادثة دعم للرد عليها.</value>
+  </data>
+	<data name="Write your reply..." xml:space="preserve">
+    <value>اكتب ردك هنا...</value>
+  </data>
+	<data name="Send reply" xml:space="preserve">
+    <value>إرسال الرد</value>
+  </data>
+	<data name="Message text is required." xml:space="preserve">
+    <value>نص الرسالة مطلوب.</value>
+  </data>
+	<data name="Support conversation not found." xml:space="preserve">
+    <value>محادثة الدعم غير موجودة.</value>
+  </data>
+	<data name="You are not authorized to send messages in this support conversation." xml:space="preserve">
+    <value>ليس لديك صلاحية الإرسال في محادثة الدعم هذه.</value>
+  </data>
+	<data name="Yesterday" xml:space="preserve">
+    <value>أمس</value>
+  </data>
 </root>
