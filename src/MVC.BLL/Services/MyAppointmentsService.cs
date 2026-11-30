@@ -9,7 +9,6 @@ namespace MVC.BLL.Services;
 
 public class MyAppointmentsService : IMyAppointmentsService
 {
-    private static readonly TimeSpan CancelWindow = TimeSpan.FromHours(6);
 
     private readonly MediCareDbContext _context;
     private readonly INotificationService _notifications;
@@ -74,7 +73,7 @@ public class MyAppointmentsService : IMyAppointmentsService
                     EndTime = r.EndTime,
                     TurnNumber = r.TurnNumber,
                     Status = r.Status,
-                    CanCancel = r.Status == AppointmentStatus.Confirmed && (start - now) >= CancelWindow
+                    CanCancel = r.Status == AppointmentStatus.Confirmed && start > now
                 }
             };
         });
@@ -107,8 +106,8 @@ public class MyAppointmentsService : IMyAppointmentsService
             return Fail("This appointment cannot be cancelled here.");
 
         var start = CairoTime.At(appointment.AppointmentDate, appointment.Shift.StartTime);
-        if (start - CairoTime.Now() < CancelWindow)
-            return Fail("Free cancellation is only possible up to 6 hours before the shift starts.");
+        if (start <= CairoTime.Now())
+            return Fail("The appointment can't be cancelled after the shift has started.");
 
         appointment.Status = AppointmentStatus.Cancelled;
         appointment.CancelledAtUtc = DateTimeOffset.UtcNow;

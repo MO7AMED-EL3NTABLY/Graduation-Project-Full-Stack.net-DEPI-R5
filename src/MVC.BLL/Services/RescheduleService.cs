@@ -13,7 +13,6 @@ public class RescheduleService : IRescheduleService
 {
     private const int HoldMinutes = 2;
     private const int MaxDaysAhead = 7;
-    private static readonly TimeSpan ChangeWindow = TimeSpan.FromHours(6);
 
     private readonly MediCareDbContext _context;
     private readonly INotificationService _notifications;
@@ -65,7 +64,7 @@ public class RescheduleService : IRescheduleService
             Date = a.AppointmentDate,
             StartTime = a.StartTime,
             EndTime = a.EndTime,
-            CanReschedule = start - CairoTime.Now() >= ChangeWindow
+            CanReschedule = start > CairoTime.Now()
         };
     }
 
@@ -91,8 +90,8 @@ public class RescheduleService : IRescheduleService
             return Fail("Appointment not found.");
 
         var nowCairo = CairoTime.Now();
-        if (CairoTime.At(original.AppointmentDate, original.StartTime) - nowCairo < ChangeWindow)
-            return Fail("Changing the appointment is only possible up to 6 hours before the shift starts.");
+        if (CairoTime.At(original.AppointmentDate, original.StartTime) <= nowCairo)
+            return Fail("The appointment can't be changed after the shift has started.");
 
         var today = DateOnly.FromDateTime(nowCairo.DateTime);
         var nowTime = TimeOnly.FromDateTime(nowCairo.DateTime);
@@ -288,8 +287,8 @@ public class RescheduleService : IRescheduleService
         if (original is null || original.Status != AppointmentStatus.Confirmed || original.Shift is null)
             return FailConfirm("The original appointment is no longer active.");
 
-        if (CairoTime.At(original.AppointmentDate, original.Shift.StartTime) - CairoTime.Now() < ChangeWindow)
-            return FailConfirm("Changing the appointment is only possible up to 6 hours before the shift starts.");
+        if (CairoTime.At(original.AppointmentDate, original.Shift.StartTime) <= CairoTime.Now())
+            return FailConfirm("The appointment can't be changed after the shift has started.");
 
         var shift = hold.Shift!;
         var doctorId = shift.DoctorLocation.DoctorId;

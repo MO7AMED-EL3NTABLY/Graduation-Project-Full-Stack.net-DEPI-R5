@@ -3078,8 +3078,8 @@
 	<data name="Cancel this appointment?" xml:space="preserve">
     <value>هل تريد إلغاء هذا الموعد؟</value>
   </data>
-	<data name="Cancellation is closed (less than 6 hours before the shift)" xml:space="preserve">
-    <value>أُغلق الإلغاء (أقل من 6 ساعات قبل الشيفت)</value>
+	<data name="Cancellation is closed (the shift has started)" xml:space="preserve">
+    <value>أُغلق الإلغاء (الشيفت بدأ بالفعل)</value>
   </data>
 	<data name="Rate this visit" xml:space="preserve">
     <value>قيّم هذه الزيارة</value>
@@ -3213,11 +3213,14 @@
 	<data name="Your appointment was cancelled." xml:space="preserve">
     <value>تم إلغاء موعدك بنجاح.</value>
   </data>
-	<data name="Changing the appointment is only possible up to 6 hours before the shift starts." xml:space="preserve">
-    <value>يمكن تغيير الموعد قبل بداية الشيفت بـ 6 ساعات على الأقل.</value>
+	<data name="The appointment can't be changed after the shift has started." xml:space="preserve">
+    <value>لا يمكن تغيير الموعد بعد بداية الشيفت.</value>
   </data>
-	<data name="Free cancellation is only possible up to 6 hours before the shift starts." xml:space="preserve">
-    <value>الإلغاء المجاني متاح قبل بداية الشيفت بـ 6 ساعات على الأقل.</value>
+	<data name="The appointment can't be cancelled after the shift has started." xml:space="preserve">
+    <value>لا يمكن إلغاء الموعد بعد بداية الشيفت.</value>
+  </data>
+	<data name="Changing the appointment is only possible before the shift starts." xml:space="preserve">
+    <value>يمكن تغيير الموعد قبل بداية الشيفت فقط.</value>
   </data>
 	<data name="Thank you! Your rating was saved." xml:space="preserve">
     <value>شكراً لك! تم حفظ تقييمك.</value>
