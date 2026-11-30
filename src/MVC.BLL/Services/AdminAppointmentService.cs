@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MVC.BLL.DTOs;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Enums;
@@ -9,10 +10,17 @@ namespace MVC.BLL.Services;
 public class AdminAppointmentService : IAdminAppointmentService
 {
     private readonly MediCareDbContext _context;
+    private readonly INotificationService _notifications;
+    private readonly IReminderService _reminders;
 
-    public AdminAppointmentService(MediCareDbContext context)
+    public AdminAppointmentService(
+        MediCareDbContext context,
+        INotificationService notifications,
+        IReminderService reminders)
     {
         _context = context;
+        _notifications = notifications;
+        _reminders = reminders;
     }
 
     public async Task<AdminAppointmentsResultDto> SearchAsync(AdminAppointmentFilterDto filter)
@@ -22,7 +30,7 @@ public class AdminAppointmentService : IAdminAppointmentService
 
         var query = _context.Appointments
             .AsNoTracking()
-            .Where(a => a.ShiftId != null);
+            .Where(a => a.ShiftId != null || a.AdditionalShiftId != null);
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
@@ -55,18 +63,20 @@ public class AdminAppointmentService : IAdminAppointmentService
                 AppointmentId = a.AppointmentId,
                 PatientName = a.Patient.User.FullName,
                 DoctorName = a.Doctor.User.FullName,
-                LocationName = a.Shift!.DoctorLocation.Location.Name,
+                LocationName = a.Shift != null
+                    ? a.Shift.DoctorLocation.Location.Name
+                    : a.AdditionalShift!.DoctorLocation.Location.Name,
                 Date = a.AppointmentDate,
-                StartTime = a.Shift!.StartTime,
-                EndTime = a.Shift!.EndTime,
+                StartTime = a.Shift != null ? a.Shift.StartTime : a.AdditionalShift!.StartTime,
+                EndTime = a.Shift != null ? a.Shift.EndTime : a.AdditionalShift!.EndTime,
                 VisitFee = a.VisitFee,
                 Status = a.Status,
                 CancellationReason = a.CancellationReason,
-                // turn = active appointments booked before you in the same shift and day + 1
                 TurnNumber = a.Status == AppointmentStatus.Cancelled
                     ? 0
                     : _context.Appointments.Count(x =>
-                          x.ShiftId == a.ShiftId
+                          ((a.ShiftId != null && x.ShiftId == a.ShiftId)
+                           || (a.AdditionalShiftId != null && x.AdditionalShiftId == a.AdditionalShiftId))
                           && x.AppointmentDate == a.AppointmentDate
                           && x.Status != AppointmentStatus.Cancelled
                           && x.BookedAtUtc < a.BookedAtUtc) + 1
@@ -89,5 +99,60 @@ public class AdminAppointmentService : IAdminAppointmentService
             Cancelled = CountOf(AppointmentStatus.Cancelled),
             Missed = CountOf(AppointmentStatus.Missed)
         };
+    }
+
+    public async Task<CancelResultDto> CancelAsync(Guid appointmentId, string adminUserId, string? reason)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+            .Include(a => a.AdditionalShift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+            .Include(a => a.Doctor).ThenInclude(d => d.User)
+            .Include(a => a.Patient).ThenInclude(p => p.User)
+            .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
+
+        if (appointment is null)
+            return new CancelResultDto { Success = false, Error = "Appointment not found." };
+
+        if (appointment.Status != AppointmentStatus.Confirmed)
+            return new CancelResultDto { Success = false, Error = "Only confirmed appointments can be cancelled." };
+
+        var trimmedReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        if (trimmedReason is not null && trimmedReason.Length > 500)
+            trimmedReason = trimmedReason[..500];
+
+        appointment.Status = AppointmentStatus.Cancelled;
+        appointment.CancelledAtUtc = DateTimeOffset.UtcNow;
+        appointment.CancelledByUserId = adminUserId;
+        appointment.CancellationReason = trimmedReason;
+
+        var locationName = appointment.Shift?.DoctorLocation.Location.Name
+            ?? appointment.AdditionalShift?.DoctorLocation.Location.Name
+            ?? "the clinic";
+        var reasonSuffix = trimmedReason is not null ? $" Reason: {trimmedReason}" : "";
+
+        await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
+
+        // Notify patient
+        await _notifications.CreateAsync(new CreateNotificationDto
+        {
+            UserId = appointment.PatientId,
+            EventType = NotificationEventType.AppointmentCancelled,
+            Title = "Appointment cancelled",
+            Body = $"Your appointment with Dr. {appointment.Doctor.User.FullName} at {locationName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled by administration.{reasonSuffix}",
+            AppointmentId = appointment.AppointmentId
+        }, saveChanges: false);
+
+        // Notify doctor (Spec Section 10.1)
+        await _notifications.CreateAsync(new CreateNotificationDto
+        {
+            UserId = appointment.DoctorId,
+            EventType = NotificationEventType.AppointmentCancelled,
+            Title = "Appointment cancelled by admin",
+            Body = $"{appointment.Patient.User.FullName}'s appointment at {locationName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled by administration.{reasonSuffix}",
+            AppointmentId = appointment.AppointmentId
+        }, saveChanges: false);
+
+        await _context.SaveChangesAsync();
+        return new CancelResultDto { Success = true };
     }
 }

@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVC.BLL.DTOs;
 using MVC.BLL.Interfaces;
+using MVC.DAL.Constants;
 using MVC.PL.ViewModels;
 
 namespace MVC.PL.Areas.Patient.Controllers;
 
 [Area("Patient")]
+[Authorize(Roles = AppRoles.Patient)]
 public class DoctorsController : Controller
 {
     private readonly IDoctorService _doctorService;
