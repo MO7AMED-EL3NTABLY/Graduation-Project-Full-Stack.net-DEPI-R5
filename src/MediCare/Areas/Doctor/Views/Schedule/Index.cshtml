@@ -93,10 +93,12 @@
                                     </div>
                                 </div>
                                 <div class="mc-shift__actions">
-                                    <form asp-action="SetActive" asp-route-id="@s.ShiftId" method="post">
+                                    @* Turning off cancels the coming appointments (Schema: Shifts), so it asks first *@
+                                    <form asp-action="SetActive" asp-route-id="@s.ShiftId" method="post"
+                                          data-confirm="@(s.IsActive ? L["Turn off this shift? Confirmed appointments of its coming days are cancelled and the patients are notified. A shift running now keeps its appointments. Turning it on again won't bring them back."].Value : null)">
                                         <input type="hidden" name="isActive" value="@(s.IsActive ? "false" : "true")" />
                                         <label class="mc-switch" title="@(s.IsActive ? L["Deactivate"] : L["Activate"])">
-                                            <input type="checkbox" @(s.IsActive ? "checked" : "") onchange="this.form.submit()" />
+                                            <input type="checkbox" @(s.IsActive ? "checked" : "") onchange="this.form.requestSubmit(); this.checked = @(s.IsActive ? "true" : "false");" />
                                             <span class="mc-switch__track"></span>
                                         </label>
                                     </form>

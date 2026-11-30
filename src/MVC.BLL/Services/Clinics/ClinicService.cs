@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Clinics;
 using MVC.BLL.Interfaces;
+using MVC.BLL.Services.Schedule;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Locations;
 using MVC.DAL.Enums;
@@ -14,10 +15,14 @@ namespace MVC.BLL.Services.Clinics
         private const decimal MaxVisitFee = 100000;
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
+        private readonly IReminderService _reminders;
 
-        public ClinicService(MediCareDbContext db)
+        public ClinicService(MediCareDbContext db, INotificationService notifications, IReminderService reminders)
         {
             _db = db;
+            _notifications = notifications;
+            _reminders = reminders;
         }
 
         public Task<List<ClinicListItemDto>> GetAllAsync(string doctorId) =>
@@ -114,14 +119,9 @@ namespace MVC.BLL.Services.Clinics
                         || a.AdditionalShift!.DoctorLocationId == doctorLocationId))
                 .ToListAsync();
 
-            foreach (var appointment in appointments)
-            {
-                appointment.Status = AppointmentStatus.Cancelled;
-                appointment.CancelledAtUtc = now;
-                appointment.CancelledByUserId = doctorId;
-                appointment.CancellationReason = "The clinic was deactivated by the doctor.";
-                // TODO: notify the patient when INotificationService is merged into main
-            }
+            // Stricter than a shift (Schema: DoctorLocations): every Confirmed appointment that isn't completed,
+            // including a running occurrence, is cancelled; no canceller, reminders cancelled, patients notified (fix 6)
+            await SystemCancellations.CancelAsync(_db, _notifications, _reminders, appointments, now);
 
             // Temporary holds are deleted so they can't be confirmed
             var holds = await _db.BookingHolds

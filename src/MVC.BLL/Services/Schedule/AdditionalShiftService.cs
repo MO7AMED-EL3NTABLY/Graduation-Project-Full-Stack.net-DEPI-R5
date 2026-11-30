@@ -14,10 +14,14 @@ namespace MVC.BLL.Services.Schedule
         private const int MaxPatientsLimit = 200;
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
+        private readonly IReminderService _reminders;
 
-        public AdditionalShiftService(MediCareDbContext db)
+        public AdditionalShiftService(MediCareDbContext db, INotificationService notifications, IReminderService reminders)
         {
             _db = db;
+            _notifications = notifications;
+            _reminders = reminders;
         }
 
         // Only today and later: old extra shifts are history
@@ -95,7 +99,22 @@ namespace MVC.BLL.Services.Schedule
             if (isActive && await OverlapsAsync(doctorId, shift.ShiftDate, shift.StartTime, shift.EndTime, additionalShiftId))
                 return ServiceResult.Fail("This shift overlaps another active shift.");
 
-            shift.IsActive = isActive; // Turning off only stops new bookings
+            shift.IsActive = isActive;
+            if (!isActive)
+            {
+                // Deactivation (fix 6, Schema: AdditionalShifts): active holds are invalidated; before it starts its
+                // Confirmed appointments are cancelled and the patients notified; while in progress they stay valid
+                if (shift.ShiftDate.ToDateTime(shift.StartTime) > SystemCancellations.CairoNow())
+                {
+                    var confirmed = await _db.Appointments
+                        .Where(a => a.AdditionalShiftId == shift.AdditionalShiftId && a.Status == AppointmentStatus.Confirmed)
+                        .ToListAsync();
+                    await SystemCancellations.CancelAsync(_db, _notifications, _reminders, confirmed, DateTimeOffset.UtcNow);
+                }
+                _db.BookingHolds.RemoveRange(await _db.BookingHolds.Where(h => h.AdditionalShiftId == shift.AdditionalShiftId).ToListAsync());
+            }
+
+            // One SaveChanges = one transaction: the shift and its bookings change together
             await _db.SaveChangesAsync();
 
             return ServiceResult.Success();

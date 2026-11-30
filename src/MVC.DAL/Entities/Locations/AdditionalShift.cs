@@ -18,7 +18,7 @@ namespace MVC.DAL.Entities.Locations
 
         public int MaxPatients { get; set; } // Maximum number of patients
 
-        public bool IsActive { get; set; } // When turned off it stops new bookings
+        public bool IsActive { get; set; } // When turned off: no new bookings; before it starts its appointments are cancelled
 
         public bool IsDeleted { get; set; } // Soft delete
 

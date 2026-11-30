@@ -216,11 +216,24 @@ namespace MVC.BLL.Services.Schedule
         private async Task NotifyNewHoursAsync(Guid shiftId, DateOnly date, TimeOnly start, TimeOnly end)
         {
             // There is no "changed" event type, so the booking is confirmed again with the new hours
+            var nowUtc = DateTimeOffset.UtcNow;
+            var newStartUtc = CairoTime.ToUtc(date, start);
             foreach (var appointment in await BookingsOfAsync(shiftId, date))
             {
                 await NotifyAsync(appointment, NotificationEventType.AppointmentConfirmed,
                     "Appointment hours changed",
                     $"Your appointment on {date:yyyy-MM-dd} is now from {start:HH:mm} to {end:HH:mm}.");
+
+                // The 24-hour reminder follows the new start (D-06): a reminder not sent yet is replaced.
+                // One already sent isn't repeated - the patient was just told the new hours
+                var hasPending = await _db.Reminders.AnyAsync(r => r.AppointmentId == appointment.AppointmentId
+                                                                    && r.Status == ReminderStatus.Pending);
+                if (hasPending)
+                {
+                    await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
+                    await _reminders.ScheduleAppointmentReminderAsync(appointment.AppointmentId, appointment.PatientId,
+                        newStartUtc, nowUtc, saveChanges: false);
+                }
             }
         }
 

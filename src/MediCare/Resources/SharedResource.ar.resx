@@ -2927,4 +2927,11 @@
   <data name="Change this prescription to non-chronic? The chronic conditions you recorded for it are removed from the patient&#x27;s profile unless another prescription still uses them. Other doctors&#x27; conditions are not changed." xml:space="preserve">
     <value>تحويل الروشتة دي لغير مزمنة؟ الحالات المزمنة اللي إنت سجلتها ليها هتتشال من ملف المريض، إلا لو روشتة تانية لسه مستخدماها. حالات الدكاترة التانيين مش هتتغير.</value>
   </data>
+  <!-- Fix 6: deactivation confirms (2026-11-30) -->
+  <data name="Turn off this shift? Confirmed appointments of its coming days are cancelled and the patients are notified. A shift running now keeps its appointments. Turning it on again won&#x27;t bring them back." xml:space="preserve">
+    <value>إيقاف الشيفت ده؟ المواعيد المؤكدة في أيامه الجاية هتتلغي وهيتبعت إشعار للمرضى. لو الشيفت شغال دلوقتي مواعيده هتفضل. وتشغيله تاني مش هيرجّع المواعيد الملغية.</value>
+  </data>
+  <data name="Turn off this extra shift? If it hasn&#x27;t started yet, its confirmed appointments are cancelled and the patients are notified. Turning it on again won&#x27;t bring them back." xml:space="preserve">
+    <value>إيقاف الشيفت الإضافي ده؟ لو لسه مبدأش، مواعيده المؤكدة هتتلغي وهيتبعت إشعار للمرضى. وتشغيله تاني مش هيرجّع المواعيد الملغية.</value>
+  </data>
 </root>

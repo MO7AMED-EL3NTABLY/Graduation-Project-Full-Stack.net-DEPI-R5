@@ -14,10 +14,14 @@ namespace MVC.BLL.Services.Schedule
         private const int MaxPatientsLimit = 200;
 
         private readonly MediCareDbContext _db;
+        private readonly INotificationService _notifications;
+        private readonly IReminderService _reminders;
 
-        public ShiftService(MediCareDbContext db)
+        public ShiftService(MediCareDbContext db, INotificationService notifications, IReminderService reminders)
         {
             _db = db;
+            _notifications = notifications;
+            _reminders = reminders;
         }
 
         public Task<List<ShiftListItemDto>> GetAllAsync(string doctorId) =>
@@ -102,10 +106,36 @@ namespace MVC.BLL.Services.Schedule
                     return ServiceResult.Fail("This shift overlaps another active shift.");
             }
 
-            shift.IsActive = isActive; // Turning off only stops new bookings
+            shift.IsActive = isActive;
+            if (!isActive)
+                await CancelUpcomingAsync(shift);
+
+            // One SaveChanges = one transaction: the shift and its bookings change together
             await _db.SaveChangesAsync();
 
             return ServiceResult.Success();
+        }
+
+        // Deactivation (fix 6, Schema: Shifts): every active hold is invalidated; Confirmed appointments of
+        // upcoming occurrences are cancelled and the patients notified. An occurrence already in progress keeps
+        // its Confirmed appointments (the visits go ahead) and their reminders
+        private async Task CancelUpcomingAsync(Shift shift)
+        {
+            var nowUtc = DateTimeOffset.UtcNow;
+            var nowCairo = SystemCancellations.CairoNow();
+            var today = DateOnly.FromDateTime(nowCairo);
+
+            var candidates = await _db.Appointments
+                .Where(a => a.ShiftId == shift.ShiftId && a.Status == AppointmentStatus.Confirmed && a.AppointmentDate >= today)
+                .ToListAsync();
+            var specialStarts = await SystemCancellations.ExceptionStartsAsync(_db, shift.ShiftId, today);
+
+            var upcoming = candidates
+                .Where(a => a.AppointmentDate.ToDateTime(specialStarts.GetValueOrDefault(a.AppointmentDate, shift.StartTime)) > nowCairo)
+                .ToList();
+            await SystemCancellations.CancelAsync(_db, _notifications, _reminders, upcoming, nowUtc);
+
+            _db.BookingHolds.RemoveRange(await _db.BookingHolds.Where(h => h.ShiftId == shift.ShiftId).ToListAsync());
         }
 
         private IQueryable<Shift> OwnedBy(string doctorId) =>

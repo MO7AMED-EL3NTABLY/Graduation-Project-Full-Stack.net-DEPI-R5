@@ -100,7 +100,8 @@ else
                             <td>
                                 <div class="mc-table__actions">
                                     <a asp-action="Additional" asp-route-id="@s.AdditionalShiftId" class="mc-btn mc-btn--outline mc-btn--sm">@L["Edit"]</a>
-                                    <form asp-action="SetAdditionalActive" asp-route-id="@s.AdditionalShiftId" method="post">
+                                    <form asp-action="SetAdditionalActive" asp-route-id="@s.AdditionalShiftId" method="post"
+                                          data-confirm="@(s.IsActive ? L["Turn off this extra shift? If it hasn't started yet, its confirmed appointments are cancelled and the patients are notified. Turning it on again won't bring them back."].Value : null)">
                                         <input type="hidden" name="isActive" value="@(s.IsActive ? "false" : "true")" />
                                         <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm">
                                             @(s.IsActive ? L["Deactivate"] : L["Activate"])

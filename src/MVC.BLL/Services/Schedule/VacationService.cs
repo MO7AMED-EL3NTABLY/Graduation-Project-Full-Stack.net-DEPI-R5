@@ -95,7 +95,7 @@ namespace MVC.BLL.Services.Schedule
             {
                 appointment.Status = AppointmentStatus.Cancelled;
                 appointment.CancelledAtUtc = DateTimeOffset.UtcNow;
-                appointment.CancelledByUserId = doctorId;
+                appointment.CancelledByUserId = null; // System cancellation: no user is recorded (Design Doc §7.5)
                 appointment.CancellationReason = "The doctor is on vacation.";
 
                 await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
