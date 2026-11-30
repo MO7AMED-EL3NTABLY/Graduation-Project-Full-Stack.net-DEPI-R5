@@ -12,7 +12,7 @@ using MVC.PL.ViewModels.Schedule;
 
 namespace MVC.PL.Areas.Doctor.Controllers
 {
-    // The doctor's weekly shifts, extra shifts and exceptions
+    // The doctor's weekly shifts, extra shifts, exceptions and vacations
     [Area("Doctor")]
     [Authorize(Roles = AppRoles.Doctor)]
     [AutoValidateAntiforgeryToken]
@@ -21,17 +21,19 @@ namespace MVC.PL.Areas.Doctor.Controllers
         private readonly IShiftService _shifts;
         private readonly IAdditionalShiftService _extras;
         private readonly IShiftExceptionService _exceptions;
+        private readonly IVacationService _vacations;
         private readonly IClinicService _clinics;
         private readonly UserManager<ApplicationUser> _users;
         private readonly IStringLocalizer<SharedResource> L;
 
         public ScheduleController(IShiftService shifts, IAdditionalShiftService extras,
-            IShiftExceptionService exceptions, IClinicService clinics,
+            IShiftExceptionService exceptions, IVacationService vacations, IClinicService clinics,
             UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> localizer)
         {
             _shifts = shifts;
             _extras = extras;
             _exceptions = exceptions;
+            _vacations = vacations;
             _clinics = clinics;
             _users = users;
             L = localizer;
@@ -213,6 +215,43 @@ namespace MVC.PL.Areas.Doctor.Controllers
             return RedirectToAction(nameof(Exceptions));
         }
 
+        // ---------- Vacations ----------
+
+        [HttpGet]
+        public async Task<IActionResult> Vacations() =>
+            View(await BuildVacationsPageAsync(new VacationFormViewModel()));
+
+        [HttpPost]
+        public async Task<IActionResult> SaveVacation([Bind(Prefix = "Form")] VacationFormViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var input = new VacationInputDto
+                {
+                    StartDate = model.StartDate!.Value,
+                    EndDate = model.EndDate!.Value
+                };
+
+                var result = await _vacations.CreateAsync(DoctorId, input);
+                if (result.Succeeded)
+                {
+                    this.Flash(L["The vacation was added."]);
+                    return RedirectToAction(nameof(Vacations));
+                }
+                ModelState.AddErrors(result, L);
+            }
+
+            return View(nameof(Vacations), await BuildVacationsPageAsync(model));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteVacation(Guid id)
+        {
+            var result = await _vacations.DeleteAsync(DoctorId, id);
+            this.FlashResult(result, "The vacation was deleted.", L);
+            return RedirectToAction(nameof(Vacations));
+        }
+
         private async Task<SchedulePageViewModel> BuildPageAsync(ShiftFormViewModel form) => new()
         {
             Items = await _shifts.GetAllAsync(DoctorId),
@@ -231,6 +270,12 @@ namespace MVC.PL.Areas.Doctor.Controllers
         {
             Items = await _exceptions.GetAllAsync(DoctorId),
             Shifts = await _shifts.GetAllAsync(DoctorId),
+            Form = form
+        };
+
+        private async Task<VacationsPageViewModel> BuildVacationsPageAsync(VacationFormViewModel form) => new()
+        {
+            Items = await _vacations.GetAllAsync(DoctorId),
             Form = form
         };
     }

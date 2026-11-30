@@ -2350,4 +2350,55 @@
   <data name="The exception was deleted." xml:space="preserve">
     <value>تم حذف الاستثناء.</value>
   </data>
+  <data name="Vacations" xml:space="preserve">
+    <value>الإجازات</value>
+  </data>
+  <data name="Set the days you are away from all your clinics." xml:space="preserve">
+    <value>حدد الأيام التي ستغيب فيها عن كل عياداتك.</value>
+  </data>
+  <data name="Add vacation" xml:space="preserve">
+    <value>إضافة إجازة</value>
+  </data>
+  <data name="Start date" xml:space="preserve">
+    <value>تاريخ البداية</value>
+  </data>
+  <data name="End date" xml:space="preserve">
+    <value>تاريخ النهاية</value>
+  </data>
+  <data name="Number of days" xml:space="preserve">
+    <value>عدد الأيام</value>
+  </data>
+  <data name="Bookings on vacation days are cancelled. Continue?" xml:space="preserve">
+    <value>سيتم إلغاء حجوزات أيام الإجازة. هل تريد المتابعة؟</value>
+  </data>
+  <data name="Delete this vacation? Cancelled bookings stay cancelled." xml:space="preserve">
+    <value>حذف هذه الإجازة؟ الحجوزات الملغاة ستظل ملغاة.</value>
+  </data>
+  <data name="Choose the start date." xml:space="preserve">
+    <value>اختر تاريخ البداية.</value>
+  </data>
+  <data name="Choose the end date." xml:space="preserve">
+    <value>اختر تاريخ النهاية.</value>
+  </data>
+  <data name="The vacation can't start in the past." xml:space="preserve">
+    <value>لا يمكن أن تبدأ الإجازة في تاريخ سابق.</value>
+  </data>
+  <data name="The end date can't be before the start date." xml:space="preserve">
+    <value>لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.</value>
+  </data>
+  <data name="This vacation overlaps another vacation." xml:space="preserve">
+    <value>هذه الإجازة تتداخل مع إجازة أخرى.</value>
+  </data>
+  <data name="Vacation not found." xml:space="preserve">
+    <value>الإجازة غير موجودة.</value>
+  </data>
+  <data name="You are on vacation on that date." xml:space="preserve">
+    <value>أنت في إجازة في ذلك التاريخ.</value>
+  </data>
+  <data name="The vacation was added." xml:space="preserve">
+    <value>تمت إضافة الإجازة.</value>
+  </data>
+  <data name="The vacation was deleted." xml:space="preserve">
+    <value>تم حذف الإجازة.</value>
+  </data>
 </root>

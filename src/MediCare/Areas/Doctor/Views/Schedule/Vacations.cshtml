@@ -1,0 +1,78 @@
+﻿@using MVC.PL.ViewModels.Schedule
+@model VacationsPageViewModel
+@{
+    ViewData["Title"] = L["Vacations"];
+    ViewData["Subtitle"] = L["Set the days you are away from all your clinics."].Value;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+}
+
+<a asp-action="Index" class="mc-btn mc-btn--outline mb-3">@L["Weekly shifts"]</a>
+
+<div class="mc-card mb-3">
+    <div class="mc-card__head">
+        <h2 class="mc-card__title">@L["Add vacation"]</h2>
+    </div>
+    <form asp-action="SaveVacation" method="post" novalidate
+          data-confirm="@L["Bookings on vacation days are cancelled. Continue?"]">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+        }
+        <div class="mc-row">
+            <div class="mc-field">
+                <label class="mc-label" asp-for="Form.StartDate">@L["Start date"]</label>
+                <input class="mc-input" asp-for="Form.StartDate" type="date" asp-format="{0:yyyy-MM-dd}" dir="ltr" />
+            </div>
+            <div class="mc-field">
+                <label class="mc-label" asp-for="Form.EndDate">@L["End date"]</label>
+                <input class="mc-input" asp-for="Form.EndDate" type="date" asp-format="{0:yyyy-MM-dd}" dir="ltr" />
+            </div>
+        </div>
+        <button type="submit" class="mc-btn mc-btn--primary">@L["Add"]</button>
+    </form>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="mc-card"><p class="mc-empty">@L["Nothing to show here."]</p></div>
+}
+else
+{
+    <div class="mc-table-wrap">
+        <table class="mc-table">
+            <thead>
+                <tr>
+                    <th>@L["Start date"]</th>
+                    <th>@L["End date"]</th>
+                    <th>@L["Number of days"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.Items)
+                {
+                    <tr>
+                        <td>@v.StartDate.ToString("dddd d MMMM yyyy")</td>
+                        <td>@v.EndDate.ToString("dddd d MMMM yyyy")</td>
+                        <td>@(v.EndDate.DayNumber - v.StartDate.DayNumber + 1)</td>
+                        <td>
+                            <div class="mc-table__actions">
+                                <form asp-action="DeleteVacation" asp-route-id="@v.VacationDayId" method="post"
+                                      data-confirm="@L["Delete this vacation? Cancelled bookings stay cancelled."]">
+                                    <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm">@L["Delete"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <partial name="Accounts/_Flash" />
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+}
