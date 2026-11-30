@@ -2421,5 +2421,531 @@
   </data>
   <data name="The account was updated." xml:space="preserve">
     <value>تم تحديث الحساب.</value>
+</data>
+  <!-- Merged from the review/Figma rounds (member 4, 2026-11-30) -->
+  <data name="Active conversation" xml:space="preserve">
+    <value>محادثة نشطة</value>
+  </data>
+  <data name="Add image" xml:space="preserve">
+    <value>إضافة صورة</value>
+  </data>
+  <data name="Admin accounts sign in with email and password only." xml:space="preserve">
+    <value>حسابات الأدمن تسجّل الدخول بالبريد الإلكتروني وكلمة المرور فقط.</value>
+  </data>
+  <data name="AppointmentCancelled" xml:space="preserve">
+    <value>إلغاء موعد</value>
+  </data>
+  <data name="AppointmentConfirmed" xml:space="preserve">
+    <value>تأكيد موعد</value>
+  </data>
+  <data name="AppointmentReminder" xml:space="preserve">
+    <value>تذكير بموعد</value>
+  </data>
+  <data name="Attach file" xml:space="preserve">
+    <value>إرفاق ملف</value>
+  </data>
+  <data name="Awaiting reply" xml:space="preserve">
+    <value>في انتظار الرد</value>
+  </data>
+  <data name="Back to notifications" xml:space="preserve">
+    <value>العودة للإشعارات</value>
+  </data>
+  <data name="Call Us" xml:space="preserve">
+    <value>اتصل بنا</value>
+  </data>
+  <data name="Change image" xml:space="preserve">
+    <value>تغيير الصورة</value>
+  </data>
+  <data name="ChatMessageReceived" xml:space="preserve">
+    <value>رسالة محادثة جديدة</value>
+  </data>
+  <data name="Choose how you want to be notified" xml:space="preserve">
+    <value>اختر طريقة استلام الإشعارات</value>
+  </data>
+  <data name="Contact MediCare support team anytime" xml:space="preserve">
+    <value>تواصل مع فريق دعم ميدي كير في أي وقت</value>
+  </data>
+  <data name="Contact Us via App" xml:space="preserve">
+    <value>تواصل معنا عبر التطبيق</value>
+  </data>
+  <data name="Contact support" xml:space="preserve">
+    <value>تواصل مع الدعم</value>
+  </data>
+  <data name="Continue with Google" xml:space="preserve">
+    <value>المتابعة باستخدام Google</value>
+  </data>
+  <data name="Conversations" xml:space="preserve">
+    <value>المحادثات</value>
+  </data>
+  <data name="Email Us" xml:space="preserve">
+    <value>راسلنا</value>
+  </data>
+  <data name="Event" xml:space="preserve">
+    <value>الحدث</value>
+  </data>
+  <data name="Google sign-in was cancelled or failed. Please try again." xml:space="preserve">
+    <value>تم إلغاء تسجيل الدخول بـ Google أو فشل. حاول مرة أخرى.</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>الصورة</value>
+  </data>
+  <data name="In-App" xml:space="preserve">
+    <value>داخل التطبيق</value>
+  </data>
+  <data name="Mark all as read" xml:space="preserve">
+    <value>تعليم الكل كمقروء</value>
+  </data>
+  <data name="Mark as read" xml:space="preserve">
+    <value>تعليم كمقروء</value>
+  </data>
+  <data name="Mark as unread" xml:space="preserve">
+    <value>تعليم كغير مقروء</value>
+  </data>
+  <data name="MediCare Support" xml:space="preserve">
+    <value>دعم ميدي كير</value>
+  </data>
+  <data name="MedicationReminder" xml:space="preserve">
+    <value>تذكير بالدواء</value>
+  </data>
+  <data name="Message text is required." xml:space="preserve">
+    <value>نص الرسالة مطلوب.</value>
+  </data>
+  <data name="Messaging disabled" xml:space="preserve">
+    <value>المراسلة متوقفة</value>
+  </data>
+  <data name="Messaging is disabled because one of the accounts is inactive." xml:space="preserve">
+    <value>المراسلة متوقفة لأن أحد الحسابين غير نشط.</value>
+  </data>
+  <data name="Need help?" xml:space="preserve">
+    <value>محتاج مساعدة؟</value>
+  </data>
+  <data name="New doctors waiting for approval" xml:space="preserve">
+    <value>أطباء جدد في انتظار الاعتماد</value>
+  </data>
+  <data name="New reply from Support" xml:space="preserve">
+    <value>رد جديد من الدعم</value>
+  </data>
+  <data name="No conversations yet. A chat opens after your first completed appointment." xml:space="preserve">
+    <value>لا توجد محادثات بعد. تُفتح المحادثة بعد أول موعد مكتمل.</value>
+  </data>
+  <data name="No messages yet" xml:space="preserve">
+    <value>لا توجد رسائل بعد</value>
+  </data>
+  <data name="No notifications yet." xml:space="preserve">
+    <value>لا توجد إشعارات بعد.</value>
+  </data>
+  <data name="No support conversations yet." xml:space="preserve">
+    <value>لا توجد محادثات دعم بعد.</value>
+  </data>
+  <data name="Notification preferences saved." xml:space="preserve">
+    <value>تم حفظ إعدادات الإشعارات.</value>
+  </data>
+  <data name="Notification settings" xml:space="preserve">
+    <value>إعدادات الإشعارات</value>
+  </data>
+  <data name="Optional · JPG or PNG" xml:space="preserve">
+    <value>اختياري · JPG أو PNG</value>
+  </data>
+  <data name="Optional · JPG or PNG up to 5 MB" xml:space="preserve">
+    <value>اختياري · JPG أو PNG حتى 5 ميجا</value>
+  </data>
+  <data name="PrescriptionExpiring" xml:space="preserve">
+    <value>قرب انتهاء الروشتة</value>
+  </data>
+  <data name="Profile change requests waiting for review" xml:space="preserve">
+    <value>طلبات تعديل بيانات في انتظار المراجعة</value>
+  </data>
+  <data name="Read" xml:space="preserve">
+    <value>مقروءة</value>
+  </data>
+  <data name="Replacement documents waiting for review" xml:space="preserve">
+    <value>مستندات بديلة في انتظار المراجعة</value>
+  </data>
+  <data name="Reply to patients and doctors who contacted support" xml:space="preserve">
+    <value>رد على المرضى والأطباء اللي تواصلوا مع الدعم</value>
+  </data>
+  <data name="ScanOrderCreated" xml:space="preserve">
+    <value>طلب أشعة أو تحاليل</value>
+  </data>
+  <data name="Select a conversation to start messaging." xml:space="preserve">
+    <value>اختر محادثة لبدء المراسلة.</value>
+  </data>
+  <data name="Select a support conversation to reply." xml:space="preserve">
+    <value>اختر محادثة دعم للرد عليها.</value>
+  </data>
+  <data name="Send reply" xml:space="preserve">
+    <value>إرسال الرد</value>
+  </data>
+  <data name="Send us a message and our support team will reply here." xml:space="preserve">
+    <value>ابعت لنا رسالة وفريق الدعم هيرد عليك هنا.</value>
+  </data>
+  <data name="Sent" xml:space="preserve">
+    <value>تم الإرسال</value>
+  </data>
+  <data name="Something went wrong." xml:space="preserve">
+    <value>حدث خطأ ما.</value>
+  </data>
+  <data name="Specialty image" xml:space="preserve">
+    <value>صورة التخصص</value>
+  </data>
+  <data name="Stay updated with your latest alerts" xml:space="preserve">
+    <value>تابع آخر التنبيهات</value>
+  </data>
+  <data name="Support conversation not found." xml:space="preserve">
+    <value>محادثة الدعم غير موجودة.</value>
+  </data>
+  <data name="Support conversations waiting for your reply" xml:space="preserve">
+    <value>محادثات دعم في انتظار ردك</value>
+  </data>
+  <data name="SupportMessageReceived" xml:space="preserve">
+    <value>رد من الدعم</value>
+  </data>
+  <data name="The image must be a JPG or PNG file up to 5 MB." xml:space="preserve">
+    <value>الصورة لازم تكون JPG أو PNG وحجمها حتى 5 ميجا.</value>
+  </data>
+  <data name="There is no account with this Google email yet. Create your account first, then you can sign in with Google." xml:space="preserve">
+    <value>مفيش حساب بإيميل Google ده. أنشئ حسابك الأول، وبعدها تقدر تسجّل دخول بـ Google.</value>
+  </data>
+  <data name="Type a message..." xml:space="preserve">
+    <value>اكتب رسالة...</value>
+  </data>
+  <data name="Under review" xml:space="preserve">
+    <value>تحت المراجعة</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>غير مقروءة</value>
+  </data>
+  <data name="Work waiting for your review" xml:space="preserve">
+    <value>مهام في انتظار مراجعتك</value>
+  </data>
+  <data name="Write your message to support..." xml:space="preserve">
+    <value>اكتب رسالتك للدعم...</value>
+  </data>
+  <data name="Write your reply..." xml:space="preserve">
+    <value>اكتب ردك...</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>أمس</value>
+  </data>
+  <data name="You are not authorized to send messages in this support conversation." xml:space="preserve">
+    <value>غير مسموح لك بإرسال رسائل في محادثة الدعم هذه.</value>
+  </data>
+  <data name="or" xml:space="preserve">
+    <value>أو</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Appointment Reminder" xml:space="preserve">
+    <value>تذكير بموعد</value>
+  </data>
+  <data name="New message from {0}" xml:space="preserve">
+    <value>رسالة جديدة من {0}</value>
+  </data>
+  <data name="New doctor waiting for approval" xml:space="preserve">
+    <value>طبيب جديد في انتظار الاعتماد</value>
+  </data>
+  <data name="Doctor resubmitted documents" xml:space="preserve">
+    <value>طبيب أعاد رفع مستنداته</value>
+  </data>
+  <data name="New profile change request" xml:space="preserve">
+    <value>طلب تعديل بيانات جديد</value>
+  </data>
+  <data name="New replacement document" xml:space="preserve">
+    <value>مستند بديل جديد</value>
+  </data>
+  <data name="New support message" xml:space="preserve">
+    <value>رسالة دعم جديدة</value>
+  </data>
+  <data name="DoctorAwaitingApproval" xml:space="preserve">
+    <value>طبيب في انتظار الاعتماد</value>
+  </data>
+  <data name="DocumentReplacementSubmitted" xml:space="preserve">
+    <value>مستند بديل للمراجعة</value>
+  </data>
+  <data name="ProfileChangeRequested" xml:space="preserve">
+    <value>طلب تعديل بيانات</value>
+  </data>
+  <data name="SupportMessageFromUser" xml:space="preserve">
+    <value>رسالة دعم من مستخدم</value>
+  </data>
+  <data name="Message must contain text, an attachment, or both." xml:space="preserve">
+    <value>الرسالة لازم يكون فيها نص أو مرفق أو الاتنين.</value>
+  </data>
+  <data name="You are not authorized to participate in this conversation." xml:space="preserve">
+    <value>غير مسموح لك بالمشاركة في هذه المحادثة.</value>
+  </data>
+  <data name="Messaging is disabled while either account is inactive." xml:space="preserve">
+    <value>المراسلة متوقفة لأن أحد الحسابين غير نشط.</value>
+  </data>
+  <data name="Ongoing conversations with your patients." xml:space="preserve">
+    <value>محادثات مستمرة مع مرضاك.</value>
+  </data>
+  <data name="Talk to doctors you&#x27;ve completed a visit with." xml:space="preserve">
+    <value>تحدث مع الأطباء الذين أتممت معهم زيارة.</value>
+  </data>
+  <data name="{0}m" xml:space="preserve">
+    <value>{0}د</value>
+  </data>
+  <data name="{0}h" xml:space="preserve">
+    <value>{0}س</value>
+  </data>
+  <data name="Search patients" xml:space="preserve">
+    <value>ابحث عن مريض</value>
+  </data>
+  <data name="Search conversations" xml:space="preserve">
+    <value>ابحث في المحادثات</value>
+  </data>
+  <data name="Other doctors appear here after your first completed visit with them." xml:space="preserve">
+    <value>يظهر باقي الأطباء هنا بعد أول زيارة مكتملة معهم.</value>
+  </data>
+  <data name="The chat started after your visit on {0}" xml:space="preserve">
+    <value>بدأت المحادثة بعد زيارتك في {0}</value>
+  </data>
+  <data name="Messages can&#x27;t be deleted after they&#x27;re sent." xml:space="preserve">
+    <value>لا يمكن حذف الرسائل بعد إرسالها.</value>
+  </data>
+  <data name="We&#x27;re here to help." xml:space="preserve">
+    <value>نحن هنا لمساعدتك.</value>
+  </data>
+  <data name="Contact us in the app" xml:space="preserve">
+    <value>تواصل عبر التطبيق</value>
+  </data>
+  <data name="Chat with our team · we usually reply within hours" xml:space="preserve">
+    <value>تحدث مع فريقنا · نرد عادةً خلال ساعات</value>
+  </data>
+  <data name="Open chat" xml:space="preserve">
+    <value>فتح المحادثة</value>
+  </data>
+  <data name="Sat–Thu, 9 AM – 9 PM" xml:space="preserve">
+    <value>السبت–الخميس، 9 ص – 9 م</value>
+  </data>
+  <data name="Call now" xml:space="preserve">
+    <value>اتصل الآن</value>
+  </data>
+  <data name="Send email" xml:space="preserve">
+    <value>إرسال بريد</value>
+  </data>
+  <data name="Your conversation with MediCare" xml:space="preserve">
+    <value>محادثتك مع ميدي كير</value>
+  </data>
+  <data name="One ongoing conversation — all your previous messages stay here." xml:space="preserve">
+    <value>محادثة واحدة مستمرة، وكل رسائلك السابقة تبقى هنا.</value>
+  </data>
+  <data name="One ongoing conversation per user — no tickets." xml:space="preserve">
+    <value>محادثة واحدة مستمرة لكل مستخدم — بدون تذاكر.</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Patients" xml:space="preserve">
+    <value>المرضى</value>
+  </data>
+  <data name="Conversation since {0}" xml:space="preserve">
+    <value>محادثة منذ {0}</value>
+  </data>
+  <data name="Earlier messages in the conversation stay visible — there are no tickets or closing." xml:space="preserve">
+    <value>الرسائل السابقة في المحادثة تظل ظاهرة، فلا توجد تذاكر أو إغلاق.</value>
+  </data>
+  <data name="Write a reply..." xml:space="preserve">
+    <value>اكتب ردًا…</value>
+  </data>
+  <data name="Updates on your appointments, medicines and messages." xml:space="preserve">
+    <value>تحديثات مواعيدك وأدويتك ورسائلك.</value>
+  </data>
+  <data name="Earlier" xml:space="preserve">
+    <value>سابقًا</value>
+  </data>
+  <data name="You can mark notifications as read, but you can&#x27;t delete them. Choose the channels for each event in Settings." xml:space="preserve">
+    <value>يمكنك تحديد الإشعارات كمقروءة لكن لا يمكن حذفها. اختر القنوات لكل حدث من الإعدادات.</value>
+  </data>
+  <data name="Notification preferences" xml:space="preserve">
+    <value>تفضيلات الإشعارات</value>
+  </data>
+  <data name="Choose how you want to be notified for each event." xml:space="preserve">
+    <value>اختر طريقة إشعارك لكل حدث.</value>
+  </data>
+  <data name="App" xml:space="preserve">
+    <value>التطبيق</value>
+  </data>
+  <data name="Default: Email on, App on, SMS off. If you turn off every channel for an event you won&#x27;t be notified about it. Password reset messages are always sent." xml:space="preserve">
+    <value>الافتراضي: البريد مفعّل، التطبيق مفعّل، SMS غير مفعّل. إذا أوقفت كل القنوات لحدث ما فلن يصلك إشعار به. رسائل استعادة كلمة المرور تُرسل دائمًا.</value>
+  </data>
+  <data name="Appointment confirmed" xml:space="preserve">
+    <value>تأكيد الموعد</value>
+  </data>
+  <data name="Appointment cancelled" xml:space="preserve">
+    <value>إلغاء الموعد</value>
+  </data>
+  <data name="Appointment reminder (24 h before)" xml:space="preserve">
+    <value>تذكير بالموعد (قبلها بـ 24 ساعة)</value>
+  </data>
+  <data name="Medicine reminder" xml:space="preserve">
+    <value>تذكير بالدواء</value>
+  </data>
+  <data name="Prescription about to expire" xml:space="preserve">
+    <value>روشتة على وشك الانتهاء</value>
+  </data>
+  <data name="New chat message" xml:space="preserve">
+    <value>رسالة محادثة جديدة</value>
+  </data>
+  <data name="Support reply" xml:space="preserve">
+    <value>رد الدعم</value>
+  </data>
+  <data name="Doctor waiting for approval" xml:space="preserve">
+    <value>طبيب في انتظار الاعتماد</value>
+  </data>
+  <data name="Replacement document submitted" xml:space="preserve">
+    <value>مستند بديل للمراجعة</value>
+  </data>
+  <data name="Profile change request" xml:space="preserve">
+    <value>طلب تعديل بيانات</value>
+  </data>
+  <data name="A recurring template for one place." xml:space="preserve">
+    <value>قالب متكرر لمكان واحد.</value>
+  </data>
+  <data name="Add place" xml:space="preserve">
+    <value>إضافة مكان</value>
+  </data>
+  <data name="Add weekly shift" xml:space="preserve">
+    <value>إضافة شيفت أسبوعي</value>
+  </data>
+  <data name="Choose a city" xml:space="preserve">
+    <value>اختر المدينة</value>
+  </data>
+  <data name="Choose a governorate" xml:space="preserve">
+    <value>اختر المحافظة</value>
+  </data>
+  <data name="Create and manage the specialties patients see." xml:space="preserve">
+    <value>أنشئ التخصصات التي يراها المرضى وأدِرها.</value>
+  </data>
+  <data name="Deactivate {0}?" xml:space="preserve">
+    <value>إيقاف {0}؟</value>
+  </data>
+  <data name="Deactivating a place cancels all its unfinished confirmed appointments, including the running shift, and notifies the patients. Reactivating it doesn&#x27;t bring these appointments back." xml:space="preserve">
+    <value>إيقاف المكان يلغي كل مواعيده المؤكدة التي لم تنتهِ، بما فيها الشيفت الجاري، ويبلغ المرضى. وإعادة تفعيله لا تُرجع هذه المواعيد.</value>
+  </data>
+  <data name="Deactivating a specialty keeps it on current doctors but stops it from being chosen in the future." xml:space="preserve">
+    <value>إيقاف التخصص يُبقيه عند الأطباء الحاليين لكنه يمنع اختياره مستقبلًا.</value>
+  </data>
+  <data name="Edit place" xml:space="preserve">
+    <value>تعديل المكان</value>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>النهاية</value>
+  </data>
+  <data name="Evening shift" xml:space="preserve">
+    <value>شيفت مسائي</value>
+  </data>
+  <data name="In Arabic:" xml:space="preserve">
+    <value>بالعربية:</value>
+  </data>
+  <data name="In English:" xml:space="preserve">
+    <value>بالإنجليزية:</value>
+  </data>
+  <data name="Morning shift" xml:space="preserve">
+    <value>شيفت صباحي</value>
+  </data>
+  <data name="Night shift" xml:space="preserve">
+    <value>شيفت ليلي</value>
+  </data>
+  <data name="Place" xml:space="preserve">
+    <value>المكان</value>
+  </data>
+  <data name="Place name" xml:space="preserve">
+    <value>اسم المكان</value>
+  </data>
+  <data name="Reactivating the place later won&#x27;t bring back the cancelled appointments." xml:space="preserve">
+    <value>إعادة تفعيل المكان لاحقًا لن تُرجع المواعيد الملغاة.</value>
+  </data>
+  <data name="Recurring shifts" xml:space="preserve">
+    <value>الشيفتات المتكررة</value>
+  </data>
+  <data name="Save place" xml:space="preserve">
+    <value>حفظ المكان</value>
+  </data>
+  <data name="Save shift" xml:space="preserve">
+    <value>حفظ الشيفت</value>
+  </data>
+  <data name="Save specialty" xml:space="preserve">
+    <value>حفظ التخصص</value>
+  </data>
+  <data name="Shifts can&#x27;t overlap or run past midnight. Use separate shifts for days with different hours." xml:space="preserve">
+    <value>لا يمكن أن تتداخل الشيفتات أو تتخطى منتصف الليل. استخدم شيفتات منفصلة للأيام ذات المواعيد المختلفة.</value>
+  </data>
+  <data name="Shown on the home page and in search · JPG or PNG" xml:space="preserve">
+    <value>تظهر في الصفحة الرئيسية وفي البحث · JPG أو PNG</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>البداية</value>
+  </data>
+  <data name="Street, building, floor" xml:space="preserve">
+    <value>الشارع، العمارة، الدور</value>
+  </data>
+  <data name="The place stops taking new bookings right away." xml:space="preserve">
+    <value>يتوقف المكان عن استقبال حجوزات جديدة فورًا.</value>
+  </data>
+  <data name="The shift can&#x27;t overlap your other shifts (at any place) or run past midnight. Use separate shifts for days with different hours." xml:space="preserve">
+    <value>لا يمكن أن يتداخل الشيفت مع شيفتاتك الأخرى (في أي مكان) أو يتخطى منتصف الليل. استخدم شيفتات منفصلة للأيام ذات المواعيد المختلفة.</value>
+  </data>
+  <data name="Unfinished confirmed appointments will be cancelled, including today&#x27;s running shift, and the patients will be notified." xml:space="preserve">
+    <value>سيتم إلغاء المواعيد المؤكدة التي لم تنتهِ، بما فيها شيفت اليوم الجاري، وإبلاغ المرضى.</value>
+  </data>
+  <data name="Upload image" xml:space="preserve">
+    <value>رفع صورة</value>
+  </data>
+  <data name="Visit fee:" xml:space="preserve">
+    <value>سعر الكشف:</value>
+  </data>
+  <data name="Weekly templates for each place. Booked days stay protected when you edit." xml:space="preserve">
+    <value>قوالب أسبوعية لكل مكان. الأيام المحجوزة تظل محمية عند التعديل.</value>
+  </data>
+  <data name="Where you work and your visit fees." xml:space="preserve">
+    <value>أماكن عملك وأسعار الكشف.</value>
+  </data>
+  <data name="Your week at a glance: shifts, bookings and time off." xml:space="preserve">
+    <value>أسبوعك في لمحة: الشيفتات والحجوزات والإجازات.</value>
+  </data>
+  <data name="e.g. 400" xml:space="preserve">
+    <value>مثال: 400</value>
+  </data>
+  <data name="e.g. Maadi Clinic" xml:space="preserve">
+    <value>مثال: عيادة المعادي</value>
+  </data>
+  <data name="{0} doctors" xml:space="preserve">
+    <value>{0} أطباء</value>
+  </data>
+  <data name="{0} patients" xml:space="preserve">
+    <value>{0} مرضى</value>
+  </data>
+  <data name="{0} weekly shifts" xml:space="preserve">
+    <value>{0} شيفتات أسبوعية</value>
+  </data>
+  <data name="Load earlier messages" xml:space="preserve">
+    <value>تحميل الرسائل الأقدم</value>
+  </data>
+  <data name="Choose a new image only if you want to replace the current one." xml:space="preserve">
+    <value>اختر صورة جديدة فقط لو عايز تستبدل الصورة الحالية.</value>
+  </data>
+  <data name="Delete specialty" xml:space="preserve">
+    <value>حذف التخصص</value>
+  </data>
+  <data name="Edit specialty" xml:space="preserve">
+    <value>تعديل التخصص</value>
+  </data>
+  <data name="The specialty and its image are deleted for good. This can&#x27;t be undone." xml:space="preserve">
+    <value>هيتم حذف التخصص وصورته نهائيًا، ومينفعش التراجع عن ده.</value>
+  </data>
+  <data name="This specialty is used by doctors, so it can&#x27;t be deleted. Deactivate it instead." xml:space="preserve">
+    <value>التخصص ده مستخدم عند أطباء، فمينفعش يتحذف. أوقفه بدل الحذف.</value>
+  </data>
+  <data name="The specialty was deleted." xml:space="preserve">
+    <value>تم حذف التخصص.</value>
+  </data>
+  <data name="Change this prescription to non-chronic? The chronic conditions you recorded for it are removed from the patient&#x27;s profile unless another prescription still uses them. Other doctors&#x27; conditions are not changed." xml:space="preserve">
+    <value>تحويل الروشتة دي لغير مزمنة؟ الحالات المزمنة اللي إنت سجلتها ليها هتتشال من ملف المريض، إلا لو روشتة تانية لسه مستخدماها. حالات الدكاترة التانيين مش هتتغير.</value>
   </data>
 </root>

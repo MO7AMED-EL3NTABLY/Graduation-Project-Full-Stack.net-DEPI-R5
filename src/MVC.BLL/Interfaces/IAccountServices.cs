@@ -33,6 +33,9 @@ namespace MVC.BLL.Interfaces
 
         Task<DoctorStatusDto?> GetDoctorStatusAsync(string doctorId);
 
+        // Light check on every Doctor-area request: null = not a doctor
+        Task<ApprovalStatus?> GetDoctorApprovalStatusAsync(string doctorId);
+
         // A rejected doctor uploads a new license and certificate and goes back to Pending
         Task<ServiceResult> ResubmitDoctorDocumentsAsync(string doctorId, FileUpload? license, FileUpload? graduationCertificate);
     }

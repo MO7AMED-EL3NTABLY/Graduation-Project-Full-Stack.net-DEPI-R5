@@ -1,0 +1,58 @@
+/* MediCare — Admin specialties (Figma A04 Specialties) */
+
+.mc-spec {
+    display: flex;
+    align-items: stretch;
+    background: var(--neutral-0);
+    border: 1px solid var(--neutral-100);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+    .mc-spec.is-inactive .mc-spec__info, .mc-spec.is-inactive .mc-spec__image { opacity: .55; }
+
+.mc-spec__body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 20px; }
+.mc-spec__info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mc-spec__name { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; line-height: 1.4; color: var(--neutral-900); }
+.mc-spec__en { font-size: 12px; font-weight: 500; color: var(--neutral-600); }
+    .mc-spec__en span { color: var(--neutral-900); }
+.mc-spec__actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .mc-spec__actions form { margin: 0; }
+
+.mc-spec__image {
+    width: 140px;
+    flex-shrink: 0;
+    background: var(--primary-50) center / cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-600);
+}
+
+    .mc-spec__image svg { width: 32px; height: 32px; opacity: .6; }
+
+.mc-count-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--primary-50); color: var(--primary-700); font-size: 12px; font-weight: 500; }
+    .mc-count-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Dashed image box in the add form */
+.mc-image-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 16px;
+    border: 1.5px dashed var(--primary-200);
+    border-radius: 16px;
+    background: var(--primary-50);
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 16px;
+}
+
+    .mc-image-drop.has-file { border-style: solid; }
+    .mc-image-drop__icon { width: 40px; height: 40px; border-radius: 12px; background: var(--neutral-0); color: var(--primary-600); display: inline-flex; align-items: center; justify-content: center; }
+        .mc-image-drop__icon svg { width: 20px; height: 20px; }
+    .mc-image-drop__title { font-size: 14px; font-weight: 500; color: var(--neutral-900); }
+    .mc-image-drop__hint { font-size: 12px; color: var(--neutral-600); }
+    .mc-image-drop__action { font-size: 14px; font-weight: 600; color: var(--primary-700); }
+    .mc-image-drop input { display: none; }

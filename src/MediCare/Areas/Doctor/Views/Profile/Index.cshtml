@@ -122,6 +122,15 @@ else if (p.ApprovalStatus == ApprovalStatus.Rejected)
                     {
                         <span class="mc-badge mc-badge--warning">@L["Pending"]</span>
                     }
+                    else if (p.ApprovalStatus == ApprovalStatus.Pending)
+                    {
+                        @* Before the first approval nothing is "approved" yet: the admin is still reviewing the documents *@
+                        <span class="mc-badge mc-badge--warning">@L["Under review"]</span>
+                    }
+                    else if (p.ApprovalStatus == ApprovalStatus.Rejected)
+                    {
+                        <span class="mc-badge mc-badge--danger">@L["Rejected"]</span>
+                    }
                     else
                     {
                         <span class="mc-badge mc-badge--success">@L["Approved"]</span>

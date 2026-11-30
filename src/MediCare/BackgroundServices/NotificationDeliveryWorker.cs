@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MVC.BLL.Common;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Notifications;
@@ -40,8 +41,9 @@ namespace MVC.PL.BackgroundServices
         {
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<MediCareDbContext>();
-            var emailSender = scope.ServiceProvider.GetRequiredService<IMediCareEmailSender>();
-            var smsSender = scope.ServiceProvider.GetRequiredService<IMediCareSmsSender>();
+            // The same senders as the accounts module: SMTP (or the log in Development) and the SMS sender
+            var emailSender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
+            var smsSender = scope.ServiceProvider.GetRequiredService<ISmsSender>();
 
             var pendingList = await db.Notifications
                 .Include(n => n.User)
@@ -80,7 +82,7 @@ namespace MVC.PL.BackgroundServices
 
         private async Task TrySendEmailAsync(
             MediCareDbContext db,
-            IMediCareEmailSender emailSender,
+            IEmailSender emailSender,
             Notification notification,
             CancellationToken ct)
         {
@@ -94,7 +96,10 @@ namespace MVC.PL.BackgroundServices
 
             try
             {
-                await emailSender.SendEmailAsync(notification.User.Email, notification.Title, notification.Body, ct);
+                var accepted = await emailSender.SendAsync(notification.User.Email, notification.Title,
+                    EmailTemplates.NotificationEmail(notification.Title, notification.Body));
+                if (!accepted)
+                    throw new InvalidOperationException("The mail server did not accept the notification email."); // Retried (max 3)
                 notification.EmailStatus = DeliveryStatus.Sent;
                 notification.EmailLastError = null; // تصفير آخر خطأ عند النجاح
             }
@@ -111,7 +116,7 @@ namespace MVC.PL.BackgroundServices
 
         private async Task TrySendSmsAsync(
             MediCareDbContext db,
-            IMediCareSmsSender smsSender,
+            ISmsSender smsSender,
             Notification notification,
             CancellationToken ct)
         {
@@ -124,7 +129,7 @@ namespace MVC.PL.BackgroundServices
 
             try
             {
-                await smsSender.SendSmsAsync(notification.User.PhoneNumber, $"{notification.Title}: {notification.Body}", ct);
+                await smsSender.SendAsync(notification.User.PhoneNumber, $"{notification.Title}: {notification.Body}");
                 notification.SmsStatus = DeliveryStatus.Sent;
                 notification.SmsLastError = null;
             }

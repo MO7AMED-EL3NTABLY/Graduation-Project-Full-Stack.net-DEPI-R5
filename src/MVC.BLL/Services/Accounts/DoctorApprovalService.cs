@@ -18,7 +18,9 @@ namespace MVC.BLL.Services.Accounts
 
         public async Task<ApprovalCountsDto> GetCountsAsync() => new()
         {
-            Initial = await _db.DoctorProfiles.CountAsync(d => d.ApprovalStatus == ApprovalStatus.Pending),
+            // Only doctors who finished email + phone verification are ready for review
+            Initial = await _db.DoctorProfiles.CountAsync(d => d.ApprovalStatus == ApprovalStatus.Pending
+                && d.User.EmailConfirmed && d.User.PhoneNumberConfirmed),
             Replacements = await ReplacementsQuery().CountAsync()
         };
 
@@ -49,8 +51,13 @@ namespace MVC.BLL.Services.Accounts
                 _ => ApprovalStatus.Pending
             };
 
-            var items = await _db.DoctorProfiles
-                .Where(d => d.ApprovalStatus == status)
+            var query = _db.DoctorProfiles.Where(d => d.ApprovalStatus == status);
+
+            // The review queue shows only verified doctors (an unverified doctor can't even log in to the dashboard)
+            if (status == ApprovalStatus.Pending)
+                query = query.Where(d => d.User.EmailConfirmed && d.User.PhoneNumberConfirmed);
+
+            var items = await query
                 .Select(d => new ApprovalListItemDto
                 {
                     DoctorId = d.DoctorId,

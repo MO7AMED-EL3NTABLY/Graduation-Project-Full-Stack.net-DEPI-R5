@@ -21,19 +21,27 @@ namespace MVC.BLL.Services.Infrastructure
         }
     }
 
-    // Fake SMS sender for development only: writes the message (and its code) to the log
+    // Fake SMS sender until a real SMS provider is connected.
+    // Development: writes the number and the message (with its code) to the log so the flows can be tested.
+    // Anywhere else: writes only the masked number - never the code or the text (OTP codes and medical
+    // notification text must not end up in log files)
     public class LoggingSmsSender : ISmsSender
     {
         private readonly ILogger<LoggingSmsSender> _logger;
+        private readonly bool _logMessageText;
 
-        public LoggingSmsSender(ILogger<LoggingSmsSender> logger)
+        public LoggingSmsSender(ILogger<LoggingSmsSender> logger, bool logMessageText)
         {
             _logger = logger;
+            _logMessageText = logMessageText;
         }
 
         public Task SendAsync(string toPhoneNumber, string message)
         {
-            _logger.LogWarning("[FAKE SMS] To: {To} | {Message}", toPhoneNumber, message);
+            if (_logMessageText)
+                _logger.LogWarning("[FAKE SMS] To: {To} | {Message}", toPhoneNumber, message);
+            else
+                _logger.LogWarning("[FAKE SMS] Not sent (no SMS provider). To: {To}", MVC.BLL.Common.ContactFormat.MaskPhone(toPhoneNumber));
             return Task.CompletedTask;
         }
     }

@@ -22,9 +22,11 @@ namespace MVC.BLL.Interfaces
             string userId,
             CancellationToken cancellationToken = default);
 
+        // Only the latest messageLimit messages are loaded (MessagePaging)
         Task<ChatThreadDetailsDto?> GetThreadDetailsAsync(
             Guid threadId,
             string userId,
+            int messageLimit = MVC.BLL.Common.MessagePaging.PageSize,
             CancellationToken cancellationToken = default);
 
         Task<(ChatMessageDto? Message, string? RecipientUserId, string? Error)> SendMessageAsync(

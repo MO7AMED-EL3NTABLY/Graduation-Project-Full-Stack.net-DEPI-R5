@@ -8,12 +8,15 @@ namespace MVC.PL.ViewModels.Notifications
         public IReadOnlyList<NotificationDto> Items { get; set; } = Array.Empty<NotificationDto>();
         public int UnreadCount { get; set; }
         public int CurrentPage { get; set; } = 1;
+        public int TotalPages { get; set; } = 1;
+        public bool UnreadOnly { get; set; }
         public string CurrentArea { get; set; } = "Patient";
     }
 
     public class NotificationPreferencesViewModel
     {
         public string CurrentArea { get; set; } = "Patient";
+        public bool ShowSms { get; set; } = true;
         public List<NotificationPreferenceItemViewModel> Items { get; set; } = new();
     }
 

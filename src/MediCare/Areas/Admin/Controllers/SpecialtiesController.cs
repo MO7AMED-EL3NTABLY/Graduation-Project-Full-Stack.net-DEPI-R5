@@ -28,11 +28,12 @@ namespace MVC.PL.Areas.Admin.Controllers
             View(new SpecialtiesPageViewModel { Items = await _specialties.GetAllAsync() });
 
         [HttpPost]
+        [RequestSizeLimit(6 * 1024 * 1024)]
         public async Task<IActionResult> Create([Bind(Prefix = "NewSpecialty")] AddSpecialtyViewModel model)
         {
             if (ModelState.IsValid)
             {
-                var result = await _specialties.CreateAsync(model.NameEn, model.NameAr);
+                var result = await _specialties.CreateAsync(model.NameEn, model.NameAr, await model.Image.ToFileUploadAsync());
                 if (result.Succeeded)
                 {
                     this.Flash(L["The specialty was added."]);
@@ -48,6 +49,25 @@ namespace MVC.PL.Areas.Admin.Controllers
                 NewSpecialty = model
             };
             return View(nameof(Index), page);
+        }
+
+        // Edit modal (Figma A04 "Edit"): names + optional new image
+        [HttpPost]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> Edit(Guid id, string? nameEn, string? nameAr, IFormFile? image)
+        {
+            var result = await _specialties.UpdateAsync(id, nameEn ?? string.Empty, nameAr ?? string.Empty, await image.ToFileUploadAsync());
+            this.FlashResult(result, "The specialty was updated.", L);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Only an unused specialty can be deleted (the service checks doctors and change requests)
+        [HttpPost]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var result = await _specialties.DeleteAsync(id);
+            this.FlashResult(result, "The specialty was deleted.", L);
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]

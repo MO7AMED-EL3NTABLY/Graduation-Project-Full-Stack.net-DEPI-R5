@@ -23,7 +23,18 @@ namespace MVC.BLL.Services.Clinics
         public Task<List<ClinicListItemDto>> GetAllAsync(string doctorId) =>
             OwnedBy(doctorId)
                 .OrderBy(d => d.Location.Name)
-                .Select(ToDto)
+                .Select(d => new ClinicListItemDto
+                {
+                    DoctorLocationId = d.DoctorLocationId,
+                    Name = d.Location.Name,
+                    LocationType = d.Location.LocationType,
+                    Governorate = d.Location.Governorate,
+                    City = d.Location.City,
+                    Address = d.Location.Address,
+                    VisitFee = d.VisitFee,
+                    IsActive = d.IsActive,
+                    WeeklyShifts = _db.Shifts.Count(s => s.DoctorLocationId == d.DoctorLocationId && s.IsActive && !s.IsDeleted)
+                })
                 .ToListAsync();
 
         public Task<ClinicListItemDto?> GetAsync(string doctorId, Guid doctorLocationId) =>

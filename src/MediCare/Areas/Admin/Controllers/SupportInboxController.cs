@@ -1,9 +1,13 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Localization;
 using MVC.BLL.DTOs.Support;
 using MVC.BLL.Interfaces;
 using MVC.DAL.Constants;
+using MVC.PL.Hubs;
+using MVC.PL.Security;
 
 namespace MVC.PL.Areas.Admin.Controllers
 {
@@ -12,21 +16,34 @@ namespace MVC.PL.Areas.Admin.Controllers
     public class SupportInboxController : Controller
     {
         private readonly ISupportService _supportService;
+        private readonly IHubContext<SupportHub> _hub;
+        private readonly IStringLocalizer<SharedResource> L;
 
-        public SupportInboxController(ISupportService supportService)
+        public SupportInboxController(
+            ISupportService supportService,
+            IHubContext<SupportHub> hub,
+            IStringLocalizer<SharedResource> localizer)
         {
             _supportService = supportService;
+            _hub = hub;
+            L = localizer;
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(Guid? conversationId, CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(Guid? conversationId, string? role, int? limit, CancellationToken cancellationToken)
         {
-            var conversations = await _supportService.GetAllConversationsForAdminAsync(cancellationToken);
+            IEnumerable<SupportConversationSummaryDto> all = await _supportService.GetAllConversationsForAdminAsync(cancellationToken);
+
+            // Tabs from Figma A07: All / Patients / Doctors
+            if (role is AppRoles.Patient or AppRoles.Doctor)
+                all = all.Where(c => c.OwnerRole == role);
+            var conversations = all.ToList();
+            ViewBag.RoleFilter = role is AppRoles.Patient or AppRoles.Doctor ? role : null;
             var activeId = conversationId ?? conversations.FirstOrDefault()?.SupportConversationId;
 
             SupportConversationDetailsDto? active = null;
             if (activeId.HasValue)
-                active = await _supportService.GetConversationByIdForAdminAsync(activeId.Value, cancellationToken);
+                active = await _supportService.GetConversationByIdForAdminAsync(activeId.Value, MVC.BLL.Common.MessagePaging.Normalize(limit), cancellationToken);
 
             ViewBag.Conversations = conversations;
             return View(active);
@@ -43,6 +60,15 @@ namespace MVC.PL.Areas.Admin.Controllers
                 isAdmin: true,
                 text,
                 cancellationToken);
+
+            if (error is null)
+            {
+                var adminName = User.FindFirstValue(AppClaimsPrincipalFactory.FullNameClaim) ?? User.Identity?.Name ?? "";
+                await SupportBroadcaster.BroadcastAsync(_hub, conversationId, adminName, isFromAdmin: true, text, cancellationToken);
+            }
+
+            if (Request.IsAjax())
+                return Json(new { ok = error is null, error = error is null ? null : L[error].Value });
 
             if (error is not null)
                 TempData["SupportError"] = error;
