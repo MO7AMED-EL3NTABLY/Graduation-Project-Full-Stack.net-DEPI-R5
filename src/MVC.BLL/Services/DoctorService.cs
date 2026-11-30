@@ -35,7 +35,7 @@ public class DoctorService : IDoctorService
         }
 
         var total = await query.CountAsync();
-
+        var currentYear = DateTime.UtcNow.Year;
         var items = await query
             .OrderBy(d => d.User.FullName)
             .Skip((page - 1) * pageSize)
@@ -47,7 +47,7 @@ public class DoctorService : IDoctorService
                 PhotoStorageKey = d.User.ProfilePhotoStorageKey,
                 SpecialtyNameAr = d.Specialty.NameAr,
                 SpecialtyNameEn = d.Specialty.NameEn,
-                YearsOfExperience = d.YearsOfExperience,
+                YearsOfExperience = currentYear - d.PracticeStartYear > 0 ? currentYear - d.PracticeStartYear : 0,
                 AverageRating = d.Reviews.Where(r => r.DeletedAtUtc == null).Average(r => (double?)r.Rating),
                 ReviewsCount = d.Reviews.Count(r => r.DeletedAtUtc == null)
             })
@@ -64,6 +64,7 @@ public class DoctorService : IDoctorService
 
     public async Task<DoctorDetailsDto?> GetDetailsAsync(string doctorId)
     {
+        var currentYear = DateTime.UtcNow.Year;
         return await _context.DoctorProfiles
             .AsNoTracking()
             .Where(d => d.DoctorId == doctorId
@@ -78,7 +79,7 @@ public class DoctorService : IDoctorService
                 SpecialtyNameEn = d.Specialty.NameEn,
                 University = d.University,
                 GraduationYear = d.GraduationYear,
-                YearsOfExperience = d.YearsOfExperience,
+                YearsOfExperience = currentYear - d.PracticeStartYear > 0 ? currentYear - d.PracticeStartYear : 0,
                 Bio = d.Bio,
                 AverageRating = d.Reviews.Where(r => r.DeletedAtUtc == null).Average(r => (double?)r.Rating),
                 ReviewsCount = d.Reviews.Count(r => r.DeletedAtUtc == null),
