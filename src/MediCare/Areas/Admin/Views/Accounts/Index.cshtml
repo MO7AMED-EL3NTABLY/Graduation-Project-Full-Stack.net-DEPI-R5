@@ -1,0 +1,105 @@
+﻿@using MVC.PL.ViewModels.Accounts
+@model AdminAccountsPageViewModel
+@{
+    ViewData["Title"] = L["Accounts"];
+    ViewData["Subtitle"] = L["Activate or deactivate accounts and add new admins."].Value;
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
+}
+
+<div class="mc-card mb-3">
+    <div class="mc-card__head">
+        <h2 class="mc-card__title">@L["Add admin"]</h2>
+    </div>
+    <form asp-action="Create" method="post" novalidate>
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div>
+        }
+        <div class="mc-row">
+            <div class="mc-field">
+                <label class="mc-label" asp-for="Form.FullName">@L["Full name"]</label>
+                <input class="mc-input" asp-for="Form.FullName" autocomplete="off" />
+            </div>
+            <div class="mc-field">
+                <label class="mc-label" asp-for="Form.Email">@L["Email"]</label>
+                <input class="mc-input" asp-for="Form.Email" dir="ltr" autocomplete="off" />
+            </div>
+        </div>
+        <div class="mc-row">
+            <div class="mc-field">
+                <label class="mc-label" asp-for="Form.Password">@L["Password"]</label>
+                <input class="mc-input" asp-for="Form.Password" dir="ltr" autocomplete="new-password" />
+            </div>
+            <div class="mc-field">
+                <label class="mc-label" asp-for="Form.ConfirmPassword">@L["Confirm password"]</label>
+                <input class="mc-input" asp-for="Form.ConfirmPassword" dir="ltr" autocomplete="new-password" />
+            </div>
+        </div>
+        <p class="mc-hint">@L[PasswordRules.Message]</p>
+        <button type="submit" class="mc-btn mc-btn--primary">@L["Add"]</button>
+    </form>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="mc-card"><p class="mc-empty">@L["Nothing to show here."]</p></div>
+}
+else
+{
+    <div class="mc-table-wrap">
+        <table class="mc-table">
+            <thead>
+                <tr>
+                    <th>@L["Full name"]</th>
+                    <th>@L["Email"]</th>
+                    <th>@L["Phone number"]</th>
+                    <th>@L["Role"]</th>
+                    <th>@L["Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Items)
+                {
+                    <tr>
+                        <td>@a.FullName</td>
+                        <td><span dir="ltr">@a.Email</span></td>
+                        <td><span dir="ltr">@(a.PhoneNumber ?? "—")</span></td>
+                        <td>@L[a.Role]</td>
+                        <td>
+                            <span class="mc-badge @(a.IsActive ? "mc-badge--success" : "mc-badge--neutral")">
+                                @(a.IsActive ? L["Active"] : L["Inactive"])
+                            </span>
+                        </td>
+                        <td>
+                            <div class="mc-table__actions">
+                                @if (a.UserId == currentUserId)
+                                {
+                                    <span class="mc-hint">@L["You"]</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="SetActive" asp-route-id="@a.UserId" method="post"
+                                          data-confirm="@(a.IsActive ? L["This user won't be able to sign in. Continue?"].Value : "")">
+                                        <input type="hidden" name="isActive" value="@(a.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm">
+                                            @(a.IsActive ? L["Deactivate"] : L["Activate"])
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <partial name="Accounts/_Flash" />
+    <script src="~/js/accounts.js" asp-append-version="true"></script>
+}
