@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MVC.BLL.Interfaces;
+using MVC.BLL.Services.Accounts;
 using MVC.BLL.Services.Clinics;
 using MVC.BLL.Services.Schedule;
 using MVC.BLL.Services.Specialties;
@@ -17,6 +18,7 @@ namespace MVC.BLL
             services.AddScoped<IAdditionalShiftService, AdditionalShiftService>();
             services.AddScoped<IShiftExceptionService, ShiftExceptionService>();
             services.AddScoped<IVacationService, VacationService>();
+            services.AddScoped<IAdminAccountService, AdminAccountService>();
             return services;
         }
     }
