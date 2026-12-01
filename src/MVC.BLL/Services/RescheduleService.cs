@@ -261,7 +261,7 @@ public class RescheduleService : IRescheduleService
         };
     }
 
-    // One transaction: the old appointment is cancelled and the new one is created
+    // One transaction: the same appointment (same AppointmentId) moves to the new shift and date
     public async Task<ConfirmResultDto> ConfirmAsync(Guid holdId, string patientId)
     {
         await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
@@ -328,43 +328,32 @@ public class RescheduleService : IRescheduleService
 
         try
         {
-            // 1) cancel the old appointment first (keeps the unique index on patient + doctor + day happy)
-            original.Status = AppointmentStatus.Cancelled;
-            original.CancelledAtUtc = utcNow;
-            original.CancelledByUserId = patientId;
-            original.CancellationReason = "Rescheduled by the patient";
-            await _context.SaveChangesAsync();
+            // 1) move the SAME appointment to the new shift and date, and delete the hold
+            original.ShiftId = hold.ShiftId;
+            original.AdditionalShiftId = null;
+            original.AppointmentDate = hold.AppointmentDate;
+            original.VisitFee = shift.DoctorLocation.VisitFee;   // copied at confirmation time
+            original.BookedAtUtc = utcNow;                       // goes to the end of the new queue
 
-            // Clean up old appointment's reminders and notifications
-            await _reminders.CancelAppointmentReminderAsync(original.AppointmentId, saveChanges: false);
-            await _notifications.DeleteAppointmentNotificationsAsync(original.AppointmentId, saveChanges: false);
-
-            // 2) create the new one and delete the hold
-            var appointment = new Appointment
-            {
-                AppointmentId = Guid.NewGuid(),
-                PatientId = patientId,
-                DoctorId = doctorId,
-                ShiftId = hold.ShiftId,
-                AdditionalShiftId = null,
-                AppointmentDate = hold.AppointmentDate,
-                VisitFee = shift.DoctorLocation.VisitFee,   // copied at confirmation time
-                Status = AppointmentStatus.Confirmed,
-                BookedAtUtc = utcNow
-            };
-
-            _context.Appointments.Add(appointment);
             _context.BookingHolds.Remove(hold);
-            await _context.SaveChangesAsync();
 
-            // 3) Notify patient & doctor, and schedule the new reminder
+            // 2) delete the old reminders and notifications, then schedule the new reminder
+            var newStartUtc = CairoTime.ToUtc(hold.AppointmentDate, times.Value.Start);
+            await _reminders.ReplaceAppointmentReminderOnRescheduleAsync(
+                original.AppointmentId,
+                patientId,
+                newStartUtc,
+                utcNow,
+                saveChanges: false);
+
+            // 3) notify patient & doctor
             await _notifications.CreateAsync(new CreateNotificationDto
             {
                 UserId = patientId,
                 EventType = NotificationEventType.AppointmentConfirmed,
                 Title = "Appointment rescheduled",
                 Body = $"Your appointment with Dr. {doctorName} has been rescheduled to {hold.AppointmentDate:yyyy-MM-dd} ({timeRange}) at {locationName}.",
-                AppointmentId = appointment.AppointmentId
+                AppointmentId = original.AppointmentId
             }, saveChanges: false);
 
             await _notifications.CreateAsync(new CreateNotificationDto
@@ -373,21 +362,13 @@ public class RescheduleService : IRescheduleService
                 EventType = NotificationEventType.AppointmentConfirmed,
                 Title = "Appointment rescheduled",
                 Body = $"{patientName} rescheduled their appointment to {hold.AppointmentDate:yyyy-MM-dd} ({timeRange}) at {locationName}.",
-                AppointmentId = appointment.AppointmentId
+                AppointmentId = original.AppointmentId
             }, saveChanges: false);
-
-            var newStartUtc = CairoTime.ToUtc(hold.AppointmentDate, times.Value.Start);
-            await _reminders.ScheduleAppointmentReminderAsync(
-                appointment.AppointmentId,
-                patientId,
-                newStartUtc,
-                utcNow,
-                saveChanges: false);
 
             await _context.SaveChangesAsync();
             await tx.CommitAsync();
 
-            return new ConfirmResultDto { Success = true, AppointmentId = appointment.AppointmentId };
+            return new ConfirmResultDto { Success = true, AppointmentId = original.AppointmentId };
         }
         catch (DbUpdateException)
         {
