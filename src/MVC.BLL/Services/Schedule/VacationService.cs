@@ -26,7 +26,7 @@ namespace MVC.BLL.Services.Schedule
         // Finished vacations are history
         public Task<List<VacationListItemDto>> GetAllAsync(string doctorId)
         {
-            var today = CairoToday();
+            var today = CairoTime.Today();
             return _db.VacationDays
                 .Where(v => v.DoctorId == doctorId && v.EndDate >= today)
                 .OrderBy(v => v.StartDate)
@@ -41,7 +41,7 @@ namespace MVC.BLL.Services.Schedule
 
         public async Task<ServiceResult> CreateAsync(string doctorId, VacationInputDto input)
         {
-            if (input.StartDate < CairoToday())
+            if (input.StartDate < CairoTime.Today())
                 return ServiceResult.Fail("The vacation can't start in the past.");
 
             if (input.EndDate < input.StartDate)
@@ -59,7 +59,7 @@ namespace MVC.BLL.Services.Schedule
                 StartDate = input.StartDate,
                 EndDate = input.EndDate
             });
-            await CancelBookingsAsync(doctorId, input.StartDate, input.EndDate);
+            await CancelBookingsAsync(doctorId, input.StartDate, input.EndDate, input.Reason);
 
             // One SaveChanges = one transaction: the vacation and the cancellations go together
             await _db.SaveChangesAsync();
@@ -69,7 +69,7 @@ namespace MVC.BLL.Services.Schedule
 
         public async Task<ServiceResult> DeleteAsync(string doctorId, Guid vacationDayId)
         {
-            var today = CairoToday();
+            var today = CairoTime.Today();
             var vacation = await _db.VacationDays.FirstOrDefaultAsync(v =>
                 v.VacationDayId == vacationDayId && v.DoctorId == doctorId && v.EndDate >= today);
             if (vacation is null)
@@ -83,7 +83,7 @@ namespace MVC.BLL.Services.Schedule
         }
 
         // A vacation covers all the doctor's clinics, weekly and extra shifts
-        private async Task CancelBookingsAsync(string doctorId, DateOnly from, DateOnly to)
+        private async Task CancelBookingsAsync(string doctorId, DateOnly from, DateOnly to, string? reason)
         {
             var appointments = await _db.Appointments
                 .Where(a => a.DoctorId == doctorId
@@ -91,22 +91,12 @@ namespace MVC.BLL.Services.Schedule
                     && a.AppointmentDate >= from && a.AppointmentDate <= to)
                 .ToListAsync();
 
+            var nowUtc = DateTimeOffset.UtcNow;
             foreach (var appointment in appointments)
             {
-                appointment.Status = AppointmentStatus.Cancelled;
-                appointment.CancelledAtUtc = DateTimeOffset.UtcNow;
-                appointment.CancelledByUserId = null; // System cancellation: no user is recorded (Design Doc §7.5)
-                appointment.CancellationReason = "The doctor is on vacation.";
-
-                await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
-                await _notifications.CreateAsync(new CreateNotificationDto
-                {
-                    UserId = appointment.PatientId,
-                    EventType = NotificationEventType.AppointmentCancelled,
-                    Title = "Appointment cancelled",
-                    Body = $"The doctor cancelled your appointment on {appointment.AppointmentDate:yyyy-MM-dd}.",
-                    AppointmentId = appointment.AppointmentId
-                }, saveChanges: false);
+                await SystemCancellations.CancelAsync(_notifications, _reminders, appointment,
+                    reason, nowUtc,
+                    $"Your appointment on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled because the doctor is on vacation.");
             }
 
             // Temporary holds are deleted so they can't be confirmed
@@ -116,13 +106,6 @@ namespace MVC.BLL.Services.Schedule
                         || h.AdditionalShift!.DoctorLocation.DoctorId == doctorId))
                 .ToListAsync();
             _db.BookingHolds.RemoveRange(holds);
-        }
-
-        private static DateOnly CairoToday()
-        {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo");
-            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone));
         }
     }
 }

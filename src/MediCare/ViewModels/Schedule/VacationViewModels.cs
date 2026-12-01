@@ -11,6 +11,10 @@ namespace MVC.PL.ViewModels.Schedule
 
         [Required(ErrorMessage = "Choose the end date.")]
         public DateOnly? EndDate { get; set; }
+
+        // Optional; stored on the appointments the vacation cancels (empty -> NULL)
+        [StringLength(500, ErrorMessage = "The reason is too long.")]
+        public string? Reason { get; set; }
     }
 
     // Everything the page shows: the table + the form

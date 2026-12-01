@@ -62,10 +62,10 @@ namespace MVC.PL.Areas.Admin.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SetActive(string id, bool isActive)
+        public async Task<IActionResult> SetActive(string id, bool isActive, string? cancellationReason)
         {
             var currentAdminId = _users.GetUserId(User)!;
-            var result = await _accounts.SetActiveAsync(id, isActive, currentAdminId);
+            var result = await _accounts.SetActiveAsync(id, isActive, currentAdminId, cancellationReason);
             this.FlashResult(result, "The account was updated.", L);
             return RedirectToAction(nameof(Index));
         }

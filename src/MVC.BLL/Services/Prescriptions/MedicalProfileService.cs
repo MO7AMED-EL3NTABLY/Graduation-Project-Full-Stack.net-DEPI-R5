@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Prescriptions;
 using MVC.BLL.Interfaces;
@@ -64,7 +64,7 @@ namespace MVC.BLL.Services.Prescriptions
                 })
                 .ToListAsync();
 
-            var today = DateOnly.FromDateTime(CairoTime.Now(nowUtc));
+            var today = CairoTime.Today(nowUtc);
             var age = today.Year - patient.DateOfBirth.Year;
             if (patient.DateOfBirth > today.AddYears(-age))
                 age--;

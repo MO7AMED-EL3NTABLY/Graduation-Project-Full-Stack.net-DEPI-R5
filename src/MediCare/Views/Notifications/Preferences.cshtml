@@ -10,9 +10,9 @@
     <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
 }
 
-@if (TempData["SuccessMessage"] is string msg)
+@if (TempData[MVC.PL.Security.ControllerExtensions.SuccessKey] is string msg)
 {
-    <div class="mc-alert mc-alert--success">@L[msg]</div>
+    <div class="mc-alert mc-alert--success">@msg</div>
 }
 
 <div style="max-width:760px;">

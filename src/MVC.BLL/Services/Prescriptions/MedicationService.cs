@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Prescriptions;
 using MVC.BLL.Interfaces;
@@ -19,7 +19,7 @@ namespace MVC.BLL.Services.Prescriptions
         public async Task<MedicationDayDto> GetDayAsync(string patientId, DateOnly? date)
         {
             var nowUtc = DateTimeOffset.UtcNow;
-            var today = DateOnly.FromDateTime(CairoTime.Now(nowUtc));
+            var today = CairoTime.Today(nowUtc);
             var day = date ?? today;
 
             // Week strip: Sunday..Saturday (Figma)
@@ -74,7 +74,7 @@ namespace MVC.BLL.Services.Prescriptions
                 Date = day,
                 Today = today,
                 WeekDays = weekDays,
-                DaysWithDoses = weekTimes.Select(t => DateOnly.FromDateTime(CairoTime.Now(t))).Distinct().ToList(),
+                DaysWithDoses = weekTimes.Select(t => CairoTime.Today(t)).Distinct().ToList(),
                 Doses = doses.Select(d => new DoseDto
                 {
                     MedicationDoseLogId = d.MedicationDoseLogId,
@@ -96,7 +96,7 @@ namespace MVC.BLL.Services.Prescriptions
         public async Task<ServiceResult> MarkTakenAsync(string patientId, Guid doseLogId)
         {
             var nowUtc = DateTimeOffset.UtcNow;
-            var endOfTodayUtc = CairoTime.ToUtc(DateOnly.FromDateTime(CairoTime.Now(nowUtc)).AddDays(1), TimeOnly.MinValue);
+            var endOfTodayUtc = CairoTime.ToUtc(CairoTime.Today(nowUtc).AddDays(1), TimeOnly.MinValue);
 
             var updated = await PatientDoses(patientId, nowUtc)
                 .Where(l => l.MedicationDoseLogId == doseLogId

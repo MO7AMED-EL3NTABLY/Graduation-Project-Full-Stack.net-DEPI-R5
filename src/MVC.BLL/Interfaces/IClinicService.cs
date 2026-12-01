@@ -9,6 +9,7 @@ namespace MVC.BLL.Interfaces
         Task<ClinicListItemDto?> GetAsync(string doctorId, Guid doctorLocationId);
         Task<ServiceResult> CreateAsync(string doctorId, ClinicInputDto input);
         Task<ServiceResult> UpdateAsync(string doctorId, Guid doctorLocationId, ClinicInputDto input);
-        Task<ServiceResult> SetActiveAsync(string doctorId, Guid doctorLocationId, bool isActive);
+        // reason: optional, typed by the person who deactivates; stored on the cancelled appointments (empty -> NULL)
+        Task<ServiceResult> SetActiveAsync(string doctorId, Guid doctorLocationId, bool isActive, string? reason = null);
     }
 }

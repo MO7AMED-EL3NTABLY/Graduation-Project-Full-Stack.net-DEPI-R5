@@ -197,10 +197,45 @@
     }
 
     // ---------- Confirmation before important actions ----------
+    // data-confirm="message": a simple confirm.
+    // data-confirm + data-confirm-reason: the _ReasonConfirmModal with an optional reason (actions that
+    // cancel appointments); the reason goes into the form's "cancellationReason" field, empty -> NULL.
+    const reasonModalEl = document.getElementById("mc-reason-modal");
+    let reasonForm = null;
+
     document.addEventListener("submit", e => {
-        const msg = e.target.getAttribute("data-confirm");
-        if (msg && !window.confirm(msg)) e.preventDefault();
+        const form = e.target;
+        const msg = form.getAttribute("data-confirm");
+        if (!msg) return;
+
+        if (form.hasAttribute("data-confirm-reason") && reasonModalEl && window.bootstrap) {
+            e.preventDefault();
+            reasonForm = form;
+            reasonModalEl.querySelector("[data-reason-message]").textContent = msg;
+            reasonModalEl.querySelector("#mc-reason-text").value = "";
+            bootstrap.Modal.getOrCreateInstance(reasonModalEl).show();
+            return;
+        }
+
+        if (!window.confirm(msg)) e.preventDefault();
     });
+
+    if (reasonModalEl) {
+        reasonModalEl.querySelector("[data-reason-confirm]").addEventListener("click", () => {
+            if (!reasonForm) return;
+            let field = reasonForm.querySelector('input[name="cancellationReason"]');
+            if (!field) {
+                field = document.createElement("input");
+                field.type = "hidden";
+                field.name = "cancellationReason";
+                reasonForm.appendChild(field);
+            }
+            field.value = reasonModalEl.querySelector("#mc-reason-text").value.trim();
+            const form = reasonForm;
+            reasonForm = null;
+            form.submit(); // submit() skips the submit event, so the modal doesn't open again
+        });
+    }
 
     // ---------- Flash ----------
     $$(".mc-flash").forEach(el => {

@@ -29,7 +29,7 @@ namespace MVC.BLL.Services.Schedule
         // Only today and later: old exceptions are history
         public Task<List<ShiftExceptionListItemDto>> GetAllAsync(string doctorId)
         {
-            var today = DateOnly.FromDateTime(CairoNow());
+            var today = CairoTime.Today();
             return OwnedBy(doctorId)
                 .Where(e => e.ExceptionDate >= today)
                 .OrderBy(e => e.ExceptionDate)
@@ -65,7 +65,7 @@ namespace MVC.BLL.Services.Schedule
                 return ServiceResult.Fail("This shift doesn't run on that day.");
 
             // The usual shift must not have started yet
-            if (input.ExceptionDate.ToDateTime(shift.StartTime) <= CairoNow())
+            if (input.ExceptionDate.ToDateTime(shift.StartTime) <= CairoTime.Now(DateTimeOffset.UtcNow))
                 return ServiceResult.Fail("Choose a date and time in the future.");
 
             var reason = string.IsNullOrWhiteSpace(input.Reason) ? null : input.Reason.Trim();
@@ -86,7 +86,7 @@ namespace MVC.BLL.Services.Schedule
                 if (end <= start)
                     return ServiceResult.Fail("The end time must be after the start time.");
 
-                if (input.ExceptionDate.ToDateTime(start) <= CairoNow())
+                if (input.ExceptionDate.ToDateTime(start) <= CairoTime.Now(DateTimeOffset.UtcNow))
                     return ServiceResult.Fail("Choose a date and time in the future.");
 
                 if (await _db.VacationDays.AnyAsync(v => v.DoctorId == doctorId && v.StartDate <= input.ExceptionDate && input.ExceptionDate <= v.EndDate))
@@ -110,7 +110,7 @@ namespace MVC.BLL.Services.Schedule
             if (special)
                 await NotifyNewHoursAsync(shift.ShiftId, input.ExceptionDate, input.StartTime!.Value, input.EndTime!.Value);
             else
-                await CancelBookingsAsync(doctorId, shift.ShiftId, input.ExceptionDate);
+                await CancelBookingsAsync(shift.ShiftId, input.ExceptionDate, reason);
 
             // One SaveChanges = one transaction: everything is saved together
             await _db.SaveChangesAsync();
@@ -120,7 +120,7 @@ namespace MVC.BLL.Services.Schedule
 
         public async Task<ServiceResult> DeleteAsync(string doctorId, Guid shiftExceptionId)
         {
-            var today = DateOnly.FromDateTime(CairoNow());
+            var today = CairoTime.Today();
             var exception = await OwnedBy(doctorId)
                 .Include(e => e.Shift)
                 .FirstOrDefaultAsync(e => e.ShiftExceptionId == shiftExceptionId && e.ExceptionDate >= today);
@@ -191,18 +191,14 @@ namespace MVC.BLL.Services.Schedule
                     && a.Status == AppointmentStatus.Confirmed)
                 .ToListAsync();
 
-        private async Task CancelBookingsAsync(string doctorId, Guid shiftId, DateOnly date)
+        // reason: the exception's optional reason, also stored on the cancelled appointments
+        private async Task CancelBookingsAsync(Guid shiftId, DateOnly date, string? reason)
         {
+            var nowUtc = DateTimeOffset.UtcNow;
             foreach (var appointment in await BookingsOfAsync(shiftId, date))
             {
-                appointment.Status = AppointmentStatus.Cancelled;
-                appointment.CancelledAtUtc = DateTimeOffset.UtcNow;
-                appointment.CancelledByUserId = doctorId;
-                appointment.CancellationReason = "The doctor cancelled the shift on that day.";
-
-                await _reminders.CancelAppointmentReminderAsync(appointment.AppointmentId, saveChanges: false);
-                await NotifyAsync(appointment, NotificationEventType.AppointmentCancelled,
-                    "Appointment cancelled",
+                await SystemCancellations.CancelAsync(_notifications, _reminders, appointment,
+                    reason, nowUtc,
                     $"The doctor cancelled your appointment on {date:yyyy-MM-dd}.");
             }
 
@@ -247,12 +243,5 @@ namespace MVC.BLL.Services.Schedule
                 Body = body,
                 AppointmentId = appointment.AppointmentId
             }, saveChanges: false);
-
-        private static DateTime CairoNow()
-        {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo");
-            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone);
-        }
     }
 }

@@ -89,9 +89,9 @@ namespace MVC.PL.Areas.Doctor.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SetActive(Guid id, bool isActive)
+        public async Task<IActionResult> SetActive(Guid id, bool isActive, string? cancellationReason)
         {
-            var result = await _clinics.SetActiveAsync(DoctorId, id, isActive);
+            var result = await _clinics.SetActiveAsync(DoctorId, id, isActive, cancellationReason);
             this.FlashResult(result, isActive ? "The clinic was activated." : "The clinic was deactivated.", L);
             return RedirectToAction(nameof(Index));
         }

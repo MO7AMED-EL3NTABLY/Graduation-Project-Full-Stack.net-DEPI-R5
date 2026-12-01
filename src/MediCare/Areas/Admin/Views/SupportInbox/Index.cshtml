@@ -40,9 +40,9 @@
     <link rel="stylesheet" href="~/css/communications.css" asp-append-version="true" />
 }
 
-@if (TempData["SupportError"] is string err)
+@if (TempData[MVC.PL.Security.ControllerExtensions.ErrorKey] is string err)
 {
-    <div class="alert alert-danger rounded-3">@L[err]</div>
+    <div class="alert alert-danger rounded-3">@err</div>
 }
 
 <div class="mc-comm-card mc-chat-shell" id="supportInbox" data-active-id="@Model?.SupportConversationId">

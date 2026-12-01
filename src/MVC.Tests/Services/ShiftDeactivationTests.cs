@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using MVC.BLL.Common;
 using MVC.BLL.Services;
 using MVC.BLL.Services.Schedule;
 using MVC.DAL.Dbcontexts;
+using MVC.DAL.Entities.Accounts;
 using MVC.DAL.Entities.Booking;
 using MVC.DAL.Entities.Locations;
 using MVC.DAL.Entities.Notifications;
@@ -17,17 +19,24 @@ namespace MVC.Tests.Services
         private const string DoctorId = "doctor-1";
 
         private static MediCareDbContext NewDb() =>
-            new(new DbContextOptionsBuilder<MediCareDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            new(new DbContextOptionsBuilder<MediCareDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                // The in-memory store has no transactions; ShiftService opens one, so it is ignored here
+                .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning))
+                .Options);
 
         private static (MediCareDbContext Db, Shift Shift) Seed()
         {
             var db = NewDb();
+            // ShiftService loads the doctor's name for the notification, so the doctor must exist
+            var user = new ApplicationUser { Id = DoctorId, FullName = "Test Doctor", IsActive = true };
+            var doctor = new DoctorProfile { DoctorId = DoctorId, User = user, LicenseNumber = "L-1", University = "Cairo", Bio = "Bio" };
             var location = new Location { LocationId = Guid.NewGuid(), Name = "Clinic", Governorate = "Cairo", City = "Maadi", Address = "St 1" };
-            var place = new DoctorLocation { DoctorLocationId = Guid.NewGuid(), DoctorId = DoctorId, LocationId = location.LocationId, Location = location, VisitFee = 300, IsActive = true };
+            var place = new DoctorLocation { DoctorLocationId = Guid.NewGuid(), DoctorId = DoctorId, Doctor = doctor, LocationId = location.LocationId, Location = location, VisitFee = 300, IsActive = true };
             // All day long, so "today" is always an occurrence in progress
             var shift = new Shift { ShiftId = Guid.NewGuid(), DoctorLocation = place, DoctorLocationId = place.DoctorLocationId,
                                     StartTime = new TimeOnly(0, 0), EndTime = new TimeOnly(23, 59), MaxPatients = 10, IsActive = true };
-            db.AddRange(location, place, shift);
+            db.AddRange(user, doctor, location, place, shift);
             db.SaveChanges();
             return (db, shift);
         }

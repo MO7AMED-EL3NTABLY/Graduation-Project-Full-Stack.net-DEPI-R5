@@ -2,10 +2,14 @@
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Accounts;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
+using MVC.BLL.Services.Schedule;
 using MVC.DAL.Constants;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Accounts;
+using MVC.DAL.Enums;
+using MVC.BLL.Services.Booking;
 
 namespace MVC.BLL.Services.Accounts
 {
@@ -14,11 +18,19 @@ namespace MVC.BLL.Services.Accounts
     {
         private readonly MediCareDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly INotificationService _notifications;
+        private readonly IReminderService _reminders;
 
-        public AdminAccountService(MediCareDbContext db, UserManager<ApplicationUser> userManager)
+        public AdminAccountService(
+            MediCareDbContext db,
+            UserManager<ApplicationUser> userManager,
+            INotificationService notifications,
+            IReminderService reminders)
         {
             _db = db;
             _userManager = userManager;
+            _notifications = notifications;
+            _reminders = reminders;
         }
 
         public async Task<List<AccountListItemDto>> GetAllAsync()
@@ -42,7 +54,7 @@ namespace MVC.BLL.Services.Accounts
             return await query.ToListAsync();
         }
 
-        public async Task<ServiceResult> SetActiveAsync(string userId, bool isActive, string currentAdminId)
+        public async Task<ServiceResult> SetActiveAsync(string userId, bool isActive, string currentAdminId, string? reason = null)
         {
             if (userId == currentAdminId && !isActive)
                 return ServiceResult.Fail("You can't deactivate your own account.");
@@ -51,6 +63,11 @@ namespace MVC.BLL.Services.Accounts
             if (user is null)
                 return ServiceResult.Fail("Account not found.");
 
+            if (user.IsActive == isActive)
+                return ServiceResult.Success();
+
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+
             user.IsActive = isActive;
 
             // Saves the user with a new security stamp, so open sessions get signed out
@@ -58,7 +75,98 @@ namespace MVC.BLL.Services.Accounts
             if (!result.Succeeded)
                 return ServiceResult.Fail(result.Errors.Select(e => e.Description));
 
+            // Spec Section 3.4 & 10.1: Suspending a doctor or patient cancels affected Confirmed
+            // appointments, invalidates active BookingHolds, cancels reminders, and sends notifications.
+            // Reactivation never restores previously cancelled appointments.
+            if (!isActive)
+            {
+                var utcNow = DateTimeOffset.UtcNow;
+
+                if (await _userManager.IsInRoleAsync(user, AppRoles.Doctor))
+                {
+                    await HandleDoctorSuspensionAsync(user, utcNow, reason);
+                }
+                else if (await _userManager.IsInRoleAsync(user, AppRoles.Patient))
+                {
+                    await HandlePatientSuspensionAsync(user, utcNow, reason);
+                }
+
+                await _db.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
             return ServiceResult.Success();
+        }
+
+        private async Task HandleDoctorSuspensionAsync(ApplicationUser doctorUser, DateTimeOffset utcNow, string? reason)
+        {
+            var doctorId = doctorUser.Id;
+
+            // Cancel all Confirmed appointments for this doctor (including in-progress shifts)
+            var appointments = await _db.Appointments
+                .Include(a => a.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+                .Include(a => a.AdditionalShift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+                .Where(a => a.DoctorId == doctorId && a.Status == AppointmentStatus.Confirmed)
+                .ToListAsync();
+
+            foreach (var appointment in appointments)
+            {
+                var locationName = appointment.Shift?.DoctorLocation.Location.Name
+                    ?? appointment.AdditionalShift?.DoctorLocation.Location.Name
+                    ?? "the clinic";
+
+                await SystemCancellations.CancelAsync(_notifications, _reminders, appointment,
+                    reason, utcNow,
+                    $"Your appointment with Dr. {doctorUser.FullName} at {locationName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled because the doctor's account was suspended.");
+            }
+
+            // Invalidate all active holds on the suspended doctor's shifts & additional shifts
+            var holds = await _db.BookingHolds
+                .Where(h => (h.Shift != null && h.Shift.DoctorLocation.DoctorId == doctorId)
+                         || (h.AdditionalShift != null && h.AdditionalShift.DoctorLocation.DoctorId == doctorId))
+                .ToListAsync();
+
+            if (holds.Count > 0)
+                _db.BookingHolds.RemoveRange(holds);
+        }
+
+        private async Task HandlePatientSuspensionAsync(ApplicationUser patientUser, DateTimeOffset utcNow, string? reason)
+        {
+            var patientId = patientUser.Id;
+            var nowCairo = CairoTime.Now();
+            var today = DateOnly.FromDateTime(nowCairo.DateTime);
+
+            // Cancel all future Confirmed appointments for this patient
+            var candidates = await _db.Appointments
+                .Include(a => a.Shift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+                .Include(a => a.AdditionalShift).ThenInclude(s => s!.DoctorLocation).ThenInclude(dl => dl.Location)
+                .Where(a => a.PatientId == patientId
+                         && a.Status == AppointmentStatus.Confirmed
+                         && a.AppointmentDate >= today)
+                .ToListAsync();
+
+            foreach (var appointment in candidates)
+            {
+                // Only future occurrences: not started yet (special working hours included)
+                var occurrence = await BookingTargets.DescribeAsync(
+                    _db, appointment.ShiftId, appointment.AdditionalShiftId, appointment.AppointmentDate);
+                if (occurrence is null || occurrence.HasStarted(nowCairo))
+                    continue;
+
+                // Spec Section 10.1: Doctor receives AppointmentCancelled when a patient is suspended
+                await SystemCancellations.CancelAsync(_notifications, _reminders, appointment,
+                    reason, utcNow,
+                    patientMessage: null,
+                    doctorMessage: $"{patientUser.FullName}'s appointment at {occurrence.LocationName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled because the patient's account was suspended.");
+            }
+
+            // Invalidate all active holds belonging to the suspended patient
+            var holds = await _db.BookingHolds
+                .Where(h => h.PatientId == patientId)
+                .ToListAsync();
+
+            if (holds.Count > 0)
+                _db.BookingHolds.RemoveRange(holds);
         }
 
         public async Task<ServiceResult> CreateAdminAsync(CreateAdminDto dto)

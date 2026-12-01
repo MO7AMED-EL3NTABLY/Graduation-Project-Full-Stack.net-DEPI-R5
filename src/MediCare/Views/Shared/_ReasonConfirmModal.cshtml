@@ -1,0 +1,28 @@
+﻿@* Confirmation with an optional reason, for actions that cancel appointments (D-07).
+   A form opts in with data-confirm="message" and data-confirm-reason; accounts.js opens this modal,
+   puts the typed reason in the form's "cancellationReason" field (empty -> NULL) and submits it. *@
+<div class="modal fade mc-modal" id="mc-reason-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <span class="mc-modal__icon mc-modal__icon--danger"><i data-lucide="circle-alert"></i></span>
+                    <h3 class="modal-title">@L["Are you sure?"]</h3>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body d-flex flex-column gap-3">
+                <div class="mc-alert mc-alert--danger mb-0" data-reason-message></div>
+                <div class="mc-field">
+                    <label class="mc-label" for="mc-reason-text">@L["Reason (optional)"]</label>
+                    <input class="mc-input" id="mc-reason-text" maxlength="500" autocomplete="off" />
+                    <small class="text-muted">@L["The patients will see this reason in their notification."]</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="mc-btn mc-btn--danger" data-reason-confirm>@L["Continue"]</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Prescriptions;
 using MVC.BLL.Interfaces;
@@ -20,7 +20,7 @@ namespace MVC.BLL.Services.Prescriptions
         public async Task<VisitDto?> GetAsync(string doctorUserId, Guid appointmentId)
         {
             var nowUtc = DateTimeOffset.UtcNow;
-            var today = DateOnly.FromDateTime(CairoTime.Now(nowUtc));
+            var today = CairoTime.Today(nowUtc);
 
             // The record is open only through this doctor's Confirmed or Completed appointment
             var visit = await _db.Appointments

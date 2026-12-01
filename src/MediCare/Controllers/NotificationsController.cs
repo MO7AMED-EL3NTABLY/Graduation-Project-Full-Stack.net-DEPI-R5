@@ -7,6 +7,8 @@ using MVC.DAL.Constants;
 using MVC.DAL.Enums;
 using MVC.PL.ViewModels.Notifications;
 
+using Microsoft.Extensions.Localization;
+using MVC.PL.Security;
 namespace MVC.PL.Controllers
 {
     // يخدم المريض (/Patient/Notifications) والدكتور (/Doctor/Notifications) والأدمن (/Admin/Notifications)
@@ -16,10 +18,12 @@ namespace MVC.PL.Controllers
     public class NotificationsController : Controller
     {
         private readonly INotificationService _notificationService;
+        private readonly IStringLocalizer<SharedResource> L;
 
-        public NotificationsController(INotificationService notificationService)
+        public NotificationsController(INotificationService notificationService, IStringLocalizer<SharedResource> localizer)
         {
             _notificationService = notificationService;
+            L = localizer;
         }
 
         [HttpGet("")]
@@ -175,7 +179,7 @@ namespace MVC.PL.Controllers
             if (MVC.PL.Hubs.SupportBroadcaster.IsAjax(Request))
                 return Json(new { ok = true });
 
-            TempData["SuccessMessage"] = "Notification preferences saved.";
+            this.Flash(L["Notification preferences saved."]);
             return Redirect($"/{GetCurrentArea()}/Notifications/Preferences");
         }
 

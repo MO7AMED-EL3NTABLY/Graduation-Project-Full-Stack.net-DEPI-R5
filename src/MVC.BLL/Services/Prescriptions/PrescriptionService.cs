@@ -500,7 +500,7 @@ namespace MVC.BLL.Services.Prescriptions
                 return (null, "Appointment not found.");
             if (a.Status != AppointmentStatus.Confirmed && a.Status != AppointmentStatus.Completed)
                 return (null, "This appointment is not open for a prescription.");
-            if (a.AppointmentDate != DateOnly.FromDateTime(CairoTime.Now(nowUtc)))
+            if (a.AppointmentDate != CairoTime.Today(nowUtc))
                 return (null, "You can write a prescription only on the appointment day.");
 
             return (a, null);
@@ -636,7 +636,7 @@ namespace MVC.BLL.Services.Prescriptions
                                            DateTimeOffset nowUtc, HashSet<DateTimeOffset>? taken)
         {
             var times = dailyTimes.Distinct().OrderBy(t => t).ToList();
-            var startDate = DateOnly.FromDateTime(CairoTime.Now(nowUtc));
+            var startDate = CairoTime.Today(nowUtc);
             var scheduled = taken ?? new HashSet<DateTimeOffset>(); // Also skips a duplicate instant on a summer-time change
 
             for (var day = 0; day < durationDays; day++)

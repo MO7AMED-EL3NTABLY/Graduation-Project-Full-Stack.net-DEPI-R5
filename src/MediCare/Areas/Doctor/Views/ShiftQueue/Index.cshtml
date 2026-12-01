@@ -1,0 +1,103 @@
+﻿@using MVC.BLL.DTOs
+@using MVC.BLL.DTOs.Booking
+@using MVC.DAL.Enums
+@model DoctorQueueDto
+@{
+    ViewData["Title"] = L["Today's queue"];
+    var culture = CultureInfo.CurrentUICulture;
+    ViewData["Subtitle"] = Model.Date.ToString("dddd, d MMMM yyyy", culture);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+}
+
+<div class="mc-bk-page">
+    @if (TempData[MVC.PL.Security.ControllerExtensions.SuccessKey] is string ok)
+    {
+        <div class="alert alert-success rounded-3 mb-0">@ok</div>
+    }
+    @if (TempData[MVC.PL.Security.ControllerExtensions.ErrorKey] is string error)
+    {
+        <div class="alert alert-danger rounded-3 mb-0">@error</div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Booked today"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@Model.BookedToday</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Cancelled today"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--danger">@Model.CancelledToday</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Missed today"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.MissedToday</div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Shifts.Any())
+    {
+        <div class="mc-bk-empty">@L["No appointments today."]</div>
+    }
+
+    @foreach (var shift in Model.Shifts)
+    {
+        var active = shift.Patients.Count(p => p.Status != AppointmentStatus.Cancelled);
+
+        <div class="mc-bk-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h5 class="mb-0 fw-bold">@shift.LocationName</h5>
+                    <div class="text-muted small">
+                        @shift.StartTime.ToString("h:mm tt", culture) – @shift.EndTime.ToString("h:mm tt", culture)
+                    </div>
+                </div>
+                <span class="mc-bk-pill mc-bk-pill--primary">
+                    @active / @string.Format(L["{0} patients"].Value, shift.MaxPatients)
+                </span>
+            </div>
+
+            @foreach (var p in shift.Patients)
+            {
+                var pillClass = p.Status switch
+                {
+                    AppointmentStatus.Confirmed => "mc-bk-pill--success",
+                    AppointmentStatus.Completed => "mc-bk-pill--info",
+                    AppointmentStatus.Cancelled => "mc-bk-pill--muted",
+                    _ => "mc-bk-pill--warning"
+                };
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-2 gap-2">
+                    <div class="d-flex gap-3 align-items-center">
+                        <span class="mc-bk-pill mc-bk-pill--warning">
+                            @(p.TurnNumber > 0 ? string.Format(L["Turn #{0}"].Value, p.TurnNumber) : "—")
+                        </span>
+                        <span class="fw-semibold @(p.Status == AppointmentStatus.Cancelled ? "text-muted text-decoration-line-through" : "")">
+                            @p.PatientName
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="mc-bk-pill @pillClass">@L[p.Status.ToString()]</span>
+                        @if (p.Status == AppointmentStatus.Confirmed || p.Status == AppointmentStatus.Completed)
+                        {
+                            <a asp-controller="Visits" asp-action="Details" asp-route-id="@p.AppointmentId"
+                               class="mc-bk-btn-primary py-1 px-3">
+                                <i data-lucide="file-text" class="mc-icon-sm"></i>
+                                <span>@L["Open visit"]</span>
+                            </a>
+                        }
+                        @* No "Complete visit" button: the visit is completed only by a prescription action
+                           (New / Renew / Finish) on the visit page (Spec §7.7, §8.1) *@
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

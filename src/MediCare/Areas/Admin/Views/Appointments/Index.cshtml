@@ -1,0 +1,182 @@
+﻿@using MVC.PL.ViewModels.Booking
+@using MVC.BLL.DTOs
+@using MVC.DAL.Enums
+@model AdminAppointmentsViewModel
+@{
+    ViewData["Title"] = L["Appointments"];
+    ViewData["Subtitle"] = L["All bookings in the system"];
+    var dateText = Model.Date?.ToString("yyyy-MM-dd");
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+}
+
+<div class="mc-bk-page">
+    @if (TempData[MVC.PL.Security.ControllerExtensions.SuccessKey] is string ok)
+    {
+        <div class="alert alert-success rounded-3 mb-0">@ok</div>
+    }
+    @if (TempData[MVC.PL.Security.ControllerExtensions.ErrorKey] is string error)
+    {
+        <div class="alert alert-danger rounded-3 mb-0">@error</div>
+    }
+
+    <div class="row g-3">
+        <div class="col-6 col-md-3">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Confirmed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@Model.Result.Confirmed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Completed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.Result.Completed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Cancelled"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--danger">@Model.Result.Cancelled</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Missed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.Result.Missed</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mc-bk-card">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="@L["Search by patient or doctor name"]" />
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">@L["All statuses"]</option>
+                    @foreach (var s in Enum.GetValues<AppointmentStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@L[s.ToString()]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="date" value="@dateText" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="mc-bk-btn-primary w-100">@L["Filter"]</button>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Result.Items.Items.Any())
+    {
+        <div class="mc-bk-empty">@L["No appointments found."]</div>
+    }
+    else
+    {
+        <div class="mc-bk-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table mc-bk-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@L["Date"]</th>
+                            <th>@L["Shift"]</th>
+                            <th>@L["Patient"]</th>
+                            <th>@L["Doctor"]</th>
+                            <th>@L["Location"]</th>
+                            <th>@L["Turn"]</th>
+                            <th>@L["Fee (EGP)"]</th>
+                            <th>@L["Status"]</th>
+                            <th>@L["Actions"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Result.Items.Items)
+                        {
+                            var pillClass = a.Status switch
+                            {
+                                AppointmentStatus.Confirmed => "mc-bk-pill--success",
+                                AppointmentStatus.Completed => "mc-bk-pill--info",
+                                AppointmentStatus.Cancelled => "mc-bk-pill--muted",
+                                _ => "mc-bk-pill--warning"
+                            };
+
+                            <tr>
+                                <td>@a.Date.ToString("ddd, d MMM yyyy", culture)</td>
+                                <td>@a.StartTime.ToString("h:mm tt", culture) – @a.EndTime.ToString("h:mm tt", culture)</td>
+                                <td class="fw-semibold">@a.PatientName</td>
+                                <td>@a.DoctorName</td>
+                                <td>@a.LocationName</td>
+                                <td>@(a.TurnNumber > 0 ? $"#{a.TurnNumber}" : "—")</td>
+                                <td>@a.VisitFee.ToString("0")</td>
+                                <td>
+                                    <span class="mc-bk-pill @pillClass">@L[a.Status.ToString()]</span>
+                                    @if (!string.IsNullOrWhiteSpace(a.CancellationReason))
+                                    {
+                                        <div class="text-muted small mt-1">@L[a.CancellationReason]</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (a.Status == AppointmentStatus.Confirmed)
+                                    {
+                                        <form asp-action="Cancel" method="post" class="m-0 js-admin-cancel-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.AppointmentId" />
+                                            <input type="hidden" name="reason" value="" />
+                                            <button type="submit" class="mc-bk-btn-danger py-1 px-2">
+                                                @L["Cancel"]
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Result.Items.TotalPages > 1)
+        {
+            <nav class="mt-2">
+                <ul class="pagination mc-bk-pagination mb-0">
+                    @for (var p = 1; p <= Model.Result.Items.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Result.Items.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@p"
+                               asp-route-search="@Model.Search"
+                               asp-route-status="@Model.Status"
+                               asp-route-date="@dateText">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+<script>
+    (function () {
+        var promptText = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Optional cancellation reason (leave empty to cancel without a reason):"].Value));
+        document.querySelectorAll('.js-admin-cancel-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                var reason = window.prompt(promptText, '');
+                if (reason === null) {
+                    e.preventDefault();
+                    return;
+                }
+                form.querySelector('input[name="reason"]').value = reason.trim();
+            });
+        });
+    })();
+</script>

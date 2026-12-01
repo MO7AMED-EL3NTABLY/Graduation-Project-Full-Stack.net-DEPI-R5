@@ -1,5 +1,91 @@
-﻿@{
+﻿@using MVC.DAL.Enums
+@using MVC.PL.ViewModels.Dashboard
+@model AdminDashboardViewModel
+@{
     ViewData["Title"] = L["Dashboard"];
+    ViewData["Subtitle"] = L["All bookings in the system"];
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
 }
 
-<p>Admin area — placeholder.</p>
+<div class="mc-bk-page">
+    <div class="row g-3">
+        <div class="col-6 col-md-3">
+            <a href="/Admin/DoctorApprovals" class="mc-bk-kpi d-block text-reset">
+                <div class="mc-bk-kpi__label">@L["Doctor approvals"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@(Model.PendingDoctorApprovals + Model.PendingDocumentReplacements)</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="/Admin/ChangeRequests" class="mc-bk-kpi d-block text-reset">
+                <div class="mc-bk-kpi__label">@L["Change requests"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.PendingChangeRequests</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="/Admin/SupportInbox" class="mc-bk-kpi d-block text-reset">
+                <div class="mc-bk-kpi__label">@L["Support inbox"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--danger">@Model.SupportAwaitingReply</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="/Admin/Appointments" class="mc-bk-kpi d-block text-reset">
+                <div class="mc-bk-kpi__label">@L["Confirmed"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.Appointments.Confirmed</div>
+            </a>
+        </div>
+    </div>
+
+    <div class="mc-bk-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="mc-bk-section-title mb-0">@L["Appointments"]</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/Admin/Appointments" class="mc-bk-btn-primary">@L["Appointments"]</a>
+                <a href="/Admin/Accounts" class="mc-bk-btn-outline">@L["Accounts"]</a>
+                <a href="/Admin/Specialties" class="mc-bk-btn-ghost">@L["Specialties"]</a>
+            </div>
+        </div>
+
+        @if (!Model.Appointments.Items.Items.Any())
+        {
+            <div class="mc-bk-empty">@L["No appointments found."]</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mc-bk-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@L["Date"]</th>
+                            <th>@L["Patient"]</th>
+                            <th>@L["Doctor"]</th>
+                            <th>@L["Location"]</th>
+                            <th>@L["Status"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Appointments.Items.Items)
+                        {
+                            var pillClass = a.Status switch
+                            {
+                                AppointmentStatus.Confirmed => "mc-bk-pill--success",
+                                AppointmentStatus.Completed => "mc-bk-pill--info",
+                                AppointmentStatus.Cancelled => "mc-bk-pill--muted",
+                                _ => "mc-bk-pill--warning"
+                            };
+                            <tr>
+                                <td>@a.Date.ToString("ddd, d MMM yyyy", culture)</td>
+                                <td class="fw-semibold">@a.PatientName</td>
+                                <td>@a.DoctorName</td>
+                                <td>@a.LocationName</td>
+                                <td><span class="mc-bk-pill @pillClass">@L[a.Status.ToString()]</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,92 @@
+﻿@model BookViewModel
+@{
+    ViewData["Title"] = string.Format(L["Book with {0}"].Value, Model.Doctor.FullName);
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+}
+
+<div class="mc-bk-page">
+    <div>
+        <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Doctor.DoctorId" class="mc-bk-back">
+            <i data-lucide="arrow-left" class="mc-icon-sm"></i>
+            <span>@L["Back to profile"]</span>
+        </a>
+    </div>
+
+    @if (TempData[MVC.PL.Security.ControllerExtensions.ErrorKey] is string error)
+    {
+        <div class="alert alert-warning rounded-3 mb-0">@error</div>
+    }
+
+    @if (Model.SelectedLocation is null)
+    {
+        <div class="mc-bk-empty">@L["This doctor has no available locations yet."]</div>
+    }
+    else
+    {
+        <div>
+            <h5 class="mc-bk-section-title">@L["1 · Choose where to meet the doctor"]</h5>
+            <div class="row g-3">
+                @foreach (var loc in Model.Doctor.Locations)
+                {
+                    var active = loc.DoctorLocationId == Model.SelectedLocation.DoctorLocationId;
+                    <div class="col-md-4">
+                        <a asp-action="Book" asp-route-doctorId="@Model.Doctor.DoctorId"
+                           asp-route-locationId="@loc.DoctorLocationId" class="text-reset d-block h-100">
+                            <div class="mc-bk-card mc-bk-card--hover h-100 @(active ? "mc-bk-card--selected" : "")">
+                                <span class="mc-bk-pill @(active ? "mc-bk-pill--primary" : "")">@L[loc.LocationType.ToString()]</span>
+                                <div class="fw-bold mt-2">@loc.Name</div>
+                                <div class="text-muted small">@loc.Address</div>
+                                <div class="mt-2 small">
+                                    @L["Visit fee"]: <strong>@loc.VisitFee.ToString("0") @L["EGP"]</strong>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div>
+            <h5 class="mc-bk-section-title">@L["2 · Pick a day and a shift"]</h5>
+            <div class="d-flex flex-column gap-2">
+                @foreach (var day in Model.Days)
+                {
+                    <div class="mc-bk-card py-3">
+                        <div class="d-flex flex-wrap gap-3 align-items-center">
+                            <div class="fw-bold" style="min-width:130px">@day.Date.ToString("ddd d MMM", culture)</div>
+
+                            @if (day.IsOff)
+                            {
+                                <span class="mc-bk-pill mc-bk-pill--muted">@L["Off"]</span>
+                            }
+                            else
+                            {
+                                @foreach (var shift in day.Shifts)
+                                {
+                                    <form asp-action="Hold" method="post" class="m-0">
+                                        <input type="hidden" name="doctorId" value="@Model.Doctor.DoctorId" />
+                                        <input type="hidden" name="locationId" value="@Model.SelectedLocation.DoctorLocationId" />
+                                        <input type="hidden" name="shiftId" value="@shift.ShiftId" />
+                                        <input type="hidden" name="isAdditional" value="@(shift.IsAdditional ? "true" : "false")" />
+                                        <input type="hidden" name="date" value="@day.Date.ToString("yyyy-MM-dd")" />
+                                        <button type="submit" class="mc-bk-shift-btn" disabled="@shift.IsFull">
+                                            <div class="fw-semibold">
+                                                @shift.StartTime.ToString("h:mm tt", culture) – @shift.EndTime.ToString("h:mm tt", culture)
+                                            </div>
+                                            <div class="small opacity-75">
+                                                @(shift.IsFull ? L["Full"].Value : string.Format(L["{0} left"].Value, shift.Left))
+                                            </div>
+                                        </button>
+                                    </form>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

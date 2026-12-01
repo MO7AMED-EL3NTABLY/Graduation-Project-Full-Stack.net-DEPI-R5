@@ -67,7 +67,7 @@ namespace MVC.PL.Controllers
                 return Json(new { ok = error is null, error = error is null ? null : L[error].Value });
 
             if (error is not null)
-                TempData["SupportError"] = error;
+                this.Flash(L[error], success: false);
 
             return Redirect($"/{GetCurrentArea()}/Support");
         }

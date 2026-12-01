@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL;
 using MVC.BLL.Interfaces;
+using MVC.BLL.Services;
 using MVC.BLL.Services.Infrastructure;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Accounts;
@@ -79,12 +80,15 @@ namespace MVC.PL
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
 
+
             // ===== Business services (BLL) - one line per module =====
             // Module 1 (Accounts): services + protected files outside wwwroot + SMS (Fake - written to the log)
             builder.Services.AddAccountsModule(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads"), builder.Environment.IsDevelopment());
             builder.Services.AddSingleton<AccountFlowProtector>();
             // Module 2 (Specialties, Clinics, Shifts)
             builder.Services.AddClinicsModule();
+            // Module 3 (Doctor discovery, Booking, Appointments, Reviews)
+            builder.Services.AddBookingModule();
             // Module 4 (Prescriptions & Medical Profile)
             builder.Services.AddPrescriptionsModule();
             // Modules 5 + 6 (Chat, Notifications, Reminders, Support)
@@ -92,6 +96,7 @@ namespace MVC.PL
             builder.Services.AddSignalR();
 
             // ===== Background workers (all in MVC.PL/BackgroundServices) =====
+            builder.Services.AddHostedService<MVC.PL.BackgroundServices.AppointmentMaintenanceWorker>(); // Expired holds + Missed at day end
             builder.Services.AddHostedService<MVC.PL.BackgroundServices.ReminderWorker>();               // Appointment + medication reminders
             builder.Services.AddHostedService<MVC.PL.BackgroundServices.NotificationDeliveryWorker>();   // Email/SMS after commit (3 attempts)
             builder.Services.AddHostedService<MVC.PL.BackgroundServices.PrescriptionLifecycleWorker>();  // Medicine/prescription end + PrescriptionExpiring

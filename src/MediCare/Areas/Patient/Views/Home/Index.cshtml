@@ -1,5 +1,97 @@
-﻿@{
+﻿@model PatientDashboardViewModel
+@{
     ViewData["Title"] = L["Home"];
+    ViewData["Subtitle"] = L["Upcoming and past visits"];
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
 }
 
-<p>Patient area — placeholder.</p>
+<div class="mc-bk-page">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Upcoming"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@Model.UpcomingCount</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Unread"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.UnreadNotifications</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mc-bk-kpi">
+                <div class="mc-bk-kpi__label">@L["Conversations"]</div>
+                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.ActiveChats</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mc-bk-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="mc-bk-section-title mb-0">@L["My appointments"]</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Doctors" asp-action="Index" class="mc-bk-btn-primary">
+                    <i data-lucide="search" class="mc-icon-sm"></i>
+                    <span>@L["Find a doctor"]</span>
+                </a>
+                <a asp-controller="Appointments" asp-action="Index" class="mc-bk-btn-outline">
+                    @L["View my appointments"]
+                </a>
+            </div>
+        </div>
+
+        @if (!Model.UpcomingAppointments.Any())
+        {
+            <div class="mc-bk-empty">@L["You have no upcoming appointments."]</div>
+        }
+        else
+        {
+            @foreach (var a in Model.UpcomingAppointments)
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-2 gap-2">
+                    <div>
+                        <div class="fw-bold">@a.DoctorName</div>
+                        <div class="text-muted small">@L[a.SpecialtyName] · @a.LocationName</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="mc-bk-pill">
+                            @a.Date.ToString("ddd, d MMM", culture) · @a.StartTime.ToString("h:mm tt", culture) – @a.EndTime.ToString("h:mm tt", culture)
+                        </span>
+                        <span class="mc-bk-pill mc-bk-pill--warning">@string.Format(L["Turn #{0}"].Value, a.TurnNumber)</span>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-3 col-6">
+            <a href="/Patient/Prescriptions" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
+                <i data-lucide="file-text" class="mc-icon" style="color:var(--primary-600)"></i>
+                <span class="fw-bold">@L["Prescriptions"]</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="/Patient/Medications" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
+                <i data-lucide="pill" class="mc-icon" style="color:var(--primary-600)"></i>
+                <span class="fw-bold">@L["Medications"]</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="/Patient/MedicalProfile" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
+                <i data-lucide="heart-pulse" class="mc-icon" style="color:var(--primary-600)"></i>
+                <span class="fw-bold">@L["Medical profile"]</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="/Patient/Chats" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
+                <i data-lucide="message-circle" class="mc-icon" style="color:var(--primary-600)"></i>
+                <span class="fw-bold">@L["Chats"]</span>
+            </a>
+        </div>
+    </div>
+</div>

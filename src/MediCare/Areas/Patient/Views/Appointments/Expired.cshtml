@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = L["Hold expired"];
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+}
+
+<div class="mc-bk-page mc-bk-narrow">
+    <div class="mc-bk-card text-center py-4">
+        <div class="alert alert-warning rounded-3 mb-3">
+            @L["Your booking hold has expired. Please choose a shift again."]
+        </div>
+        <a asp-controller="Doctors" asp-action="Index" class="mc-bk-btn-primary">
+            @L["Find a doctor"]
+        </a>
+    </div>
+</div>

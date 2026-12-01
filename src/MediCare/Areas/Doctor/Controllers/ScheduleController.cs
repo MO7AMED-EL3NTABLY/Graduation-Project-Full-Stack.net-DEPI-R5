@@ -23,18 +23,20 @@ namespace MVC.PL.Areas.Doctor.Controllers
         private readonly IShiftExceptionService _exceptions;
         private readonly IVacationService _vacations;
         private readonly IClinicService _clinics;
+        private readonly IScheduleWeekService _week;
         private readonly UserManager<ApplicationUser> _users;
         private readonly IStringLocalizer<SharedResource> L;
 
         public ScheduleController(IShiftService shifts, IAdditionalShiftService extras,
             IShiftExceptionService exceptions, IVacationService vacations, IClinicService clinics,
-            UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> localizer)
+            IScheduleWeekService week, UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> localizer)
         {
             _shifts = shifts;
             _extras = extras;
             _exceptions = exceptions;
             _vacations = vacations;
             _clinics = clinics;
+            _week = week;
             _users = users;
             L = localizer;
         }
@@ -43,8 +45,9 @@ namespace MVC.PL.Areas.Doctor.Controllers
 
         // ---------- Weekly shifts ----------
 
+        // /Doctor/Schedule?week=2026-11-14 shows the week (Saturday to Friday) that contains that date
         [HttpGet]
-        public async Task<IActionResult> Index(Guid? id = null)
+        public async Task<IActionResult> Index(Guid? id = null, DateOnly? week = null)
         {
             var form = new ShiftFormViewModel();
 
@@ -66,7 +69,7 @@ namespace MVC.PL.Areas.Doctor.Controllers
                 };
             }
 
-            return View(await BuildPageAsync(form));
+            return View(await BuildPageAsync(form, week));
         }
 
         [HttpPost]
@@ -100,9 +103,9 @@ namespace MVC.PL.Areas.Doctor.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SetActive(Guid id, bool isActive)
+        public async Task<IActionResult> SetActive(Guid id, bool isActive, string? cancellationReason)
         {
-            var result = await _shifts.SetActiveAsync(DoctorId, id, isActive);
+            var result = await _shifts.SetActiveAsync(DoctorId, id, isActive, cancellationReason);
             this.FlashResult(result, isActive ? "The shift was activated." : "The shift was deactivated.", L);
             return RedirectToAction(nameof(Index));
         }
@@ -164,9 +167,9 @@ namespace MVC.PL.Areas.Doctor.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SetAdditionalActive(Guid id, bool isActive)
+        public async Task<IActionResult> SetAdditionalActive(Guid id, bool isActive, string? cancellationReason)
         {
-            var result = await _extras.SetActiveAsync(DoctorId, id, isActive);
+            var result = await _extras.SetActiveAsync(DoctorId, id, isActive, cancellationReason);
             this.FlashResult(result, isActive ? "The shift was activated." : "The shift was deactivated.", L);
             return RedirectToAction(nameof(Additional));
         }
@@ -229,7 +232,8 @@ namespace MVC.PL.Areas.Doctor.Controllers
                 var input = new VacationInputDto
                 {
                     StartDate = model.StartDate!.Value,
-                    EndDate = model.EndDate!.Value
+                    EndDate = model.EndDate!.Value,
+                    Reason = model.Reason
                 };
 
                 var result = await _vacations.CreateAsync(DoctorId, input);
@@ -252,10 +256,14 @@ namespace MVC.PL.Areas.Doctor.Controllers
             return RedirectToAction(nameof(Vacations));
         }
 
-        private async Task<SchedulePageViewModel> BuildPageAsync(ShiftFormViewModel form) => new()
+        private async Task<SchedulePageViewModel> BuildPageAsync(ShiftFormViewModel form, DateOnly? week = null) => new()
         {
+            Week = await _week.GetWeekAsync(DoctorId, week),
             Items = await _shifts.GetAllAsync(DoctorId),
             Clinics = await _clinics.GetAllAsync(DoctorId),
+            Exceptions = await _exceptions.GetAllAsync(DoctorId),
+            Extras = (await _extras.GetAllAsync(DoctorId)).Where(s => s.IsActive).ToList(),
+            Vacations = await _vacations.GetAllAsync(DoctorId),
             Form = form
         };
 

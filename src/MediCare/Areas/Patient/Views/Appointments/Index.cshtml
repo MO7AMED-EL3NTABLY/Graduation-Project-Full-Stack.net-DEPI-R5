@@ -1,0 +1,99 @@
+﻿@using MVC.DAL.Enums
+@model IReadOnlyList<MyAppointmentDto>
+@{
+    ViewData["Title"] = L["My appointments"];
+    ViewData["Subtitle"] = L["Upcoming and past visits"];
+    var tab = ViewData["Tab"] as string ?? "upcoming";
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+}
+
+<div class="mc-bk-page">
+    @if (TempData[MVC.PL.Security.ControllerExtensions.SuccessKey] is string ok)
+    {
+        <div class="alert alert-success rounded-3 mb-0">@ok</div>
+    }
+    @if (TempData[MVC.PL.Security.ControllerExtensions.ErrorKey] is string error)
+    {
+        <div class="alert alert-danger rounded-3 mb-0">@error</div>
+    }
+
+    <div class="mc-bk-tabs">
+        <a asp-action="Index" asp-route-tab="upcoming"
+           class="mc-bk-tab @(tab == "upcoming" ? "is-active" : "")">@L["Upcoming"]</a>
+        <a asp-action="Index" asp-route-tab="past"
+           class="mc-bk-tab @(tab == "past" ? "is-active" : "")">@L["Past"]</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="mc-bk-empty">
+            @(tab == "upcoming" ? L["You have no upcoming appointments."] : L["No past appointments yet."])
+        </div>
+    }
+
+    @foreach (var a in Model)
+    {
+        var initials = string.Concat(
+            a.DoctorName.Replace("Dr.", "")
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Take(2).Select(w => w[0])).ToUpper();
+
+        var pillClass = a.Status switch
+        {
+            AppointmentStatus.Confirmed => "mc-bk-pill--success",
+            AppointmentStatus.Completed => "mc-bk-pill--info",
+            AppointmentStatus.Cancelled => "mc-bk-pill--muted",
+            _ => "mc-bk-pill--warning"
+        };
+
+        <div class="mc-bk-card">
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <div class="d-flex gap-3 align-items-center">
+                    <div class="mc-bk-avatar">@initials</div>
+                    <div>
+                        <div class="fw-bold">@a.DoctorName</div>
+                        <div class="text-muted small">@L[a.SpecialtyName] · @a.LocationName</div>
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <span class="mc-bk-pill">
+                                @a.Date.ToString("ddd, d MMM", culture) · @a.StartTime.ToString("h:mm tt", culture) – @a.EndTime.ToString("h:mm tt", culture)
+                            </span>
+                            <span class="mc-bk-pill mc-bk-pill--warning">@string.Format(L["Turn #{0}"].Value, a.TurnNumber)</span>
+                            <span class="mc-bk-pill @pillClass">@L[a.Status.ToString()]</span>
+                        </div>
+                    </div>
+                </div>
+
+                @if (tab == "upcoming")
+                {
+                    @if (a.CanCancel)
+                    {
+                        <div class="d-flex gap-2">
+                            <a asp-action="Reschedule" asp-route-id="@a.AppointmentId" class="mc-bk-btn-outline">
+                                @L["Reschedule"]
+                            </a>
+                            <form asp-action="Cancel" method="post" class="m-0"
+                                  onsubmit="return confirm(@System.Text.Json.JsonSerializer.Serialize(L["Cancel this appointment?"].Value));">
+                                <input type="hidden" name="id" value="@a.AppointmentId" />
+                                <button type="submit" class="mc-bk-btn-danger">@L["Cancel"]</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">@L["Shift has started — cancelling and rescheduling are closed."]</span>
+                    }
+                }
+                else if (a.Status == AppointmentStatus.Completed)
+                {
+                    <a asp-controller="Reviews" asp-action="Rate" asp-route-doctorId="@a.DoctorId" class="mc-bk-btn-outline">
+                        <i data-lucide="star" class="mc-icon-sm"></i>
+                        <span>@L["Rate this visit"]</span>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

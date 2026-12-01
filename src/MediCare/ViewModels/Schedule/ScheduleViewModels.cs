@@ -25,11 +25,15 @@ namespace MVC.PL.ViewModels.Schedule
         public int? MaxPatients { get; set; }
     }
 
-    // Everything the page shows: the table + the form
+    // Everything the page shows (Figma D06): this week, the recurring shifts, the side cards + the form
     public class SchedulePageViewModel
     {
+        public ScheduleWeekDto Week { get; set; } = new();
         public List<ShiftListItemDto> Items { get; set; } = new();
         public List<ClinicListItemDto> Clinics { get; set; } = new(); // For the clinic dropdown
+        public List<ShiftExceptionListItemDto> Exceptions { get; set; } = new(); // coming exceptions
+        public List<AdditionalShiftListItemDto> Extras { get; set; } = new();    // coming extra shifts
+        public List<VacationListItemDto> Vacations { get; set; } = new();        // current and coming vacations
         public ShiftFormViewModel Form { get; set; } = new();
     }
 }

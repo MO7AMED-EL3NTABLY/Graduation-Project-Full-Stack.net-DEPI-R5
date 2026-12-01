@@ -9,6 +9,7 @@ using MVC.BLL.Interfaces;
 using MVC.DAL.Constants;
 using MVC.PL.Hubs;
 
+using MVC.PL.Security;
 namespace MVC.PL.Areas.Doctor.Controllers
 {
     [Area("Doctor")]
@@ -79,7 +80,7 @@ namespace MVC.PL.Areas.Doctor.Controllers
                     return Json(new { ok = error is null, error = error is null ? null : L[error].Value });
 
                 if (error is not null)
-                    TempData["ChatError"] = error;
+                    this.Flash(L[error], success: false);
             }
 
             return RedirectToAction(nameof(Index), new { threadId });

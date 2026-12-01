@@ -150,6 +150,11 @@
                     <i data-lucide="circle-alert"></i>
                     <span>@L["Reactivating the place later won't bring back the cancelled appointments."]</span>
                 </div>
+                <div class="mc-field">
+                    <label class="mc-label" for="deactivate-reason">@L["Reason (optional)"]</label>
+                    <input class="mc-input" id="deactivate-reason" maxlength="500" autocomplete="off" />
+                    <small class="text-muted">@L["The patients will see this reason in their notification."]</small>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Keep active"]</button>
@@ -176,13 +181,24 @@
                     if (form.dataset.active === "false") { form.submit(); return; }
                     cb.checked = true; // stays on until confirmed
                     pending = form;
+                    document.getElementById("deactivate-reason").value = "";
                     document.getElementById("deactivate-title").textContent = titleFormat.replace("{0}", form.dataset.name);
                     modal.show();
                 });
             });
 
             document.getElementById("deactivate-confirm").addEventListener("click", () => {
-                if (pending) pending.submit();
+                if (!pending) return;
+                // optional reason (empty -> NULL), stored on the cancelled appointments
+                let field = pending.querySelector('input[name="cancellationReason"]');
+                if (!field) {
+                    field = document.createElement("input");
+                    field.type = "hidden";
+                    field.name = "cancellationReason";
+                    pending.appendChild(field);
+                }
+                field.value = document.getElementById("deactivate-reason").value.trim();
+                pending.submit();
             });
         })();
     </script>

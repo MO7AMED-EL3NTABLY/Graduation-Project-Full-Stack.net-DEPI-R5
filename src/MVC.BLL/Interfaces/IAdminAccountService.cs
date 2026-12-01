@@ -8,7 +8,8 @@ namespace MVC.BLL.Interfaces
     {
         Task<List<AccountListItemDto>> GetAllAsync();
 
-        Task<ServiceResult> SetActiveAsync(string userId, bool isActive, string currentAdminId);
+        // reason: optional, typed by the person who suspends; stored on the cancelled appointments (empty -> NULL)
+        Task<ServiceResult> SetActiveAsync(string userId, bool isActive, string currentAdminId, string? reason = null);
 
         Task<ServiceResult> CreateAdminAsync(CreateAdminDto dto);
     }

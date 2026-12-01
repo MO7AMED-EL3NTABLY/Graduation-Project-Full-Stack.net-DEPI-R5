@@ -1,5 +1,6 @@
-﻿@* Schedule (Figma D06 Schedule — the "Recurring shifts" part, + DM02 Add weekly shift)
-   The week view, exceptions, additional shifts and vacations in Figma have no code yet, so they are not shown *@
+﻿@* Schedule (Figma D06 Schedule + DM02 Add weekly shift):
+   tabs, week navigator, 4 stat cards, the 7 days of the week, the recurring shifts,
+   and the side cards for exceptions, extra shifts and vacations *@
 @using MVC.DAL.Enums
 @using MVC.PL.ViewModels.Schedule
 @model SchedulePageViewModel
@@ -24,6 +25,23 @@
         _ => L["Night shift"].Value
     };
     string Time(TimeOnly t) => t.ToString("h:mm tt", culture);
+    string TimeRange(TimeOnly a, TimeOnly b) => $"{Time(a)} – {Time(b)}";
+    string FormatDate(DateOnly d, string format) => d.ToString(format, culture);
+
+    // "14 – 20 Nov 2026", "28 Nov – 4 Dec 2026" or "28 Dec 2026 – 3 Jan 2027"
+    string DateRange(DateOnly from, DateOnly to)
+    {
+        var end = FormatDate(to, "d MMM yyyy");
+        if (from.Year != to.Year) return FormatDate(from, "d MMM yyyy") + " – " + end;
+        if (from.Month != to.Month) return FormatDate(from, "d MMM") + " – " + end;
+        return FormatDate(from, "%d") + " – " + end;
+    }
+
+    // Week navigator
+    var w = Model.Week;
+    var weekLabel = DateRange(w.WeekStart, w.WeekEnd);
+    var prevWeek = w.WeekStart.AddDays(-7).ToString("yyyy-MM-dd");
+    var nextWeek = w.WeekStart.AddDays(7).ToString("yyyy-MM-dd");
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
@@ -40,19 +58,109 @@
     }
     else
     {
+        @* ===== Tabs + week navigator + Add shift ===== *@
         <div class="mc-sched-head">
-            @* Module 2 pages added by the team (extra shifts, exceptions, vacations) *@
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-action="Additional" class="mc-btn mc-btn--outline">@L["Extra shifts"]</a>
-                <a asp-action="Exceptions" class="mc-btn mc-btn--outline">@L["Exceptions"]</a>
-                <a asp-action="Vacations" class="mc-btn mc-btn--outline">@L["Vacations"]</a>
+            <nav class="mc-tabs mb-0" aria-label="@L["Schedule"]">
+                <a href="#week" class="is-active">@L["This week"]</a>
+                <a href="#recurring">@L["Recurring shifts"]</a>
+                <a asp-action="Exceptions">@L["Exceptions"]</a>
+                <a asp-action="Vacations">@L["Vacations"]</a>
+            </nav>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="mc-week-nav">
+                    <a asp-action="Index" asp-route-week="@prevWeek" aria-label="@L["Previous week"]"><i data-lucide="chevron-left"></i></a>
+                    <span><bdi>@weekLabel</bdi></span>
+                    <a asp-action="Index" asp-route-week="@nextWeek" aria-label="@L["Next week"]"><i data-lucide="chevron-right"></i></a>
+                </div>
+                <a href="/Doctor/Schedule" class="mc-btn mc-btn--primary" data-bs-toggle="@(editing ? null : "modal")" data-bs-target="@(editing ? null : "#modal-shift")">
+                    <i data-lucide="plus" class="mc-icon-sm"></i>@L["Add shift"]
+                </a>
             </div>
-            <a href="/Doctor/Schedule" class="mc-btn mc-btn--primary" data-bs-toggle="@(editing ? null : "modal")" data-bs-target="@(editing ? null : "#modal-shift")">
-                <i data-lucide="plus" class="mc-icon-sm"></i>@L["Add shift"]
-            </a>
         </div>
 
-        <section class="mc-card">
+        @* ===== 4 stat cards ===== *@
+        <div class="mc-week-stats">
+            <div class="mc-wstat">
+                <span class="mc-wstat__icon"><i data-lucide="calendar"></i></span>
+                <div><div class="mc-wstat__value">@w.OccurrenceCount</div><div class="mc-wstat__label">@L["Shift occurrences"]</div></div>
+            </div>
+            <div class="mc-wstat">
+                <span class="mc-wstat__icon mc-wstat__icon--blue"><i data-lucide="users"></i></span>
+                <div><div class="mc-wstat__value"><bdi>@w.SeatsBooked / @w.SeatsTotal</bdi></div><div class="mc-wstat__label">@L["Seats booked"]</div></div>
+            </div>
+            <div class="mc-wstat">
+                <span class="mc-wstat__icon mc-wstat__icon--grey"><i data-lucide="ban"></i></span>
+                <div><div class="mc-wstat__value">@w.BlockedDays</div><div class="mc-wstat__label">@L["Blocked day"]</div></div>
+            </div>
+            <div class="mc-wstat">
+                <span class="mc-wstat__icon mc-wstat__icon--amber"><i data-lucide="plus"></i></span>
+                <div><div class="mc-wstat__value">@w.AdditionalShifts</div><div class="mc-wstat__label">@L["Additional shift"]</div></div>
+            </div>
+        </div>
+
+        @* ===== This week: Saturday to Friday ===== *@
+        <div class="mc-week" id="week">
+            @foreach (var d in w.Days)
+            {
+                <div class="mc-wday @(d.IsToday ? "is-today" : "") @(d.IsPast ? "is-past" : "")">
+                    <div class="mc-wday__head">
+                        <div>
+                            <div class="mc-wday__name">@culture.DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)</div>
+                            <div class="mc-wday__num">@d.Date.Day</div>
+                        </div>
+                        @if (d.IsToday)
+                        {
+                            <span class="mc-wday__today">@L["Today"]</span>
+                        }
+                    </div>
+
+                    @if (d.OnVacation)
+                    {
+                        <span class="mc-wpill mc-wpill--blue"><i data-lucide="plane"></i>@L["Vacation"]</span>
+                    }
+                    else if (d.Occurrences.Count == 0)
+                    {
+                        <span class="mc-wday__off">@L["Off"]</span>
+                    }
+
+                    @foreach (var o in d.Occurrences)
+                    {
+                        <div class="mc-occ @(o.IsBlocked ? "is-blocked" : "") @(o.LocationType == LocationType.Hospital ? "is-hospital" : "")">
+                            <div class="mc-occ__name">@o.ClinicName</div>
+                            <div class="mc-occ__meta">
+                                @if (o.IsBlocked)
+                                {
+                                    <span>@L["Blocked"]</span><span>·</span><bdi>@TimeRange(o.StartTime, o.EndTime)</bdi>
+                                }
+                                else
+                                {
+                                    <bdi>@TimeRange(o.StartTime, o.EndTime)</bdi><span>·</span>
+                                    @if (o.IsFull)
+                                    {
+                                        <span class="mc-occ__full">@L["Full"]</span>
+                                    }
+                                    else
+                                    {
+                                        <bdi>@o.Booked/@o.MaxPatients</bdi>
+                                    }
+                                }
+                            </div>
+                            @if (o.IsAdditional)
+                            {
+                                <span class="mc-wpill mc-wpill--amber">@L["Additional"]</span>
+                            }
+                            else if (o.IsSpecialHours)
+                            {
+                                <span class="mc-wpill mc-wpill--amber">@L["Special hours"]</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="mc-split">
+        <section class="mc-card" id="recurring">
             <div class="mb-3">
                 <h2 class="mc-card__title">@L["Recurring shifts"]</h2>
                 <p class="mc-card__subtitle mb-0">@L["Weekly templates for each place. Booked days stay protected when you edit."]</p>
@@ -95,7 +203,8 @@
                                 <div class="mc-shift__actions">
                                     @* Turning off cancels the coming appointments (Schema: Shifts), so it asks first *@
                                     <form asp-action="SetActive" asp-route-id="@s.ShiftId" method="post"
-                                          data-confirm="@(s.IsActive ? L["Turn off this shift? Confirmed appointments of its coming days are cancelled and the patients are notified. A shift running now keeps its appointments. Turning it on again won't bring them back."].Value : null)">
+                                          data-confirm="@(s.IsActive ? L["Turn off this shift? Confirmed appointments of its coming days are cancelled and the patients are notified. A shift running now keeps its appointments. Turning it on again won't bring them back."].Value : null)"
+                                          data-confirm-reason="@(s.IsActive ? "true" : null)">
                                         <input type="hidden" name="isActive" value="@(s.IsActive ? "false" : "true")" />
                                         <label class="mc-switch" title="@(s.IsActive ? L["Deactivate"] : L["Activate"])">
                                             <input type="checkbox" @(s.IsActive ? "checked" : "") onchange="this.form.requestSubmit(); this.checked = @(s.IsActive ? "true" : "false");" />
@@ -111,9 +220,89 @@
             </div>
         </section>
 
-        <div class="mc-info-note mt-3">
-            <i data-lucide="circle-alert"></i>
-            <span>@L["Shifts can't overlap or run past midnight. Use separate shifts for days with different hours."]</span>
+
+        @* ===== Side cards: exceptions, extra shifts, vacations ===== *@
+        <aside class="d-flex flex-column gap-3">
+            <section class="mc-card mc-side-card">
+                <div class="mc-side-card__head">
+                    <h2 class="mc-card__title">@L["Exceptions"]</h2>
+                    <a asp-action="Exceptions" class="mc-side-card__add">@L["Add"]</a>
+                </div>
+                @if (Model.Exceptions.Count == 0)
+                {
+                    <p class="mc-side-card__empty">@L["Nothing to show here."]</p>
+                }
+                @foreach (var e in Model.Exceptions.Take(3))
+                {
+                    var blocked = e.ExceptionType == ShiftExceptionType.Blocked;
+                    <div class="mc-side-item">
+                        <span class="mc-side-item__icon @(blocked ? "is-grey" : "is-amber")"><i data-lucide="@(blocked ? "ban" : "clock")"></i></span>
+                        <div>
+                            <div class="mc-side-item__title">@FormatDate(e.ExceptionDate, "ddd d MMM")</div>
+                            <div class="mc-side-item__sub">
+                                @e.ClinicName ·
+                                @if (blocked)
+                                {
+                                    <text>@L["Blocked"]</text>
+                                }
+                                else
+                                {
+                                    <text>@L["Special hours"] <bdi>@TimeRange(e.StartTime!.Value, e.EndTime!.Value)</bdi></text>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section class="mc-card mc-side-card">
+                <div class="mc-side-card__head">
+                    <h2 class="mc-card__title">@L["Additional shifts"]</h2>
+                    <a asp-action="Additional" class="mc-side-card__add">@L["Add"]</a>
+                </div>
+                @if (Model.Extras.Count == 0)
+                {
+                    <p class="mc-side-card__empty">@L["Nothing to show here."]</p>
+                }
+                @foreach (var x in Model.Extras.Take(3))
+                {
+                    <div class="mc-side-item">
+                        <span class="mc-side-item__icon is-amber"><i data-lucide="plus"></i></span>
+                        <div>
+                            <div class="mc-side-item__title">@FormatDate(x.ShiftDate, "ddd d MMM")</div>
+                            <div class="mc-side-item__sub">@x.ClinicName · <bdi>@TimeRange(x.StartTime, x.EndTime)</bdi> · @string.Format(L["{0} patients"].Value, x.MaxPatients)</div>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section class="mc-card mc-side-card">
+                <div class="mc-side-card__head">
+                    <h2 class="mc-card__title">@L["Vacations"]</h2>
+                    <a asp-action="Vacations" class="mc-side-card__add">@L["Add"]</a>
+                </div>
+                @if (Model.Vacations.Count == 0)
+                {
+                    <p class="mc-side-card__empty">@L["Nothing to show here."]</p>
+                }
+                @foreach (var v in Model.Vacations.Take(3))
+                {
+                    var days = v.EndDate.DayNumber - v.StartDate.DayNumber + 1;
+                    <div class="mc-side-item">
+                        <span class="mc-side-item__icon is-blue"><i data-lucide="plane"></i></span>
+                        <div>
+                            <div class="mc-side-item__title"><bdi>@DateRange(v.StartDate, v.EndDate)</bdi></div>
+                            <div class="mc-side-item__sub">@L["All locations"] · @string.Format(L["{0} days"].Value, days)</div>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <div class="mc-info-note">
+                <i data-lucide="circle-alert"></i>
+                <span>@L["Shifts can't overlap or run past midnight. Vacations cancel confirmed bookings on those dates and notify patients."]</span>
+            </div>
+        </aside>
         </div>
 
         @* ===== DM02 Add / edit weekly shift ===== *@
@@ -200,6 +389,8 @@
         </div>
     }
 </div>
+
+<partial name="_ReasonConfirmModal" />
 
 @section Scripts {
     <partial name="Accounts/_Flash" />

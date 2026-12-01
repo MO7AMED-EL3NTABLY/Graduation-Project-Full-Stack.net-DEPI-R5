@@ -18,6 +18,7 @@ namespace MVC.BLL
             services.AddScoped<IAdditionalShiftService, AdditionalShiftService>();
             services.AddScoped<IShiftExceptionService, ShiftExceptionService>();
             services.AddScoped<IVacationService, VacationService>();
+            services.AddScoped<IScheduleWeekService, ScheduleWeekService>(); // D06 "This week"
             services.AddScoped<IAdminAccountService, AdminAccountService>();
             return services;
         }

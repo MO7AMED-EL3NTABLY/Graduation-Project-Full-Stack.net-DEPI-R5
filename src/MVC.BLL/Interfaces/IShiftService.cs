@@ -9,6 +9,7 @@ namespace MVC.BLL.Interfaces
         Task<ShiftListItemDto?> GetAsync(string doctorId, Guid shiftId);
         Task<ServiceResult> CreateAsync(string doctorId, ShiftInputDto input);
         Task<ServiceResult> UpdateAsync(string doctorId, Guid shiftId, ShiftInputDto input);
-        Task<ServiceResult> SetActiveAsync(string doctorId, Guid shiftId, bool isActive);
+        // reason: optional, typed by the person who deactivates; stored on the cancelled appointments (empty -> NULL)
+        Task<ServiceResult> SetActiveAsync(string doctorId, Guid shiftId, bool isActive, string? reason = null);
     }
 }

@@ -1,4 +1,4 @@
-using MVC.BLL.DTOs.Accounts;
+﻿using MVC.BLL.DTOs.Accounts;
 using MVC.DAL.Enums;
 
 namespace MVC.PL.ViewModels.Accounts
@@ -40,17 +40,6 @@ namespace MVC.PL.ViewModels.Accounts
         public static string SpecialtyName(SpecialtyDto? s, bool arabic) => s is null ? string.Empty : arabic ? s.NameAr : s.NameEn;
 
         // The date in Egypt time (values are stored in UTC)
-        public static DateTimeOffset Local(DateTimeOffset utc)
-        {
-            try
-            {
-                var zone = TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo");
-                return TimeZoneInfo.ConvertTime(utc, zone);
-            }
-            catch (TimeZoneNotFoundException)
-            {
-                return utc;
-            }
-        }
+        public static DateTimeOffset Local(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, MVC.BLL.Common.CairoTime.Zone);
     }
 }

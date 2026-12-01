@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL.Common;
 using MVC.BLL.DTOs.Clinics;
+using MVC.BLL.DTOs.Notifications;
 using MVC.BLL.Interfaces;
 using MVC.BLL.Services.Schedule;
 using MVC.DAL.Dbcontexts;
@@ -18,7 +19,10 @@ namespace MVC.BLL.Services.Clinics
         private readonly INotificationService _notifications;
         private readonly IReminderService _reminders;
 
-        public ClinicService(MediCareDbContext db, INotificationService notifications, IReminderService reminders)
+        public ClinicService(
+            MediCareDbContext db,
+            INotificationService notifications,
+            IReminderService reminders)
         {
             _db = db;
             _notifications = notifications;
@@ -90,16 +94,17 @@ namespace MVC.BLL.Services.Clinics
             return ServiceResult.Success();
         }
 
-        public async Task<ServiceResult> SetActiveAsync(string doctorId, Guid doctorLocationId, bool isActive)
+        public async Task<ServiceResult> SetActiveAsync(string doctorId, Guid doctorLocationId, bool isActive, string? reason = null)
         {
             var clinic = await OwnedBy(doctorId)
+                .Include(d => d.Location)
                 .FirstOrDefaultAsync(d => d.DoctorLocationId == doctorLocationId);
             if (clinic is null)
                 return ServiceResult.Fail("Clinic not found.");
 
             clinic.IsActive = isActive;
             if (!isActive)
-                await CancelUpcomingBookingsAsync(doctorId, doctorLocationId);
+                await CancelUpcomingBookingsAsync(doctorLocationId, clinic.Location.Name, reason);
 
             // One SaveChanges = one transaction: the clinic and its bookings change together
             await _db.SaveChangesAsync();
@@ -107,9 +112,9 @@ namespace MVC.BLL.Services.Clinics
             return ServiceResult.Success();
         }
 
-        private async Task CancelUpcomingBookingsAsync(string doctorId, Guid doctorLocationId)
+        private async Task CancelUpcomingBookingsAsync(Guid doctorLocationId, string clinicName, string? reason)
         {
-            var today = CairoToday();
+            var today = CairoTime.Today();
             var now = DateTimeOffset.UtcNow;
 
             var appointments = await _db.Appointments
@@ -119,9 +124,13 @@ namespace MVC.BLL.Services.Clinics
                         || a.AdditionalShift!.DoctorLocationId == doctorLocationId))
                 .ToListAsync();
 
-            // Stricter than a shift (Schema: DoctorLocations): every Confirmed appointment that isn't completed,
-            // including a running occurrence, is cancelled; no canceller, reminders cancelled, patients notified (fix 6)
-            await SystemCancellations.CancelAsync(_db, _notifications, _reminders, appointments, now);
+            // a system cancellation: no canceller is recorded, even though the doctor caused it
+            foreach (var appointment in appointments)
+            {
+                await SystemCancellations.CancelAsync(_notifications, _reminders, appointment,
+                    reason, now,
+                    $"Your appointment at {clinicName} on {appointment.AppointmentDate:yyyy-MM-dd} was cancelled because the clinic was deactivated.");
+            }
 
             // Temporary holds are deleted so they can't be confirmed
             var holds = await _db.BookingHolds
@@ -168,13 +177,6 @@ namespace MVC.BLL.Services.Clinics
             location.Governorate = input.Governorate.Trim();
             location.City = input.City.Trim();
             location.Address = input.Address.Trim();
-        }
-
-        private static DateOnly CairoToday()
-        {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo");
-            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone));
         }
     }
 }

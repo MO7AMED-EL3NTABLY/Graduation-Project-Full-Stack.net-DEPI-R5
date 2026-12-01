@@ -30,6 +30,11 @@
                 <input class="mc-input" asp-for="Form.EndDate" type="date" asp-format="{0:yyyy-MM-dd}" dir="ltr" />
             </div>
         </div>
+        <div class="mc-field">
+            <label class="mc-label" asp-for="Form.Reason">@L["Reason (optional)"]</label>
+            <input class="mc-input" asp-for="Form.Reason" maxlength="500" />
+            <small class="text-muted">@L["The patients will see this reason in their notification."]</small>
+        </div>
         <button type="submit" class="mc-btn mc-btn--primary">@L["Add"]</button>
     </form>
 </div>

@@ -83,7 +83,8 @@ else
                                 else
                                 {
                                     <form asp-action="SetActive" asp-route-id="@a.UserId" method="post"
-                                          data-confirm="@(a.IsActive ? L["This user won't be able to sign in. Continue?"].Value : "")">
+                                          data-confirm="@(a.IsActive ? L["This user won't be able to sign in. Continue?"].Value : "")"
+                                          data-confirm-reason="@(a.IsActive ? "true" : null)">
                                         <input type="hidden" name="isActive" value="@(a.IsActive ? "false" : "true")" />
                                         <button type="submit" class="mc-btn mc-btn--outline mc-btn--sm">
                                             @(a.IsActive ? L["Deactivate"] : L["Activate"])
@@ -98,6 +99,8 @@ else
         </table>
     </div>
 }
+
+<partial name="_ReasonConfirmModal" />
 
 @section Scripts {
     <partial name="Accounts/_Flash" />

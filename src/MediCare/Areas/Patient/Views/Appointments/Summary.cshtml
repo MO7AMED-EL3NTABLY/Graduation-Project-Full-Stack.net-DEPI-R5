@@ -1,0 +1,88 @@
+﻿@model BookingSummaryDto
+@{
+    ViewData["Title"] = L["Appointment summary"];
+    var culture = CultureInfo.CurrentUICulture;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+}
+
+<div class="mc-bk-page mc-bk-narrow">
+    <div>
+        <a asp-action="Book" asp-route-doctorId="@Model.DoctorId" asp-route-locationId="@Model.DoctorLocationId"
+           class="mc-bk-back">
+            <i data-lucide="arrow-left" class="mc-icon-sm"></i>
+            <span>@L["Change shift"]</span>
+        </a>
+    </div>
+
+    @if (TempData[MVC.PL.Security.ControllerExtensions.ErrorKey] is string error)
+    {
+        <div class="alert alert-danger rounded-3 mb-0">@error</div>
+    }
+
+    <div class="mc-bk-hold-bar">
+        <span>@L["Your place is held for"]</span>
+        <strong id="countdown" style="font-size:1.1rem">02:00</strong>
+    </div>
+
+    <div class="mc-bk-card">
+        <div class="mc-bk-kv">
+            <span class="mc-bk-kv__label">@L["Doctor"]</span>
+            <span class="mc-bk-kv__value">@Model.DoctorName</span>
+        </div>
+        <div class="mc-bk-kv">
+            <span class="mc-bk-kv__label">@L["Location"]</span>
+            <span class="mc-bk-kv__value">@Model.LocationName</span>
+        </div>
+        <div class="mc-bk-kv">
+            <span class="mc-bk-kv__label">@L["Date"]</span>
+            <span class="mc-bk-kv__value">@Model.Date.ToString("ddd, d MMM yyyy", culture)</span>
+        </div>
+        <div class="mc-bk-kv">
+            <span class="mc-bk-kv__label">@L["Shift"]</span>
+            <span class="mc-bk-kv__value">@Model.StartTime.ToString("h:mm tt", culture) – @Model.EndTime.ToString("h:mm tt", culture)</span>
+        </div>
+        <div class="mc-bk-kv">
+            <span class="mc-bk-kv__label">@L["Visit fee (EGP)"]</span>
+            <span class="mc-bk-kv__value">@Model.VisitFee.ToString("0") @L["EGP"]</span>
+        </div>
+        <div class="mc-bk-kv">
+            <span class="mc-bk-kv__label">@L["Your turn"]</span>
+            <span class="mc-bk-kv__value">
+                <span class="mc-bk-pill mc-bk-pill--warning">@string.Format(L["Turn #{0}"].Value, Model.TurnNumber)</span>
+            </span>
+        </div>
+    </div>
+
+    <form asp-action="Confirm" method="post" class="m-0">
+        <input type="hidden" name="holdId" value="@Model.HoldId" />
+        <button type="submit" id="confirmBtn" class="mc-bk-btn-primary w-100 py-2">
+            @L["Confirm booking"]
+        </button>
+    </form>
+</div>
+
+<script>
+    (function () {
+        var expires = @Model.ExpiresAtUtc.ToUnixTimeMilliseconds();
+        var box = document.getElementById('countdown');
+        var expiredLabel = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Expired"].Value));
+
+        function tick() {
+            var left = Math.floor((expires - Date.now()) / 1000);
+            if (left <= 0) {
+                box.textContent = expiredLabel;
+                document.getElementById('confirmBtn').disabled = true;
+                clearInterval(timer);
+                return;
+            }
+            var m = String(Math.floor(left / 60)).padStart(2, '0');
+            var s = String(left % 60).padStart(2, '0');
+            box.textContent = m + ':' + s;
+        }
+
+        var timer = setInterval(tick, 1000);
+        tick();
+    })();
+</script>
