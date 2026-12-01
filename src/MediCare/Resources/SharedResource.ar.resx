@@ -12,8 +12,8 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="MediCare" xml:space="preserve">
-	<value>ميدي كير</value>
+	<data name="Medora" xml:space="preserve">
+	<value>ميدورا</value>
   </data>
 	<data name="Home" xml:space="preserve">
 	<value>الرئيسية</value>
@@ -75,8 +75,8 @@
 	<data name="Privacy policy" xml:space="preserve">
 	<value>سياسة الخصوصية</value>
   </data>
-	<data name="© 2026 MediCare. All rights reserved." xml:space="preserve">
-	<value>© 2026 ميدي كير. جميع الحقوق محفوظة.</value>
+	<data name="© 2026 Medora. All rights reserved." xml:space="preserve">
+	<value>© 2026 ميدورا. جميع الحقوق محفوظة.</value>
   </data>
 	<data name="My appointments" xml:space="preserve">
 	<value>مواعيدي</value>
@@ -153,8 +153,8 @@
 	<data name="Book the right doctor. Know your turn before you arrive." xml:space="preserve">
 	<value>احجز الطبيب المناسب واعرف دورك قبل وصولك</value>
   </data>
-	<data name="MediCare connects you with admin-verified doctors. Book within the next 7 days, follow your queue number, and keep prescriptions and medication reminders in one place." xml:space="preserve">
-	<value>ميدي كير يربطك بأطباء معتمدين من الإدارة. احجز موعدك خلال الأيام السبعة القادمة، وتابع رقم دورك، واحتفظ بروشتاتك وتذكيرات أدويتك في مكان واحد.</value>
+	<data name="Medora connects you with admin-verified doctors. Book within the next 7 days, follow your queue number, and keep prescriptions and medication reminders in one place." xml:space="preserve">
+	<value>ميدورا يربطك بأطباء معتمدين من الإدارة. احجز موعدك خلال الأيام السبعة القادمة، وتابع رقم دورك، واحتفظ بروشتاتك وتذكيرات أدويتك في مكان واحد.</value>
   </data>
 	<data name="Admin-verified doctors" xml:space="preserve">
 	<value>أطباء معتمدون من الإدارة</value>
@@ -183,8 +183,8 @@
 	<data name="Taken" xml:space="preserve">
 	<value>تم</value>
   </data>
-	<data name="Verified by MediCare" xml:space="preserve">
-	<value>معتمد من ميدي كير</value>
+	<data name="Verified by Medora" xml:space="preserve">
+	<value>معتمد من ميدورا</value>
   </data>
 	<data name="Specialty" xml:space="preserve">
 	<value>التخصص</value>
@@ -243,8 +243,8 @@
 	<data name="Our specialties" xml:space="preserve">
 	<value>تخصصاتنا</value>
   </data>
-	<data name="New specialties are added by our admin team as MediCare grows." xml:space="preserve">
-	<value>يضيف فريق الإدارة تخصصات جديدة باستمرار مع نمو ميدي كير.</value>
+	<data name="New specialties are added by our admin team as Medora grows." xml:space="preserve">
+	<value>يضيف فريق الإدارة تخصصات جديدة باستمرار مع نمو ميدورا.</value>
   </data>
 	<data name="Heart checkups, blood-pressure follow-up and long-term heart conditions." xml:space="preserve">
 	<value>فحوصات القلب ومتابعة ضغط الدم والحالات المزمنة طويلة المدى.</value>
@@ -258,8 +258,8 @@
 	<data name="View doctors" xml:space="preserve">
 	<value>عرض الأطباء</value>
   </data>
-	<data name="WHY MEDICARE" xml:space="preserve">
-	<value>لماذا ميدي كير</value>
+	<data name="WHY Medora" xml:space="preserve">
+	<value>لماذا ميدورا</value>
   </data>
 	<data name="Built for patients and doctors" xml:space="preserve">
 	<value>مصمم للمرضى والأطباء</value>
@@ -366,8 +366,8 @@
 	<data name="Healthcare that respects your time" xml:space="preserve">
 	<value>رعاية صحية تحترم وقتك</value>
   </data>
-	<data name="MediCare is a clinic management and booking platform that connects patients, doctors and administrators. We make finding a trusted doctor simple, keep visits organized, and help patients stay on track with their treatment — in Arabic and English." xml:space="preserve">
-	<value>ميدي كير منصة لإدارة العيادات وحجز المواعيد تربط المرضى والأطباء والإدارة. نجعل الوصول إلى طبيب موثوق أمرًا سهلًا، وننظم الزيارات، ونساعد المرضى على الالتزام بعلاجهم، باللغتين العربية والإنجليزية.</value>
+	<data name="Medora is a clinic management and booking platform that connects patients, doctors and administrators. We make finding a trusted doctor simple, keep visits organized, and help patients stay on track with their treatment — in Arabic and English." xml:space="preserve">
+	<value>ميدورا منصة لإدارة العيادات وحجز المواعيد تربط المرضى والأطباء والإدارة. نجعل الوصول إلى طبيب موثوق أمرًا سهلًا، وننظم الزيارات، ونساعد المرضى على الالتزام بعلاجهم، باللغتين العربية والإنجليزية.</value>
   </data>
 	<data name="Verified doctors" xml:space="preserve">
 	<value>أطباء معتمدون</value>
@@ -387,8 +387,8 @@
 	<data name="A fully bilingual experience for every user." xml:space="preserve">
 	<value>تجربة كاملة باللغتين لكل مستخدم.</value>
   </data>
-	<data name="Grow your practice with MediCare" xml:space="preserve">
-	<value>طوّر عيادتك مع ميدي كير</value>
+	<data name="Grow your practice with Medora" xml:space="preserve">
+	<value>طوّر عيادتك مع ميدورا</value>
   </data>
 	<data name="Create your account" xml:space="preserve">
 	<value>أنشئ حسابك</value>
@@ -597,8 +597,8 @@
 	<data name="Choose how you want to reset it." xml:space="preserve">
 	<value>اختر طريقة استعادة كلمة المرور.</value>
   </data>
-	<data name="Choose how you want to use MediCare." xml:space="preserve">
-	<value>اختر طريقة استخدامك لميدي كير.</value>
+	<data name="Choose how you want to use Medora." xml:space="preserve">
+	<value>اختر طريقة استخدامك لميدورا.</value>
   </data>
 	<data name="Close" xml:space="preserve">
 	<value>إغلاق</value>
@@ -876,8 +876,8 @@
 	<data name="New specialty" xml:space="preserve">
 	<value>التخصص الجديد</value>
   </data>
-	<data name="New to MediCare?" xml:space="preserve">
-	<value>جديد على ميدي كير؟</value>
+	<data name="New to Medora?" xml:space="preserve">
+	<value>جديد على ميدورا؟</value>
   </data>
 	<data name="New value" xml:space="preserve">
 	<value>القيمة الجديدة</value>
@@ -2370,8 +2370,8 @@
 	<data name="Messaging is disabled while either account is inactive." xml:space="preserve">
 	<value>المراسلة متوقفة لأن أحد الحسابين غير نشط.</value>
   </data>
-	<data name="Contact MediCare support team anytime" xml:space="preserve">
-	<value>تواصل مع فريق دعم ميدي كير في أي وقت</value>
+	<data name="Contact Medora support team anytime" xml:space="preserve">
+	<value>تواصل مع فريق دعم ميدورا في أي وقت</value>
   </data>
 	<data name="Call Us" xml:space="preserve">
 	<value>اتصل بنا</value>
@@ -2382,8 +2382,8 @@
 	<data name="Contact Us via App" xml:space="preserve">
 	<value>تواصل معنا عبر التطبيق</value>
   </data>
-	<data name="MediCare Support" xml:space="preserve">
-	<value>دعم ميدي كير</value>
+	<data name="Medora Support" xml:space="preserve">
+	<value>دعم ميدورا</value>
   </data>
 	<data name="Send us a message and our support team will reply here." xml:space="preserve">
 	<value>ابعت لنا رسالة وفريق الدعم هيرد عليك هنا.</value>
@@ -2629,7 +2629,7 @@
 	<value>الصورة لازم تكون JPG أو PNG وحجمها حتى 5 ميجا.</value>
   </data>
 	<data name="There is no account with this Google email yet. Create your account first, then you can sign in with Google." xml:space="preserve">
-	<value>مفيش حساب بإيميل Google ده. أنشئ حسابك الأول، وبعدها تقدر تسجّل دخول بـ Google.</value>
+    <value>لا يوجد حساب مسجل ببريد Google هذا بعد. أنشئ حسابك أولاً، ثم يمكنك تسجيل الدخول به.</value>
   </data>
 	<data name="Under review" xml:space="preserve">
 	<value>تحت المراجعة</value>
@@ -2727,8 +2727,8 @@
 	<data name="Send email" xml:space="preserve">
 	<value>إرسال بريد</value>
   </data>
-	<data name="Your conversation with MediCare" xml:space="preserve">
-	<value>محادثتك مع ميدي كير</value>
+	<data name="Your conversation with Medora" xml:space="preserve">
+	<value>محادثتك مع ميدورا</value>
   </data>
 	<data name="One ongoing conversation — all your previous messages stay here." xml:space="preserve">
 	<value>محادثة واحدة مستمرة، وكل رسائلك السابقة تبقى هنا.</value>
@@ -2938,13 +2938,13 @@
 	<value>هيتم حذف التخصص وصورته نهائيًا، ومينفعش التراجع عن ده.</value>
   </data>
 	<data name="This specialty is used by doctors, so it can't be deleted. Deactivate it instead." xml:space="preserve">
-	<value>التخصص ده مستخدم عند أطباء، فمينفعش يتحذف. أوقفه بدل الحذف.</value>
+    <value>هذا التخصص مرتبط بأطباء حاليين ولا يمكن حذفه، يمكنك إيقافه بدلاً من ذلك.</value>
   </data>
 	<data name="The specialty was deleted." xml:space="preserve">
 	<value>تم حذف التخصص.</value>
   </data>
 	<data name="Change this prescription to non-chronic? The chronic conditions you recorded for it are removed from the patient's profile unless another prescription still uses them. Other doctors' conditions are not changed." xml:space="preserve">
-	<value>تحويل الروشتة دي لغير مزمنة؟ الحالات المزمنة اللي إنت سجلتها ليها هتتشال من ملف المريض، إلا لو روشتة تانية لسه مستخدماها. حالات الدكاترة التانيين مش هتتغير.</value>
+    <value>هل تريد تحويل هذه الروشتة إلى غير مزمنة؟ ستُزال الحالات المزمنة المرتبطة بها من ملف المريض ما لم تكن مستخدمة في روشتة أخرى، ولن تتأثر حالات الأطباء الآخرين.</value>
   </data>
 	<data name="Browse approved doctors and book your visit." xml:space="preserve">
 	<value>تصفّح الأطباء المعتمدين واحجز زيارتك.</value>
@@ -3404,5 +3404,8 @@
   </data>
 	<data name="Back to schedule" xml:space="preserve">
     <value>العودة للجدول</value>
+  </data>
+<data name="Medora" xml:space="preserve">
+    <value>ميدورا</value>
   </data>
 </root>
