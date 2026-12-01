@@ -43,7 +43,7 @@
     <div class="mc-row">
         <div class="mc-field">
             <label class="mc-label" asp-for="DateOfBirth">@L["Date of birth"]</label>
-            <input class="mc-input" asp-for="DateOfBirth" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <input class="mc-input" asp-for="DateOfBirth" type="date" asp-format="{0:yyyy-MM-dd}" max="@Model.MaxDateOfBirth" />
             <span asp-validation-for="DateOfBirth"></span>
         </div>
         <div class="mc-field">

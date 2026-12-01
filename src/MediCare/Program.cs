@@ -165,7 +165,7 @@ namespace MVC.PL
                 SupportedCultures = supportedCultures,
                 SupportedUICultures = supportedCultures
             });
-
+            app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
             app.UseRouting();
 
             app.UseAuthentication(); // Must come before UseAuthorization

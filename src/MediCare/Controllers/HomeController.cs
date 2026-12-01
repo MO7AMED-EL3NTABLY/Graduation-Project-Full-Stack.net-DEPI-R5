@@ -24,8 +24,11 @@ namespace MVC.PL.Controllers
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        public IActionResult Error(int? statusCode = null)
         {
+            var code = statusCode ?? HttpContext.Response.StatusCode;
+            if (code < 400) code = 500;
+            ViewData["StatusCode"] = code;
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
