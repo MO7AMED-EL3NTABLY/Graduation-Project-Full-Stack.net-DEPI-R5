@@ -53,7 +53,7 @@ namespace MVC.BLL.Services.Accounts
             var errors = new List<string>();
             var phone = await ValidateNewAccountAsync(dto.FullName, dto.Email, dto.PhoneNumber, errors);
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = DateOnly.FromDateTime(CairoTime.Now().DateTime);
             if (dto.DateOfBirth > today || dto.DateOfBirth < today.AddYears(-120))
                 errors.Add("Enter a valid date of birth.");
 
@@ -397,7 +397,7 @@ namespace MVC.BLL.Services.Accounts
                 errors.Add("License number is required.");
             if (string.IsNullOrWhiteSpace(university))
                 errors.Add("University is required.");
-            if (graduationYear < 1950 || graduationYear > DateTime.UtcNow.Year)
+            if (graduationYear < 1950 || graduationYear > CairoTime.Now().Year)
                 errors.Add("Enter a valid graduation year.");
             else if (ValidatePracticeStartYear(practiceStartYear, graduationYear) is { } startYearError)
                 errors.Add(startYearError);
@@ -408,7 +408,7 @@ namespace MVC.BLL.Services.Accounts
         // D-03: practice start year: not before the graduation year and not after the current year
         internal static string? ValidatePracticeStartYear(int practiceStartYear, int graduationYear)
         {
-            if (practiceStartYear > DateTime.UtcNow.Year)
+            if (practiceStartYear > CairoTime.Now().Year)
                 return "Practice start year can't be in the future.";
             if (practiceStartYear < graduationYear)
                 return "Practice start year can't be before your graduation year.";

@@ -44,6 +44,9 @@ namespace MVC.PL.ViewModels.Accounts
         [DataType(DataType.Date)]
         public DateOnly? DateOfBirth { get; set; }
 
+        // Cairo date for the date-of-birth input max attribute (matches AccountService)
+        public string MaxDateOfBirth => MVC.BLL.Common.CairoTime.Now().ToString("yyyy-MM-dd");
+
         [Required(ErrorMessage = "Select your gender.")]
         public Gender? Gender { get; set; }
 

@@ -1,0 +1,383 @@
+﻿/* 
+   MediCare — Dark Mode, Modern Date Picker & Password Eye
+   */
+
+/* ---------- 1. Theme Toggle Button ---------- */
+.mc-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--neutral-200);
+    background: var(--neutral-0);
+    color: var(--neutral-800);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    flex-shrink: 0;
+}
+
+    .mc-theme-btn:hover {
+        background: var(--primary-50);
+        border-color: var(--primary-400);
+        color: var(--primary-600);
+    }
+
+    .mc-theme-btn .mc-icon-sun {
+        display: none;
+    }
+
+    .mc-theme-btn .mc-icon-moon {
+        display: inline-flex;
+    }
+
+html[data-theme="dark"] .mc-theme-btn .mc-icon-sun {
+    display: inline-flex;
+}
+
+html[data-theme="dark"] .mc-theme-btn .mc-icon-moon {
+    display: none;
+}
+
+/* ---------- 2. Password Eye Toggle (All password inputs) ---------- */
+.mc-pwd-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+    .mc-pwd-wrap > input[type="password"],
+    .mc-pwd-wrap > input[type="text"] {
+        width: 100%;
+        padding-inline-end: 44px !important;
+    }
+    /* Hide Edge's built-in reveal icon to prevent double eyes */
+    .mc-pwd-wrap input::-ms-reveal,
+    .mc-pwd-wrap input::-ms-clear {
+        display: none;
+    }
+
+.mc-pwd-eye {
+    position: absolute;
+    inset-inline-end: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--neutral-600);
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+    .mc-pwd-eye:hover {
+        background: var(--primary-50);
+        color: var(--primary-600);
+    }
+
+    .mc-pwd-eye svg {
+        width: 18px;
+        height: 18px;
+    }
+
+/* ---------- 3. Modern Date & Time Picker Styling ---------- */
+input[type="date"].mc-input,
+input[type="time"].mc-input,
+input[type="date"].form-control,
+input[type="time"].form-control {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--neutral-200);
+    background-color: var(--neutral-0);
+    color: var(--neutral-900);
+    padding-inline: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    input[type="date"].mc-input:focus,
+    input[type="time"].mc-input:focus,
+    input[type="date"].form-control:focus,
+    input[type="time"].form-control:focus {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(19, 168, 158, 0.18);
+        outline: none;
+    }
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 6px;
+    opacity: 0.78;
+    transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+        background: rgba(19, 168, 158, 0.15);
+        opacity: 1;
+    }
+
+/* ---------- 4. Schedule Exception Type Cards ---------- */
+.mc-ex-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 640px) {
+    .mc-ex-type-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.mc-ex-type-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--neutral-200);
+    background: var(--neutral-0);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .mc-ex-type-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+.mc-ex-type-option__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--neutral-50);
+    color: var(--neutral-600);
+}
+
+.mc-ex-type-option.is-selected {
+    border-color: var(--primary-500);
+    background: var(--primary-50);
+    box-shadow: 0 0 0 3px rgba(19, 168, 158, 0.14);
+}
+
+    .mc-ex-type-option.is-selected .mc-ex-type-option__icon {
+        background: var(--primary-500);
+        color: #fff;
+    }
+
+.mc-ex-type-option--danger.is-selected {
+    border-color: var(--danger-500);
+    background: var(--danger-50);
+    box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.14);
+}
+
+    .mc-ex-type-option--danger.is-selected .mc-ex-type-option__icon {
+        background: var(--danger-500);
+        color: #fff;
+    }
+
+.mc-ex-hours-box {
+    background: var(--primary-50);
+    border: 1px solid var(--primary-200);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+
+/* ---------- 5. Dark Mode (MediCare Teal-Slate Palette) ---------- */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    /* MediCare Design System Tokens */
+    --primary-50: #0d2b2b;
+    --primary-100: #113a3a;
+    --primary-200: #185552;
+    --primary-400: #2dd4c5;
+    --primary-500: #17b8ac;
+    --primary-600: #26cfc2;
+    --primary-700: #5eead4;
+    --primary-900: #ccfbf1;
+    --secondary-50: #11203a;
+    --secondary-100: #1b3158;
+    --secondary-500: #60a5fa;
+    --secondary-700: #93c5fd;
+    --neutral-0: #111e29;
+    --neutral-25: #0b141c;
+    --neutral-50: #162634;
+    --neutral-100: #1f3344;
+    --neutral-200: #294155;
+    --neutral-400: #8096a8;
+    --neutral-600: #a8bccb;
+    --neutral-800: #dbe6ef;
+    --neutral-900: #f1f6fa;
+    --success-50: #0c2c1d;
+    --success-500: #4ade80;
+    --warning-50: #2d2108;
+    --warning-500: #fbbf24;
+    --danger-50: #321317;
+    --danger-500: #f87171;
+    --info-50: #102340;
+    --info-500: #60a5fa;
+    /* Bootstrap 5 CSS Variables */
+    --bs-body-bg: #0b141c;
+    --bs-body-color: #f1f6fa;
+    --bs-emphasis-color: #ffffff;
+    --bs-secondary-color: #a8bccb;
+    --bs-tertiary-bg: #162634;
+    --bs-border-color: #24384a;
+    --bs-card-bg: #111e29;
+    --bs-card-color: #f1f6fa;
+    --bs-table-bg: #111e29;
+    --bs-table-color: #f1f6fa;
+    --bs-table-border-color: #1f3344;
+    --bs-modal-bg: #111e29;
+    --bs-modal-color: #f1f6fa;
+    --bs-dropdown-bg: #111e29;
+    --bs-dropdown-color: #f1f6fa;
+}
+
+    html[data-theme="dark"] body {
+        background-color: var(--neutral-25);
+        color: var(--neutral-900);
+    }
+
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .modal-content,
+    html[data-theme="dark"] .mc-card,
+    html[data-theme="dark"] .mc-comm-card,
+    html[data-theme="dark"] .mc-bk-card,
+    html[data-theme="dark"] .mc-bk-kpi,
+    html[data-theme="dark"] .mc-bk-empty,
+    html[data-theme="dark"] .mc-table-wrap,
+    html[data-theme="dark"] .mc-sidebar,
+    html[data-theme="dark"] .mc-topbar,
+    html[data-theme="dark"] .mc-navbar,
+    html[data-theme="dark"] .mc-auth__card {
+        background-color: var(--neutral-0) !important;
+        color: var(--neutral-900) !important;
+        border-color: var(--neutral-100) !important;
+    }
+
+    html[data-theme="dark"] .form-control,
+    html[data-theme="dark"] .form-select,
+    html[data-theme="dark"] .mc-input,
+    html[data-theme="dark"] .mc-chat-input,
+    html[data-theme="dark"] textarea {
+        background-color: #152431 !important;
+        color: #f1f6fa !important;
+        border-color: #294155 !important;
+    }
+
+        html[data-theme="dark"] .form-control::placeholder,
+        html[data-theme="dark"] .mc-input::placeholder,
+        html[data-theme="dark"] .mc-chat-input::placeholder {
+            color: #7d93a5 !important;
+        }
+
+    html[data-theme="dark"] .table,
+    html[data-theme="dark"] .mc-table {
+        color: var(--neutral-900) !important;
+    }
+
+        html[data-theme="dark"] .table > :not(caption) > * > *,
+        html[data-theme="dark"] .mc-table th,
+        html[data-theme="dark"] .mc-table td {
+            background-color: transparent !important;
+            color: var(--neutral-900) !important;
+            border-color: var(--neutral-100) !important;
+        }
+
+        html[data-theme="dark"] .table thead th,
+        html[data-theme="dark"] .mc-table thead th,
+        html[data-theme="dark"] .mc-bk-table th {
+            background-color: var(--neutral-50) !important;
+            color: var(--neutral-600) !important;
+        }
+
+    html[data-theme="dark"] .bg-white,
+    html[data-theme="dark"] .bg-light {
+        background-color: var(--neutral-50) !important;
+        color: var(--neutral-900) !important;
+    }
+
+    html[data-theme="dark"] .text-dark,
+    html[data-theme="dark"] .text-body {
+        color: var(--neutral-900) !important;
+    }
+
+    html[data-theme="dark"] .text-muted,
+    html[data-theme="dark"] .text-secondary {
+        color: var(--neutral-600) !important;
+    }
+
+    html[data-theme="dark"] .border,
+    html[data-theme="dark"] .border-top,
+    html[data-theme="dark"] .border-bottom {
+        border-color: var(--neutral-100) !important;
+    }
+
+    html[data-theme="dark"] .mc-bubble {
+        background-color: var(--neutral-50);
+        color: var(--neutral-900);
+    }
+
+    html[data-theme="dark"] .mc-msg-row.is-mine .mc-bubble {
+        background-color: #0e7c74;
+        color: #ffffff;
+    }
+
+    html[data-theme="dark"] .mc-bk-hold-bar {
+        background: #2d2108;
+        border-color: #6b4e10;
+        color: #fde68a;
+    }
+
+    html[data-theme="dark"] .alert-info {
+        background: #102340;
+        border-color: #1e3a5f;
+        color: #bfdbfe;
+    }
+
+    html[data-theme="dark"] .alert-success {
+        background: #0c2c1d;
+        border-color: #166534;
+        color: #bbf7d0;
+    }
+
+    html[data-theme="dark"] .alert-warning {
+        background: #2d2108;
+        border-color: #6b4e10;
+        color: #fde68a;
+    }
+
+    html[data-theme="dark"] .alert-danger {
+        background: #321317;
+        border-color: #7f1d1d;
+        color: #fecaca;
+    }
+
+    html[data-theme="dark"] .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+    html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.88) hue-rotate(155deg);
+    }
