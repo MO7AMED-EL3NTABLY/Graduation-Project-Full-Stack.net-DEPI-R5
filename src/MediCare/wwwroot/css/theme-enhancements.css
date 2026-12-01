@@ -1,6 +1,6 @@
 ﻿/* 
-   MediCare — Dark Mode, Modern Date Picker & Password Eye
-   */
+   Medora — Dark Mode, Modern Date Picker, Password Eye & Logos
+    */
 
 /* ---------- 1. Theme Toggle Button ---------- */
 .mc-theme-btn {
@@ -53,7 +53,7 @@ html[data-theme="dark"] .mc-theme-btn .mc-icon-moon {
         width: 100%;
         padding-inline-end: 44px !important;
     }
-    /* Hide Edge's built-in reveal icon to prevent double eyes */
+
     .mc-pwd-wrap input::-ms-reveal,
     .mc-pwd-wrap input::-ms-clear {
         display: none;
@@ -118,13 +118,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     padding: 5px;
     border-radius: 6px;
-    opacity: 0.78;
+    opacity: 0.85;
     transition: background 0.15s ease, opacity 0.15s ease;
 }
 
     input[type="date"]::-webkit-calendar-picker-indicator:hover,
     input[type="time"]::-webkit-calendar-picker-indicator:hover {
-        background: rgba(19, 168, 158, 0.15);
+        background-color: rgba(19, 168, 158, 0.22);
         opacity: 1;
     }
 
@@ -202,10 +202,104 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     margin-bottom: 14px;
 }
 
-/* ---------- 5. Dark Mode (MediCare Teal-Slate Palette) ---------- */
+/* ---------- 5. Footer: Light Brand Colors in Light Mode, Deep Navy in Dark Mode ---------- */
+.mc-footer {
+    background: linear-gradient(180deg, #f2fbfa 0%, #e5f7f4 100%) !important;
+    color: #1f2d3a !important;
+    border-top: 1px solid #cceee8;
+}
+
+.mc-footer__brand p,
+.mc-footer__col a,
+.mc-footer__bottom,
+.mc-footer__bottom p,
+.mc-footer__lang {
+    color: #4b6170 !important;
+}
+
+.mc-footer__col h6 {
+    color: #0f1b26 !important;
+    font-weight: 700 !important;
+}
+
+.mc-footer__col a:hover,
+.mc-footer__lang:hover {
+    color: #0b8a82 !important;
+}
+
+.mc-footer__divider {
+    background: #c8e9e3 !important;
+}
+/* In light mode, footer uses the light-bg logo (dark navy text) */
+.mc-footer .mc-logo--light .mc-logo-img--light {
+    display: block !important;
+}
+
+.mc-footer .mc-logo--light .mc-logo-img--dark {
+    display: none !important;
+}
+
+/* Dark mode footer: deep navy matching brand dark logo */
+html[data-theme="dark"] .mc-footer {
+    background: #0c1821 !important;
+    color: #e6eff6 !important;
+    border-top: 1px solid #1a2d3d !important;
+}
+
+html[data-theme="dark"] .mc-footer__brand p,
+html[data-theme="dark"] .mc-footer__col a,
+html[data-theme="dark"] .mc-footer__bottom,
+html[data-theme="dark"] .mc-footer__bottom p,
+html[data-theme="dark"] .mc-footer__lang {
+    color: #9bb0c1 !important;
+}
+
+html[data-theme="dark"] .mc-footer__col h6 {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .mc-footer__col a:hover,
+html[data-theme="dark"] .mc-footer__lang:hover {
+    color: #2dd4c5 !important;
+}
+
+html[data-theme="dark"] .mc-footer__divider {
+    background: #1d3142 !important;
+}
+
+html[data-theme="dark"] .mc-footer .mc-logo--light .mc-logo-img--light {
+    display: none !important;
+}
+
+html[data-theme="dark"] .mc-footer .mc-logo--light .mc-logo-img--dark {
+    display: block !important;
+}
+
+/* ---------- 6. Medora Brand Logo (Light / Dark / Auth Panel) ---------- */
+.mc-logo-img {
+    height: 38px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.mc-logo-img--dark {
+    display: none;
+}
+
+html[data-theme="dark"] .mc-logo-img--light,
+.mc-auth__panel .mc-logo-img--light {
+    display: none;
+}
+
+html[data-theme="dark"] .mc-logo-img--dark,
+.mc-auth__panel .mc-logo-img--dark {
+    display: block;
+}
+
+/* ---------- 7. Dark Mode (Medora Teal-Slate Palette) ---------- */
 html[data-theme="dark"] {
     color-scheme: dark;
-    /* MediCare Design System Tokens */
     --primary-50: #0d2b2b;
     --primary-100: #113a3a;
     --primary-200: #185552;
@@ -235,7 +329,6 @@ html[data-theme="dark"] {
     --danger-500: #f87171;
     --info-50: #102340;
     --info-500: #60a5fa;
-    /* Bootstrap 5 CSS Variables */
     --bs-body-bg: #0b141c;
     --bs-body-color: #f1f6fa;
     --bs-emphasis-color: #ffffff;
@@ -275,6 +368,7 @@ html[data-theme="dark"] {
         border-color: var(--neutral-100) !important;
     }
 
+    /* Inputs & visible red validation borders in Dark Mode */
     html[data-theme="dark"] .form-control,
     html[data-theme="dark"] .form-select,
     html[data-theme="dark"] .mc-input,
@@ -285,99 +379,173 @@ html[data-theme="dark"] {
         border-color: #294155 !important;
     }
 
+        html[data-theme="dark"] .mc-input.input-validation-error,
+        html[data-theme="dark"] .form-control.input-validation-error,
+        html[data-theme="dark"] .form-select.input-validation-error,
+        html[data-theme="dark"] textarea.input-validation-error,
+        html[data-theme="dark"] .is-invalid {
+            border-color: #f87171 !important;
+            box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.25) !important;
+        }
+
         html[data-theme="dark"] .form-control::placeholder,
         html[data-theme="dark"] .mc-input::placeholder,
         html[data-theme="dark"] .mc-chat-input::placeholder {
             color: #7d93a5 !important;
         }
 
-    html[data-theme="dark"] .table,
-    html[data-theme="dark"] .mc-table {
+    /* Flash toast popup in Dark Mode (always legible!) */
+    html[data-theme="dark"] .mc-flash {
+        background: #0f766e !important;
+        color: #ffffff !important;
+        border: 1px solid #2dd4c5 !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    html[data-theme="dark"] .mc-flash--error {
+        background: #b91c1c !important;
+        border-color: #f87171 !important;
+        color: #ffffff !important;
+    }
+
+/* Auth side panel text on photo (always bright white in both modes) */
+.mc-auth__panel,
+.mc-auth__panel .mc-auth__headline,
+.mc-auth__panel .mc-auth__points,
+.mc-auth__panel .mc-auth__points li {
+    color: #ffffff !important;
+}
+
+    .mc-auth__panel .mc-auth__lead {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+/* Landing page AI Assistant section in Dark Mode */
+html[data-theme="dark"] .lp-ai {
+    background: linear-gradient(135deg, #072629 0%, #0d3f42 100%) !important;
+    color: #f1f6fa !important;
+}
+
+    html[data-theme="dark"] .lp-ai .lp-h2,
+    html[data-theme="dark"] .lp-ai .lp-h4 {
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] .lp-ai .lp-muted,
+    html[data-theme="dark"] .lp-ai__note {
+        color: #b7e4df !important;
+    }
+
+html[data-theme="dark"] .lp-ai__pill {
+    background: rgba(45, 212, 197, 0.16) !important;
+    border-color: rgba(45, 212, 197, 0.35) !important;
+    color: #99f6e4 !important;
+}
+
+html[data-theme="dark"] .lp-ai-card {
+    background: rgba(11, 20, 28, 0.58) !important;
+    border: 1px solid rgba(94, 234, 212, 0.22) !important;
+    color: #f1f6fa !important;
+}
+
+    html[data-theme="dark"] .lp-ai-card .lp-chip {
+        background: #13a89e !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] .lp-ai-card .lp-chip--danger {
+        background: #e5484d !important;
+        color: #ffffff !important;
+    }
+
+/* Tables & helpers */
+html[data-theme="dark"] .table,
+html[data-theme="dark"] .mc-table {
+    color: var(--neutral-900) !important;
+}
+
+    html[data-theme="dark"] .table > :not(caption) > * > *,
+    html[data-theme="dark"] .mc-table th,
+    html[data-theme="dark"] .mc-table td {
+        background-color: transparent !important;
         color: var(--neutral-900) !important;
-    }
-
-        html[data-theme="dark"] .table > :not(caption) > * > *,
-        html[data-theme="dark"] .mc-table th,
-        html[data-theme="dark"] .mc-table td {
-            background-color: transparent !important;
-            color: var(--neutral-900) !important;
-            border-color: var(--neutral-100) !important;
-        }
-
-        html[data-theme="dark"] .table thead th,
-        html[data-theme="dark"] .mc-table thead th,
-        html[data-theme="dark"] .mc-bk-table th {
-            background-color: var(--neutral-50) !important;
-            color: var(--neutral-600) !important;
-        }
-
-    html[data-theme="dark"] .bg-white,
-    html[data-theme="dark"] .bg-light {
-        background-color: var(--neutral-50) !important;
-        color: var(--neutral-900) !important;
-    }
-
-    html[data-theme="dark"] .text-dark,
-    html[data-theme="dark"] .text-body {
-        color: var(--neutral-900) !important;
-    }
-
-    html[data-theme="dark"] .text-muted,
-    html[data-theme="dark"] .text-secondary {
-        color: var(--neutral-600) !important;
-    }
-
-    html[data-theme="dark"] .border,
-    html[data-theme="dark"] .border-top,
-    html[data-theme="dark"] .border-bottom {
         border-color: var(--neutral-100) !important;
     }
 
-    html[data-theme="dark"] .mc-bubble {
-        background-color: var(--neutral-50);
-        color: var(--neutral-900);
+    html[data-theme="dark"] .table thead th,
+    html[data-theme="dark"] .mc-table thead th,
+    html[data-theme="dark"] .mc-bk-table th {
+        background-color: var(--neutral-50) !important;
+        color: var(--neutral-600) !important;
     }
 
-    html[data-theme="dark"] .mc-msg-row.is-mine .mc-bubble {
-        background-color: #0e7c74;
-        color: #ffffff;
-    }
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-light {
+    background-color: var(--neutral-50) !important;
+    color: var(--neutral-900) !important;
+}
 
-    html[data-theme="dark"] .mc-bk-hold-bar {
-        background: #2d2108;
-        border-color: #6b4e10;
-        color: #fde68a;
-    }
+html[data-theme="dark"] .text-dark,
+html[data-theme="dark"] .text-body {
+    color: var(--neutral-900) !important;
+}
 
-    html[data-theme="dark"] .alert-info {
-        background: #102340;
-        border-color: #1e3a5f;
-        color: #bfdbfe;
-    }
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-secondary {
+    color: var(--neutral-600) !important;
+}
 
-    html[data-theme="dark"] .alert-success {
-        background: #0c2c1d;
-        border-color: #166534;
-        color: #bbf7d0;
-    }
+html[data-theme="dark"] .border,
+html[data-theme="dark"] .border-top,
+html[data-theme="dark"] .border-bottom {
+    border-color: var(--neutral-100) !important;
+}
 
-    html[data-theme="dark"] .alert-warning {
-        background: #2d2108;
-        border-color: #6b4e10;
-        color: #fde68a;
-    }
+html[data-theme="dark"] .mc-bubble {
+    background-color: var(--neutral-50);
+    color: var(--neutral-900);
+}
 
-    html[data-theme="dark"] .alert-danger {
-        background: #321317;
-        border-color: #7f1d1d;
-        color: #fecaca;
-    }
+html[data-theme="dark"] .mc-msg-row.is-mine .mc-bubble {
+    background-color: #0e7c74;
+    color: #ffffff;
+}
 
-    html[data-theme="dark"] .btn-close {
-        filter: invert(1) grayscale(100%) brightness(200%);
-    }
+html[data-theme="dark"] .mc-bk-hold-bar {
+    background: #2d2108;
+    border-color: #6b4e10;
+    color: #fde68a;
+}
 
-    html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
-    html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
-        filter: invert(0.88) hue-rotate(155deg);
-    }
+html[data-theme="dark"] .alert-info {
+    background: #102340;
+    border-color: #1e3a5f;
+    color: #bfdbfe;
+}
+
+html[data-theme="dark"] .alert-success {
+    background: #0c2c1d;
+    border-color: #166534;
+    color: #bbf7d0;
+}
+
+html[data-theme="dark"] .alert-warning {
+    background: #2d2108;
+    border-color: #6b4e10;
+    color: #fde68a;
+}
+
+html[data-theme="dark"] .alert-danger {
+    background: #321317;
+    border-color: #7f1d1d;
+    color: #fecaca;
+}
+
+html[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+/* Native color-scheme: dark already renders bright icons; slight boost keeps them crisp */
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+    opacity: 0.95;
+}
