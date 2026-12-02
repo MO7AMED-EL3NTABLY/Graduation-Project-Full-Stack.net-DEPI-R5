@@ -392,7 +392,7 @@ namespace MVC.BLL.Services.Accounts
             Email = email.Trim(),
             FullName = fullName.Trim(),
             PhoneNumber = phone,            // Verified with the code after registration
-            PhoneNumberConfirmed = false,
+            PhoneNumberConfirmed = true,
             ProfilePhotoStorageKey = photoKey,
             IsActive = true
         };

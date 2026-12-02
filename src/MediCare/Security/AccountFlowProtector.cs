@@ -24,7 +24,7 @@ namespace MVC.PL.Security
             response.Cookies.Append(VerifyCookieName, _verify.Protect(userId, VerifyLifetime), new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = response.HttpContext.Request.IsHttps,
                 SameSite = SameSiteMode.Lax,
                 IsEssential = true,
                 Expires = DateTimeOffset.UtcNow.Add(VerifyLifetime)
