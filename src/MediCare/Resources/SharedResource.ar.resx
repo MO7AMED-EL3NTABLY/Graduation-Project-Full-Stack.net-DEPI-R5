@@ -3405,7 +3405,169 @@
 	<data name="Back to schedule" xml:space="preserve">
     <value>العودة للجدول</value>
   </data>
-<data name="Medora" xml:space="preserve">
+	<data name="Medora" xml:space="preserve">
     <value>ميدورا</value>
+  </data>
+	<data name="WhatsApp us" xml:space="preserve">
+    <value>تواصل عبر واتساب</value>
+  </data>
+	<data name="Chat on WhatsApp" xml:space="preserve">
+    <value>تحدث عبر واتساب</value>
+  </data>
+	<data name="Account, security and appearance." xml:space="preserve">
+    <value>الحساب والأمان والمظهر.</value>
+  </data>
+	<data name="Appearance" xml:space="preserve">
+    <value>المظهر</value>
+  </data>
+	<data name="Month" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+	<data name="Year" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+	<data name="Good morning" xml:space="preserve">
+    <value>صباح الخير</value>
+  </data>
+	<data name="Good evening" xml:space="preserve">
+    <value>مساء الخير</value>
+  </data>
+	<data name="Here's an overview of your clinic performance." xml:space="preserve">
+    <value>هذه نظرة على أداء عيادتك.</value>
+  </data>
+	<data name="Here's a quick look at your health today." xml:space="preserve">
+    <value>هذه نظرة سريعة على صحتك اليوم.</value>
+  </data>
+	<data name="This month" xml:space="preserve">
+    <value>هذا الشهر</value>
+  </data>
+	<data name="This year" xml:space="preserve">
+    <value>هذا العام</value>
+  </data>
+	<data name="Approved · Active" xml:space="preserve">
+    <value>معتمد · نشط</value>
+  </data>
+	<data name="Booked patients" xml:space="preserve">
+    <value>المرضى الحاجزون</value>
+  </data>
+	<data name="Confirmed &amp; completed bookings" xml:space="preserve">
+    <value>الحجوزات المؤكدة والمكتملة</value>
+  </data>
+	<data name="Examined" xml:space="preserve">
+    <value>تم الكشف عليهم</value>
+  </data>
+	<data name="{0}% of bookings" xml:space="preserve">
+    <value>{0}% من الحجوزات</value>
+  </data>
+	<data name="No-show" xml:space="preserve">
+    <value>لم يحضروا</value>
+  </data>
+	<data name="Counted at end of day" xml:space="preserve">
+    <value>تُحتسب في نهاية اليوم</value>
+  </data>
+	<data name="Waiting" xml:space="preserve">
+    <value>في الانتظار</value>
+  </data>
+	<data name="Confirmed &amp; not yet examined" xml:space="preserve">
+    <value>مؤكدون ولم يتم الكشف بعد</value>
+  </data>
+	<data name="Last 7 days" xml:space="preserve">
+    <value>آخر 7 أيام</value>
+  </data>
+	<data name="Today's shifts" xml:space="preserve">
+    <value>شيفتات اليوم</value>
+  </data>
+	<data name="No shifts scheduled for today." xml:space="preserve">
+    <value>لا توجد شيفتات مجدولة اليوم.</value>
+  </data>
+	<data name="Now" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+	<data name="Open queue" xml:space="preserve">
+    <value>فتح الطابور</value>
+  </data>
+	<data name="Next in queue" xml:space="preserve">
+    <value>التالي في الطابور</value>
+  </data>
+	<data name="No waiting patients in today's queue." xml:space="preserve">
+    <value>لا يوجد مرضى في الانتظار حالياً.</value>
+  </data>
+	<data name="Start visit" xml:space="preserve">
+    <value>بدء الكشف</value>
+  </data>
+	<data name="View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+	<data name="Next appointment" xml:space="preserve">
+    <value>موعدك القادم</value>
+  </data>
+	<data name="Pay at clinic" xml:space="preserve">
+    <value>الدفع في العيادة</value>
+  </data>
+	<data name="View details" xml:space="preserve">
+    <value>عرض التفاصيل</value>
+  </data>
+	<data name="Search verified doctors and book your turn in seconds." xml:space="preserve">
+    <value>ابحث عن أطباء معتمدين واحجز دورك في ثوانٍ.</value>
+  </data>
+	<data name="Today's medications" xml:space="preserve">
+    <value>أدوية اليوم</value>
+  </data>
+	<data name="View all" xml:space="preserve">
+    <value>عرض الكل</value>
+  </data>
+	<data name="No doses scheduled for today." xml:space="preserve">
+    <value>لا توجد جرعات مجدولة اليوم.</value>
+  </data>
+	<data name="Quick actions" xml:space="preserve">
+    <value>إجراءات سريعة</value>
+  </data>
+	<data name="Active prescriptions" xml:space="preserve">
+    <value>الروشتات النشطة</value>
+  </data>
+	<data name="No active prescriptions." xml:space="preserve">
+    <value>لا توجد روشتات نشطة حالياً.</value>
+  </data>
+	<data name="Latest notifications" xml:space="preserve">
+    <value>أحدث الإشعارات</value>
+  </data>
+	<data name="Bookings and revenue across Medora." xml:space="preserve">
+    <value>الحجوزات والإيرادات على مستوى ميدورا.</value>
+  </data>
+	<data name="Bookings" xml:space="preserve">
+    <value>الحجوزات</value>
+  </data>
+	<data name="Revenue" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+	<data name="Revenue equals the sum of visit fees for completed appointments (patient attended and was examined). Payment is collected at the clinic." xml:space="preserve">
+    <value>الإيرادات = مجموع أسعار الكشف للمواعيد المكتملة فقط (حضر المريض وتم الكشف عليه). الدفع يتم في العيادة.</value>
+  </data>
+	<data name="Monthly revenue" xml:space="preserve">
+    <value>الإيرادات الشهرية</value>
+  </data>
+	<data name="Needs your attention" xml:space="preserve">
+    <value>يحتاج متابعتك</value>
+  </data>
+	<data name="doctors awaiting approval" xml:space="preserve">
+    <value>أطباء في انتظار الاعتماد</value>
+  </data>
+	<data name="profile change requests" xml:space="preserve">
+    <value>طلبات تعديل بيانات محمية</value>
+  </data>
+	<data name="unread support messages" xml:space="preserve">
+    <value>رسائل دعم غير مقروءة</value>
+  </data>
+	<data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+	<data name="Bookings by status · This month" xml:space="preserve">
+    <value>الحجوزات حسب الحالة · هذا الشهر</value>
+  </data>
+	<data name="Revenue by specialty · This month" xml:space="preserve">
+    <value>الإيرادات حسب التخصص · هذا الشهر</value>
+  </data>
+	<data name="No completed visits this month yet." xml:space="preserve">
+    <value>لا توجد زيارات مكتملة هذا الشهر بعد.</value>
   </data>
 </root>

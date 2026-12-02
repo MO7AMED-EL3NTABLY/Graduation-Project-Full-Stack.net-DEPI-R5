@@ -1,97 +1,184 @@
-﻿@model PatientDashboardViewModel
+﻿@using MVC.DAL.Enums
+@model PatientDashboardViewModel
+@using MVC.BLL.Common
 @{
-    ViewData["Title"] = L["Home"];
-    ViewData["Subtitle"] = L["Upcoming and past visits"];
     var culture = CultureInfo.CurrentUICulture;
+    var greeting = CairoTime.Now().Hour < 12 ? L["Good morning"].Value : L["Good evening"].Value;
+    ViewData["Title"] = $"{greeting}, {Model.FirstName}";
+    ViewData["Subtitle"] = L["Here's a quick look at your health today."];
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard-figma.css" asp-append-version="true" />
 }
 
-<div class="mc-bk-page">
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Upcoming"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@Model.UpcomingCount</div>
+<div class="mc-fg-page">
+    <!-- Top Row: Featured Next Appointment Hero + Today's Medications -->
+    <div class="mc-fg-split mc-fg-split--pat">
+        <section class="mc-fg-hero-appt">
+            <div class="mc-fg-hero-appt__top">
+                <span class="mc-fg-hero-chip">@L["Next appointment"]</span>
+                @if (Model.NextAppointment is not null)
+                {
+                    <span class="mc-fg-hero-status">@L[Model.NextAppointment.Status.ToString()]</span>
+                }
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Unread"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.UnreadNotifications</div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Conversations"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.ActiveChats</div>
-            </div>
-        </div>
-    </div>
 
-    <div class="mc-bk-card">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h5 class="mc-bk-section-title mb-0">@L["My appointments"]</h5>
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Doctors" asp-action="Index" class="mc-bk-btn-primary">
-                    <i data-lucide="search" class="mc-icon-sm"></i>
-                    <span>@L["Find a doctor"]</span>
-                </a>
-                <a asp-controller="Appointments" asp-action="Index" class="mc-bk-btn-outline">
-                    @L["View my appointments"]
-                </a>
-            </div>
-        </div>
-
-        @if (!Model.UpcomingAppointments.Any())
-        {
-            <div class="mc-bk-empty">@L["You have no upcoming appointments."]</div>
-        }
-        else
-        {
-            @foreach (var a in Model.UpcomingAppointments)
+            @if (Model.NextAppointment is null)
             {
-                <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-2 gap-2">
-                    <div>
-                        <div class="fw-bold">@a.DoctorName</div>
-                        <div class="text-muted small">@L[a.SpecialtyName] · @a.LocationName</div>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <span class="mc-bk-pill">
-                            @a.Date.ToString("ddd, d MMM", culture) · @a.StartTime.ToString("h:mm tt", culture) – @a.EndTime.ToString("h:mm tt", culture)
-                        </span>
-                        <span class="mc-bk-pill mc-bk-pill--warning">@string.Format(L["Turn #{0}"].Value, a.TurnNumber)</span>
-                    </div>
+                <div class="mc-fg-hero-empty">
+                    <h3 class="mb-2">@L["You have no upcoming appointments."]</h3>
+                    <p class="mb-3 opacity-75">@L["Search verified doctors and book your turn in seconds."]</p>
+                    <a href="/Patient/Doctors" class="mc-fg-hero-btn">@L["Find a doctor"]</a>
                 </div>
             }
-        }
+            else
+            {
+                var a = Model.NextAppointment;
+                <div class="mc-fg-hero-main">
+                    <div>
+                        <h3 class="mc-fg-hero-doc">@a.DoctorName</h3>
+                        <div class="mc-fg-hero-spec">@L[a.SpecialtyName]</div>
+                    </div>
+                    <div class="mc-fg-turn-box">
+                        <span class="mc-fg-turn-box__lbl">@L["Your turn"]</span>
+                        <span class="mc-fg-turn-box__num">#@a.TurnNumber</span>
+                    </div>
+                </div>
+
+                <div class="mc-fg-hero-meta">
+                    <div><i data-lucide="clock" class="mc-icon-sm"></i> @a.Date.ToString("ddd, d MMM", culture) · @a.StartTime.ToString("h:mm tt", culture) – @a.EndTime.ToString("h:mm tt", culture)</div>
+                    <div><i data-lucide="map-pin" class="mc-icon-sm"></i> @a.LocationName</div>
+                    @if (Model.NextAppointmentFee > 0)
+                    {
+                        <div><i data-lucide="wallet" class="mc-icon-sm"></i> @Model.NextAppointmentFee.ToString("N0") @L["EGP"] · @L["Pay at clinic"]</div>
+                    }
+                </div>
+
+                <div class="mc-fg-hero-actions">
+                    <a href="/Patient/Appointments" class="mc-fg-hero-btn">@L["View details"]</a>
+                    <a href="/Patient/Doctors" class="mc-fg-hero-btn-ghost">@L["Find a doctor"]</a>
+                </div>
+            }
+        </section>
+
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Today's medications"]</h2>
+                <a href="/Patient/Medications" class="mc-link">@L["View all"]</a>
+            </div>
+            @if (!Model.TodayMedications.Any())
+            {
+                <div class="mc-bk-empty">@L["No doses scheduled for today."]</div>
+            }
+            else
+            {
+                <div class="mc-fg-list">
+                    @foreach (var m in Model.TodayMedications)
+                    {
+                        <div class="mc-fg-list-row">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="mc-fg-kpi__icon @(m.Status == DoseLogStatus.Taken ? "mc-fg-kpi__icon--green" : "mc-fg-kpi__icon--blue")">
+                                    <i data-lucide="pill" class="mc-icon-sm"></i>
+                                </span>
+                                <div>
+                                    <div class="fw-bold">@m.MedicineName</div>
+                                    <div class="text-muted small">@m.ScheduledCairo.ToString("h:mm tt", culture) · @m.Dosage</div>
+                                </div>
+                            </div>
+                            <span class="mc-fg-badge @(m.Status == DoseLogStatus.Taken ? "mc-fg-badge--live" : "mc-fg-badge--muted")">
+                                @(m.Status == DoseLogStatus.Taken ? L["Taken"] : L["Pending"])
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
     </div>
 
-    <div class="row g-3">
-        <div class="col-md-3 col-6">
-            <a href="/Patient/Prescriptions" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
-                <i data-lucide="file-text" class="mc-icon" style="color:var(--primary-600)"></i>
-                <span class="fw-bold">@L["Prescriptions"]</span>
+    <!-- Quick Actions -->
+    <div>
+        <h3 class="mc-fg-section-lbl">@L["Quick actions"]</h3>
+        <div class="mc-fg-quick-grid">
+            <a href="/Patient/Doctors" class="mc-fg-quick-card">
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--teal"><i data-lucide="search" class="mc-icon-sm"></i></span>
+                <span>@L["Find a doctor"]</span>
+            </a>
+            <a href="/Patient/Prescriptions" class="mc-fg-quick-card">
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--blue"><i data-lucide="file-text" class="mc-icon-sm"></i></span>
+                <span>@L["Prescriptions"]</span>
+            </a>
+            <a href="/Patient/MedicalProfile" class="mc-fg-quick-card">
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--green"><i data-lucide="heart-pulse" class="mc-icon-sm"></i></span>
+                <span>@L["Medical profile"]</span>
+            </a>
+            <a href="/Patient/Chats" class="mc-fg-quick-card">
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--amber"><i data-lucide="message-circle" class="mc-icon-sm"></i></span>
+                <span>@L["Chats"]</span>
             </a>
         </div>
-        <div class="col-md-3 col-6">
-            <a href="/Patient/Medications" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
-                <i data-lucide="pill" class="mc-icon" style="color:var(--primary-600)"></i>
-                <span class="fw-bold">@L["Medications"]</span>
-            </a>
-        </div>
-        <div class="col-md-3 col-6">
-            <a href="/Patient/MedicalProfile" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
-                <i data-lucide="heart-pulse" class="mc-icon" style="color:var(--primary-600)"></i>
-                <span class="fw-bold">@L["Medical profile"]</span>
-            </a>
-        </div>
-        <div class="col-md-3 col-6">
-            <a href="/Patient/Chats" class="mc-bk-card mc-bk-card--hover d-flex flex-column gap-2 text-reset h-100">
-                <i data-lucide="message-circle" class="mc-icon" style="color:var(--primary-600)"></i>
-                <span class="fw-bold">@L["Chats"]</span>
-            </a>
-        </div>
+    </div>
+
+    <!-- Bottom Row: Active Prescriptions + Latest Notifications -->
+    <div class="mc-fg-split mc-fg-split--equal">
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Active prescriptions"]</h2>
+                <a href="/Patient/Prescriptions" class="mc-link">@L["View all"]</a>
+            </div>
+            @if (!Model.ActivePrescriptions.Any())
+            {
+                <div class="mc-bk-empty">@L["No active prescriptions."]</div>
+            }
+            else
+            {
+                <div class="mc-fg-list">
+                    @foreach (var rx in Model.ActivePrescriptions)
+                    {
+                        <a href="/Patient/Prescriptions/Details/@rx.PrescriptionId" class="mc-fg-list-row text-reset text-decoration-none">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="mc-fg-kpi__icon @(rx.TreatmentType == TreatmentType.Chronic ? "mc-fg-kpi__icon--teal" : "mc-fg-kpi__icon--amber")">
+                                    <i data-lucide="file-text" class="mc-icon-sm"></i>
+                                </span>
+                                <div>
+                                    <div class="fw-bold">@rx.Diagnosis</div>
+                                    <div class="text-muted small">@rx.DoctorName · @L[rx.TreatmentType.ToString()]</div>
+                                </div>
+                            </div>
+                            <span class="mc-fg-badge mc-fg-badge--muted">@rx.MedicineCount @L["Medicines"]</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Latest notifications"]</h2>
+                <a href="/Patient/Notifications" class="mc-link">@L["View all"]</a>
+            </div>
+            @if (!Model.RecentNotifications.Any())
+            {
+                <div class="mc-bk-empty">@L["No notifications yet."]</div>
+            }
+            else
+            {
+                <div class="mc-fg-list">
+                    @foreach (var n in Model.RecentNotifications)
+                    {
+                        <div class="mc-fg-list-row">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--teal"><i data-lucide="bell" class="mc-icon-sm"></i></span>
+                                <div>
+                                    <div class="fw-bold">@n.Title</div>
+                                    <div class="text-muted small">@n.Body</div>
+                                </div>
+                            </div>
+                            <span class="text-muted small text-nowrap">@n.CreatedCairo.ToString("d MMM", culture)</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
     </div>
 </div>

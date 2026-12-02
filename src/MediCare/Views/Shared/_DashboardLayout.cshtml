@@ -40,7 +40,7 @@
                 </div>
 
                 <div class="mc-topbar__actions">
-                    <partial name="_LanguageSwitch" />
+                    <partial name="_LanguageSwitch" view-data='new ViewDataDictionary(ViewData) { ["HideLanguageSwitch"] = (area == AppRoles.Patient || area == AppRoles.Doctor) }' />
 
                     @if (!string.IsNullOrEmpty(area))
                     {

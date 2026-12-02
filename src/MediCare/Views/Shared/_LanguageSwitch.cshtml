@@ -1,13 +1,20 @@
-﻿@* Language switch + Dark/Light theme toggle *@
+﻿@* Language switch (2-letter pill) + Dark/Light theme toggle *@
 @{
     var isAr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var hideLang = ViewData["HideLanguageSwitch"] as bool? == true;
 }
 <button type="button" class="mc-theme-btn" data-theme-toggle aria-label="@L["Toggle theme"]" title="@L["Toggle theme"]">
     <span class="mc-icon-moon"><i data-lucide="moon" class="mc-icon-sm"></i></span>
     <span class="mc-icon-sun"><i data-lucide="sun" class="mc-icon-sm"></i></span>
 </button>
-<a class="mc-lang-switch" href="/Culture/Set?culture=@(isAr ? "en-US" : "ar-EG")&returnUrl=@Uri.EscapeDataString(returnUrl)">
-    <i data-lucide="globe" class="mc-icon-sm"></i>
-    <span dir="auto">@(isAr ? "English" : "العربية")</span>
-</a>
+@if (!hideLang)
+{
+    <a class="mc-lang-switch mc-lang-pill"
+       href="/Culture/Set?culture=@(isAr ? "en-US" : "ar-EG")&returnUrl=@Uri.EscapeDataString(returnUrl)"
+       title="@(isAr ? "Switch to English" : "التبديل إلى العربية")"
+       aria-label="@(isAr ? "Switch to English" : "التبديل إلى العربية")">
+        <i data-lucide="globe" class="mc-icon-sm"></i>
+        <span dir="ltr">@(isAr ? "EN" : "AR")</span>
+    </a>
+}

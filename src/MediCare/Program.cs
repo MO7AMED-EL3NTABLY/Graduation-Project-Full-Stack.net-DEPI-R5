@@ -11,7 +11,7 @@ using MVC.DAL.Seeding;
 using MVC.PL.Security;
 using System.Globalization;
 using System.Net.Mail;
-
+using Microsoft.AspNetCore.HttpOverrides;
 namespace MVC.PL
 {
     public class Program
@@ -70,6 +70,8 @@ namespace MVC.PL
                     options.ClientId = googleClientId;
                     options.ClientSecret = googleClientSecret;
                     options.SignInScheme = IdentityConstants.ExternalScheme; // Identity's temporary external cookie
+                    options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 });
             }
 
@@ -146,6 +148,14 @@ namespace MVC.PL
                     .GetAwaiter().GetResult();
             }
 
+            var forwardedOptions = new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            };
+            forwardedOptions.KnownNetworks.Clear();
+            forwardedOptions.KnownProxies.Clear();
+            app.UseForwardedHeaders(forwardedOptions);
+
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
@@ -163,7 +173,12 @@ namespace MVC.PL
             {
                 DefaultRequestCulture = new RequestCulture("en-US"),
                 SupportedCultures = supportedCultures,
-                SupportedUICultures = supportedCultures
+                SupportedUICultures = supportedCultures,
+                RequestCultureProviders = new IRequestCultureProvider[]
+    {
+        new QueryStringRequestCultureProvider(),
+        new CookieRequestCultureProvider()
+    }
             });
             app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
             app.UseRouting();

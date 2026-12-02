@@ -41,11 +41,23 @@
     </div>
 
     <div class="mc-row">
+
         <div class="mc-field">
-            <label class="mc-label" asp-for="DateOfBirth">@L["Date of birth"]</label>
-            <input class="mc-input" asp-for="DateOfBirth" type="date" asp-format="{0:yyyy-MM-dd}" max="@Model.MaxDateOfBirth" />
-            <span asp-validation-for="DateOfBirth"></span>
-        </div>
+    <label class="mc-label" for="dob-day">@L["Date of birth"]</label>
+    <input type="hidden" asp-for="DateOfBirth" asp-format="{0:yyyy-MM-dd}" id="dob-hidden" data-dob-max="@Model.MaxDateOfBirth" />
+    <div class="mc-dob-picker" data-dob-picker="dob-hidden">
+        <select class="mc-input mc-dob-select" id="dob-day" aria-label="@L["Day"]" data-dob-day>
+            <option value="">@L["Day"]</option>
+        </select>
+        <select class="mc-input mc-dob-select" id="dob-month" aria-label="@L["Month"]" data-dob-month>
+            <option value="">@L["Month"]</option>
+        </select>
+        <select class="mc-input mc-dob-select" id="dob-year" aria-label="@L["Year"]" data-dob-year>
+            <option value="">@L["Year"]</option>
+        </select>
+    </div>
+    <span asp-validation-for="DateOfBirth"></span>
+</div>
         <div class="mc-field">
             <span class="mc-label">@L["Gender"]</span>
             <div class="mc-segment mc-segment--block mc-segment--field">

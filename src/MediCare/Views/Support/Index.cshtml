@@ -40,13 +40,13 @@
             <span class="mc-tile mc-tile--lg mc-tile--grey" style="color:var(--primary-600)"><i data-lucide="phone"></i></span>
             <h3>@L["Call Us"]</h3>
             <p><span dir="ltr">@supportPhone</span> · @L["Sat–Thu, 9 AM – 9 PM"]</p>
-            <a href="tel:@supportPhone.Replace(" ", "")" class="mc-btn mc-btn--outline">@L["Call now"]</a>
+           <a href="https://wa.me/@supportPhone.Replace("+", "").Replace(" ", "")" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--outline">@L["Chat on WhatsApp"]</a>
         </div>
         <div class="mc-support-card">
             <span class="mc-tile mc-tile--lg mc-tile--grey" style="color:var(--primary-600)"><i data-lucide="mail"></i></span>
             <h3>@L["Email Us"]</h3>
             <p dir="ltr">@supportEmail</p>
-            <a href="mailto:@supportEmail" class="mc-btn mc-btn--outline">@L["Send email"]</a>
+           <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=@supportEmail" target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn--outline">@L["Send email"]</a>
         </div>
     </div>
 
