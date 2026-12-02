@@ -1,91 +1,183 @@
-﻿@using MVC.DAL.Enums
-@using MVC.PL.ViewModels.Dashboard
+﻿@using MVC.PL.ViewModels.Dashboard
 @model AdminDashboardViewModel
 @{
     ViewData["Title"] = L["Dashboard"];
-    ViewData["Subtitle"] = L["All bookings in the system"];
+    ViewData["Subtitle"] = L["Bookings and revenue across Medora."];
     var culture = CultureInfo.CurrentUICulture;
+    var isAr = culture.TwoLetterISOLanguageName == "ar";
+    var maxRev = Math.Max(1m, Model.MonthlyRevenue.Max(m => m.Revenue));
+    var totalM = Math.Max(1, Model.MonthTotal);
+    int Pct(int n) => Model.MonthTotal == 0 ? 0 : (int)Math.Round(n * 100.0 / totalM);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard-figma.css" asp-append-version="true" />
 }
 
-<div class="mc-bk-page">
-    <div class="row g-3">
-        <div class="col-6 col-md-3">
-            <a href="/Admin/DoctorApprovals" class="mc-bk-kpi d-block text-reset">
-                <div class="mc-bk-kpi__label">@L["Doctor approvals"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@(Model.PendingDoctorApprovals + Model.PendingDocumentReplacements)</div>
-            </a>
+<div class="mc-fg-page">
+    <!-- Bookings Row -->
+    <div>
+        <div class="mc-fg-section-head">
+            <span class="mc-fg-kpi__icon mc-fg-kpi__icon--teal"><i data-lucide="calendar" class="mc-icon-sm"></i></span>
+            <h2 class="mc-fg-section-lbl mb-0">@L["Bookings"]</h2>
         </div>
-        <div class="col-6 col-md-3">
-            <a href="/Admin/ChangeRequests" class="mc-bk-kpi d-block text-reset">
-                <div class="mc-bk-kpi__label">@L["Change requests"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.PendingChangeRequests</div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="/Admin/SupportInbox" class="mc-bk-kpi d-block text-reset">
-                <div class="mc-bk-kpi__label">@L["Support inbox"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--danger">@Model.SupportAwaitingReply</div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="/Admin/Appointments" class="mc-bk-kpi d-block text-reset">
-                <div class="mc-bk-kpi__label">@L["Confirmed"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.Appointments.Confirmed</div>
-            </a>
+        <div class="mc-fg-kpi-grid mc-fg-kpi-grid--3">
+            <div class="mc-fg-kpi">
+                <div class="mc-fg-kpi__label">@L["Today"]</div>
+                <div class="mc-fg-kpi__val">@Model.BookingsToday.ToString("N0")</div>
+            </div>
+            <div class="mc-fg-kpi">
+                <div class="mc-fg-kpi__label">@L["This month"]</div>
+                <div class="mc-fg-kpi__val">@Model.BookingsMonth.ToString("N0")</div>
+            </div>
+            <div class="mc-fg-kpi">
+                <div class="mc-fg-kpi__label">@L["This year"]</div>
+                <div class="mc-fg-kpi__val">@Model.BookingsYear.ToString("N0")</div>
+            </div>
         </div>
     </div>
 
-    <div class="mc-bk-card">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h5 class="mc-bk-section-title mb-0">@L["Appointments"]</h5>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="/Admin/Appointments" class="mc-bk-btn-primary">@L["Appointments"]</a>
-                <a href="/Admin/Accounts" class="mc-bk-btn-outline">@L["Accounts"]</a>
-                <a href="/Admin/Specialties" class="mc-bk-btn-ghost">@L["Specialties"]</a>
+    <!-- Revenue Row -->
+    <div>
+        <div class="mc-fg-section-head">
+            <span class="mc-fg-kpi__icon mc-fg-kpi__icon--green"><i data-lucide="wallet" class="mc-icon-sm"></i></span>
+            <h2 class="mc-fg-section-lbl mb-0">@L["Revenue"]</h2>
+        </div>
+        <div class="mc-fg-kpi-grid mc-fg-kpi-grid--3">
+            <div class="mc-fg-kpi mc-fg-kpi--featured">
+                <div class="mc-fg-kpi__label">@L["Today"]</div>
+                <div class="mc-fg-kpi__val">@Model.RevenueToday.ToString("N0") <span class="mc-fg-currency">@L["EGP"]</span></div>
+            </div>
+            <div class="mc-fg-kpi">
+                <div class="mc-fg-kpi__label">@L["This month"]</div>
+                <div class="mc-fg-kpi__val">@Model.RevenueMonth.ToString("N0") <span class="mc-fg-currency">@L["EGP"]</span></div>
+            </div>
+            <div class="mc-fg-kpi">
+                <div class="mc-fg-kpi__label">@L["This year"]</div>
+                <div class="mc-fg-kpi__val">@Model.RevenueYear.ToString("N0") <span class="mc-fg-currency">@L["EGP"]</span></div>
             </div>
         </div>
+    </div>
 
-        @if (!Model.Appointments.Items.Items.Any())
-        {
-            <div class="mc-bk-empty">@L["No appointments found."]</div>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table mc-bk-table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>@L["Date"]</th>
-                            <th>@L["Patient"]</th>
-                            <th>@L["Doctor"]</th>
-                            <th>@L["Location"]</th>
-                            <th>@L["Status"]</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var a in Model.Appointments.Items.Items)
-                        {
-                            var pillClass = a.Status switch
-                            {
-                                AppointmentStatus.Confirmed => "mc-bk-pill--success",
-                                AppointmentStatus.Completed => "mc-bk-pill--info",
-                                AppointmentStatus.Cancelled => "mc-bk-pill--muted",
-                                _ => "mc-bk-pill--warning"
-                            };
-                            <tr>
-                                <td>@a.Date.ToString("ddd, d MMM yyyy", culture)</td>
-                                <td class="fw-semibold">@a.PatientName</td>
-                                <td>@a.DoctorName</td>
-                                <td>@a.LocationName</td>
-                                <td><span class="mc-bk-pill @pillClass">@L[a.Status.ToString()]</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <div class="mc-alert mc-alert--info mb-0">
+        <i data-lucide="info" class="mc-icon-sm"></i>
+        <p class="mb-0">@L["Revenue equals the sum of visit fees for completed appointments (patient attended and was examined). Payment is collected at the clinic."]</p>
+    </div>
+
+    <!-- Middle Row: Monthly Revenue Chart + Needs Attention -->
+    <div class="mc-fg-split mc-fg-split--doc">
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Monthly revenue"] · @Model.Year</h2>
+                <span class="mc-fg-badge mc-fg-badge--live">@L["EGP"]</span>
             </div>
-        }
+            <div class="mc-fg-bars mc-fg-bars--12">
+                @foreach (var m in Model.MonthlyRevenue)
+                {
+                    var h = m.Revenue <= 0 ? 6 : Math.Max(12, (int)Math.Round((double)(m.Revenue / maxRev * 100m)));
+                    var monthLabel = new DateOnly(Model.Year, m.Month, 1).ToString("MMM", culture);
+                    <div class="mc-fg-bar-group @(m.IsCurrent ? "is-today" : "")" title="@monthLabel: @m.Revenue.ToString("N0")">
+                        <div class="mc-fg-bar-cols">
+                            <span class="mc-fg-bar @(m.IsCurrent ? "mc-fg-bar--teal" : "mc-fg-bar--mint")" style="height:@(h)%; width:18px;"></span>
+                        </div>
+                        <span class="mc-fg-bar-label">@monthLabel</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Needs your attention"]</h2>
+            </div>
+            <div class="mc-fg-list">
+                <div class="mc-fg-list-row">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="mc-fg-kpi__icon mc-fg-kpi__icon--teal"><i data-lucide="shield" class="mc-icon-sm"></i></span>
+                        <span class="fw-semibold">@(Model.PendingDoctorApprovals + Model.PendingDocumentReplacements) @L["doctors awaiting approval"]</span>
+                    </div>
+                    <a href="/Admin/DoctorApprovals" class="mc-link">@L["Review"]</a>
+                </div>
+                <div class="mc-fg-list-row">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="mc-fg-kpi__icon mc-fg-kpi__icon--amber"><i data-lucide="pencil" class="mc-icon-sm"></i></span>
+                        <span class="fw-semibold">@Model.PendingChangeRequests @L["profile change requests"]</span>
+                    </div>
+                    <a href="/Admin/ChangeRequests" class="mc-link">@L["Review"]</a>
+                </div>
+                <div class="mc-fg-list-row">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="mc-fg-kpi__icon mc-fg-kpi__icon--blue"><i data-lucide="headphones" class="mc-icon-sm"></i></span>
+                        <span class="fw-semibold">@Model.SupportAwaitingReply @L["unread support messages"]</span>
+                    </div>
+                    <a href="/Admin/SupportInbox" class="mc-link">@L["Review"]</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom Row: Bookings by Status + Revenue by Specialty -->
+    <div class="mc-fg-split mc-fg-split--doc">
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Bookings by status · This month"]</h2>
+            </div>
+            <div class="mc-fg-stacked-bar">
+                @if (Model.MonthTotal > 0)
+                {
+                    <span class="mc-fg-seg--green" style="width:@(Pct(Model.MonthCompleted))%"></span>
+                    <span class="mc-fg-seg--blue" style="width:@(Pct(Model.MonthConfirmed))%"></span>
+                    <span class="mc-fg-seg--amber" style="width:@(Pct(Model.MonthMissed))%"></span>
+                    <span class="mc-fg-seg--red" style="width:@(Pct(Model.MonthCancelled))%"></span>
+                }
+            </div>
+            <div class="mc-fg-status-grid">
+                <div class="mc-fg-status-box">
+                    <span class="small"><i class="mc-fg-dot mc-fg-dot--green"></i> @L["Completed"]</span>
+                    <strong>@Model.MonthCompleted.ToString("N0")</strong>
+                    <span class="text-muted small">@Pct(Model.MonthCompleted)%</span>
+                </div>
+                <div class="mc-fg-status-box">
+                    <span class="small"><i class="mc-fg-dot mc-fg-dot--blue"></i> @L["Confirmed"]</span>
+                    <strong>@Model.MonthConfirmed.ToString("N0")</strong>
+                    <span class="text-muted small">@Pct(Model.MonthConfirmed)%</span>
+                </div>
+                <div class="mc-fg-status-box">
+                    <span class="small"><i class="mc-fg-dot mc-fg-dot--amber"></i> @L["Missed"]</span>
+                    <strong>@Model.MonthMissed.ToString("N0")</strong>
+                    <span class="text-muted small">@Pct(Model.MonthMissed)%</span>
+                </div>
+                <div class="mc-fg-status-box">
+                    <span class="small"><i class="mc-fg-dot mc-fg-dot--red"></i> @L["Cancelled"]</span>
+                    <strong>@Model.MonthCancelled.ToString("N0")</strong>
+                    <span class="text-muted small">@Pct(Model.MonthCancelled)%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Revenue by specialty · This month"]</h2>
+            </div>
+            @if (!Model.RevenueBySpecialty.Any())
+            {
+                <div class="mc-bk-empty">@L["No completed visits this month yet."]</div>
+            }
+            else
+            {
+                <div class="mc-fg-spec-list">
+                    @foreach (var sp in Model.RevenueBySpecialty)
+                    {
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-semibold">@(isAr ? sp.NameAr : sp.NameEn)</span>
+                                <span class="text-muted">@sp.Revenue.ToString("N0") @L["EGP"]</span>
+                            </div>
+                            <div class="mc-fg-progress"><span style="width:@(sp.PercentOfTop)%"></span></div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
     </div>
 </div>

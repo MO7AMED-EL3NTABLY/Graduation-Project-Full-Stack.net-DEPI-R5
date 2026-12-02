@@ -1,12 +1,14 @@
-﻿@* Shared <head> part across layouts: fonts, Bootstrap (LTR or RTL) and CSS *@
+﻿@* Shared <head> part across layouts: fonts, Bootstrap (LTR or RTL), favicon and CSS *@
 @{
     var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
 }
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>@ViewData["Title"] - @L["MediCare"]</title>
+<title>@ViewData["Title"] - @L["Medora"]</title>
+<link rel="icon" type="image/png" href="~/images/brand/favicon.png" asp-append-version="true" />
+<link rel="shortcut icon" href="~/favicon.ico" asp-append-version="true" />
 <script>
-    (function() {
+    (function () {
         try {
             if (localStorage.getItem("mc-theme") === "dark") {
                 document.documentElement.setAttribute("data-theme", "dark");

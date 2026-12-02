@@ -62,8 +62,145 @@
         });
     }
 
+
+  function initFastDobPickers() {
+        const isAr = (document.documentElement.lang || "").startsWith("ar");
+        const labels = isAr
+            ? { day: "اليوم", month: "الشهر", year: "السنة" }
+            : { day: "Day", month: "Month", year: "Year" };
+        const months = isAr
+            ? ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+            : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+        let openMenu = null;
+        let openTrigger = null;
+
+        function closeAll() {
+            if (openMenu) openMenu.classList.remove("is-open");
+            if (openTrigger) openTrigger.classList.remove("is-open");
+            openMenu = null;
+            openTrigger = null;
+        }
+
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest(".mc-dob-picker")) closeAll();
+        });
+
+        document.querySelectorAll("[data-dob-picker]").forEach(wrap => {
+            const hiddenId = wrap.getAttribute("data-dob-picker");
+            const hidden = document.getElementById(hiddenId);
+            if (!hidden) return;
+
+            const maxStr = hidden.getAttribute("data-dob-max") || new Date().toISOString().slice(0, 10);
+            const maxYear = parseInt(maxStr.slice(0, 4), 10) || new Date().getFullYear();
+
+            const state = { day: "", month: "", year: "" };
+            const initVal = (hidden.value || "").trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(initVal)) {
+                const [iy, im, id] = initVal.split("-");
+                state.year = iy;
+                state.month = im;
+                state.day = id;
+            }
+
+            function makeTrigger(placeholder) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "mc-dob-trigger is-placeholder";
+                btn.innerHTML = `<span class="mc-dob-val">${placeholder}</span>${CHEVRON}`;
+                wrap.appendChild(btn);
+                return btn;
+            }
+
+            const dayBtn = makeTrigger(labels.day);
+            const monthBtn = makeTrigger(labels.month);
+            const yearBtn = makeTrigger(labels.year);
+
+            const menu = document.createElement("div");
+            menu.className = "mc-dob-menu";
+            wrap.appendChild(menu);
+
+            function updateTriggers() {
+                const setVal = (btn, text, hasVal) => {
+                    btn.querySelector(".mc-dob-val").textContent = text;
+                    btn.classList.toggle("is-placeholder", !hasVal);
+                };
+                setVal(dayBtn, state.day ? String(parseInt(state.day, 10)) : labels.day, !!state.day);
+                setVal(monthBtn, state.month ? months[parseInt(state.month, 10) - 1] : labels.month, !!state.month);
+                setVal(yearBtn, state.year || labels.year, !!state.year);
+
+                if (state.year && state.month && state.day) {
+                    hidden.value = `${state.year}-${state.month}-${state.day}`;
+                } else {
+                    hidden.value = "";
+                }
+                hidden.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+
+            function clampDay() {
+                if (!state.day) return;
+                const y = parseInt(state.year, 10) || 2000;
+                const m = parseInt(state.month, 10) || 1;
+                const maxD = new Date(y, m, 0).getDate();
+                if (parseInt(state.day, 10) > maxD) {
+                    state.day = String(maxD).padStart(2, "0");
+                }
+            }
+
+            function openPicker(kind, btn) {
+                if (openTrigger === btn) { closeAll(); return; }
+                closeAll();
+
+                menu.className = "mc-dob-menu is-open" +
+                    (kind === "day" ? " mc-dob-menu--days" : kind === "month" ? " mc-dob-menu--months" : "");
+                menu.innerHTML = "";
+
+                let items = [];
+                if (kind === "day") {
+                    const y = parseInt(state.year, 10) || 2000;
+                    const m = parseInt(state.month, 10) || 1;
+                    const maxD = new Date(y, m, 0).getDate();
+                    for (let d = 1; d <= maxD; d++) {
+                        items.push({ val: String(d).padStart(2, "0"), text: String(d) });
+                    }
+                } else if (kind === "month") {
+                    items = months.map((name, i) => ({ val: String(i + 1).padStart(2, "0"), text: name }));
+                } else {
+                    for (let y = maxYear; y >= 1920; y--) {
+                        items.push({ val: String(y), text: String(y) });
+                    }
+                }
+
+                items.forEach(item => {
+                    const opt = document.createElement("button");
+                    opt.type = "button";
+                    opt.className = "mc-dob-opt" + (state[kind] === item.val ? " is-selected" : "");
+                    opt.textContent = item.text;
+                    opt.addEventListener("click", function () {
+                        state[kind] = item.val;
+                        clampDay();
+                        updateTriggers();
+                        closeAll();
+                    });
+                    menu.appendChild(opt);
+                });
+
+                btn.classList.add("is-open");
+                openMenu = menu;
+                openTrigger = btn;
+            }
+
+            dayBtn.addEventListener("click", () => openPicker("day", dayBtn));
+            monthBtn.addEventListener("click", () => openPicker("month", monthBtn));
+            yearBtn.addEventListener("click", () => openPicker("year", yearBtn));
+
+            updateTriggers();
+        });
+    }
     document.addEventListener("DOMContentLoaded", function() {
         initThemeToggle();
         enhancePasswordInputs(document);
+        initFastDobPickers();
     });
 })();

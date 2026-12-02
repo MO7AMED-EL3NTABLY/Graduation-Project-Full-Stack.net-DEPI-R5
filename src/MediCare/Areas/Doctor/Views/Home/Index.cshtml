@@ -1,88 +1,180 @@
 ﻿@using MVC.DAL.Enums
 @using MVC.PL.ViewModels.Dashboard
+@using MVC.BLL.Common
 @model DoctorDashboardViewModel
 @{
-    ViewData["Title"] = L["Dashboard"];
     var culture = CultureInfo.CurrentUICulture;
-    ViewData["Subtitle"] = Model.TodayQueue.Date.ToString("dddd, d MMMM yyyy", culture);
+    var cairoNow = CairoTime.Now();
+    var greeting = cairoNow.Hour < 12 ? L["Good morning"].Value : L["Good evening"].Value;
+    var shortName = Model.DoctorName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? Model.DoctorName;
+    ViewData["Title"] = $"{greeting}, {L["Dr."].Value} {shortName}";
+    ViewData["Subtitle"] = L["Here's an overview of your clinic performance."];
+    var maxBar = Math.Max(1, Model.Last7Days.Max(x => Math.Max(x.Booked, Math.Max(x.Completed, x.Missed))));
+    var nowTime = TimeOnly.FromDateTime(cairoNow.DateTime);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/booking.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard-figma.css" asp-append-version="true" />
 }
 
-<div class="mc-bk-page">
-    <div class="row g-3">
-        <div class="col-6 col-md-3">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Booked today"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--primary">@Model.TodayQueue.BookedToday</div>
-            </div>
+<div class="mc-fg-page">
+    <!-- Period Tabs + Status Pill -->
+    <div class="mc-fg-toolbar">
+        <div class="mc-fg-tabs" role="tablist">
+            <a asp-action="Index" asp-route-period="today" class="mc-fg-tab @(Model.Period == "today" ? "is-active" : "")">@L["Today"]</a>
+            <a asp-action="Index" asp-route-period="week" class="mc-fg-tab @(Model.Period == "week" ? "is-active" : "")">@L["This week"]</a>
+            <a asp-action="Index" asp-route-period="month" class="mc-fg-tab @(Model.Period == "month" ? "is-active" : "")">@L["This month"]</a>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Cancelled today"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--danger">@Model.TodayQueue.CancelledToday</div>
+        @if (Model.IsApproved)
+        {
+            <span class="mc-fg-status-pill mc-fg-status-pill--ok">
+                <span class="mc-fg-dot"></span> @L["Approved · Active"]
+            </span>
+        }
+    </div>
+
+    <!-- 4 Figma KPI Cards -->
+    <div class="mc-fg-kpi-grid mc-fg-kpi-grid--4">
+        <div class="mc-fg-kpi">
+            <div class="mc-fg-kpi__top">
+                <span class="mc-fg-kpi__label">@L["Booked patients"]</span>
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--teal"><i data-lucide="calendar" class="mc-icon-sm"></i></span>
             </div>
+            <div class="mc-fg-kpi__val">@Model.BookedCount</div>
+            <div class="mc-fg-kpi__sub mc-fg-kpi__sub--teal">@L["Confirmed & completed bookings"]</div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Conversations"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--success">@Model.ActiveChats</div>
+
+        <div class="mc-fg-kpi">
+            <div class="mc-fg-kpi__top">
+                <span class="mc-fg-kpi__label">@L["Examined"]</span>
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--green"><i data-lucide="check" class="mc-icon-sm"></i></span>
             </div>
+            <div class="mc-fg-kpi__val">@Model.CompletedCount</div>
+            <div class="mc-fg-kpi__sub mc-fg-kpi__sub--green">@string.Format(L["{0}% of bookings"].Value, Model.CompletedPercent)</div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="mc-bk-kpi">
-                <div class="mc-bk-kpi__label">@L["Unread"]</div>
-                <div class="mc-bk-kpi__value mc-bk-kpi__value--warning">@Model.UnreadNotifications</div>
+
+        <div class="mc-fg-kpi">
+            <div class="mc-fg-kpi__top">
+                <span class="mc-fg-kpi__label">@L["No-show"]</span>
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--amber"><i data-lucide="x" class="mc-icon-sm"></i></span>
             </div>
+            <div class="mc-fg-kpi__val">@Model.MissedCount</div>
+            <div class="mc-fg-kpi__sub">@L["Counted at end of day"]</div>
+        </div>
+
+        <div class="mc-fg-kpi">
+            <div class="mc-fg-kpi__top">
+                <span class="mc-fg-kpi__label">@L["Waiting"]</span>
+                <span class="mc-fg-kpi__icon mc-fg-kpi__icon--blue"><i data-lucide="clock" class="mc-icon-sm"></i></span>
+            </div>
+            <div class="mc-fg-kpi__val">@Model.WaitingCount</div>
+            <div class="mc-fg-kpi__sub mc-fg-kpi__sub--teal">@L["Confirmed & not yet examined"]</div>
         </div>
     </div>
 
-    <div class="mc-bk-card">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h5 class="mc-bk-section-title mb-0">@L["Today's queue"]</h5>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="/Doctor/ShiftQueue" class="mc-bk-btn-primary">@L["Shift queue"]</a>
-                <a href="/Doctor/Schedule" class="mc-bk-btn-outline">@L["Schedule"]</a>
-                <a href="/Doctor/Clinics" class="mc-bk-btn-ghost">@L["Clinics"]</a>
+    <!-- Middle Row: Last 7 Days Chart + Today's Shifts -->
+    <div class="mc-fg-split mc-fg-split--doc">
+        <section class="mc-fg-card">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Last 7 days"]</h2>
+                <div class="mc-fg-legend">
+                    <span><i class="mc-fg-dot mc-fg-dot--mint"></i> @L["Booked"]</span>
+                    <span><i class="mc-fg-dot mc-fg-dot--teal"></i> @L["Examined"]</span>
+                    <span><i class="mc-fg-dot mc-fg-dot--amber"></i> @L["No-show"]</span>
+                </div>
             </div>
-        </div>
-
-        @if (!Model.TodayQueue.Shifts.Any())
-        {
-            <div class="mc-bk-empty">@L["No appointments today."]</div>
-        }
-        else
-        {
-            @foreach (var shift in Model.TodayQueue.Shifts)
-            {
-                <div class="mb-3">
-                    <div class="fw-bold mb-1">
-                        @shift.LocationName
-                        <span class="text-muted small fw-normal">
-                            (@shift.StartTime.ToString("h:mm tt", culture) – @shift.EndTime.ToString("h:mm tt", culture))
-                        </span>
+            <div class="mc-fg-bars">
+                @foreach (var d in Model.Last7Days)
+                {
+                    var hBooked = d.Booked == 0 ? 4 : Math.Max(10, (int)Math.Round(d.Booked * 100.0 / maxBar));
+                    var hComp = d.Completed == 0 ? 4 : Math.Max(10, (int)Math.Round(d.Completed * 100.0 / maxBar));
+                    var hMiss = d.Missed == 0 ? 4 : Math.Max(10, (int)Math.Round(d.Missed * 100.0 / maxBar));
+                    var isToday = d.Date == CairoTime.Today();
+                    <div class="mc-fg-bar-group @(isToday ? "is-today" : "")" title="@d.Date.ToString("d MMM", culture): @d.Booked / @d.Completed / @d.Missed">
+                        <div class="mc-fg-bar-cols">
+                            <span class="mc-fg-bar mc-fg-bar--mint" style="height:@(hBooked)%"></span>
+                            <span class="mc-fg-bar mc-fg-bar--teal" style="height:@(hComp)%"></span>
+                            <span class="mc-fg-bar mc-fg-bar--amber" style="height:@(hMiss)%"></span>
+                        </div>
+                        <span class="mc-fg-bar-label">@d.Date.ToString("ddd", culture)</span>
                     </div>
-                    @foreach (var p in shift.Patients.Where(x => x.Status != AppointmentStatus.Cancelled).Take(5))
+                }
+            </div>
+        </section>
+
+        <section class="mc-fg-card mc-fg-card--shifts">
+            <div class="mc-fg-card__head">
+                <h2 class="mc-fg-card__title">@L["Today's shifts"]</h2>
+            </div>
+
+            @if (!Model.TodayQueue.Shifts.Any())
+            {
+                <div class="mc-bk-empty">@L["No shifts scheduled for today."]</div>
+            }
+            else
+            {
+                <div class="mc-fg-shift-list">
+                    @foreach (var s in Model.TodayQueue.Shifts)
                     {
-                        <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-2 gap-2">
-                            <div class="d-flex gap-2 align-items-center">
-                                <span class="mc-bk-pill mc-bk-pill--warning">@string.Format(L["Turn #{0}"].Value, p.TurnNumber)</span>
-                                <span class="fw-semibold">@p.PatientName</span>
-                            </div>
-                            <div class="d-flex gap-2 align-items-center">
-                                <span class="mc-bk-pill @(p.Status == AppointmentStatus.Completed ? "mc-bk-pill--info" : "mc-bk-pill--success")">
-                                    @L[p.Status.ToString()]
+                        var activeCount = s.Patients.Count(p => p.Status != AppointmentStatus.Cancelled);
+                        var pct = s.MaxPatients > 0 ? Math.Min(100, (int)Math.Round(activeCount * 100.0 / s.MaxPatients)) : 0;
+                        var isNow = nowTime >= s.StartTime && nowTime <= s.EndTime;
+                        <div class="mc-fg-shift-item">
+                            <div class="mc-fg-shift-item__top">
+                                <div>
+                                    <div class="mc-fg-shift-item__name">@s.LocationName</div>
+                                    <div class="mc-fg-shift-item__time">@s.StartTime.ToString("h:mm tt", culture) – @s.EndTime.ToString("h:mm tt", culture)</div>
+                                </div>
+                                <span class="mc-fg-badge @(isNow ? "mc-fg-badge--live" : "mc-fg-badge--muted")">
+                                    @(isNow ? L["Now"] : L["Upcoming"])
                                 </span>
-                                <a asp-controller="Visits" asp-action="Details" asp-route-id="@p.AppointmentId"
-                                   class="mc-bk-btn-outline py-1 px-3">
-                                    @L["Open visit"]
-                                </a>
+                            </div>
+                            <div class="mc-fg-progress-row">
+                                <div class="mc-fg-progress"><span style="width:@(pct)%"></span></div>
+                                <span class="mc-fg-progress-num" dir="ltr">@activeCount / @s.MaxPatients</span>
                             </div>
                         </div>
                     }
                 </div>
             }
-        }
+
+            <a href="/Doctor/ShiftQueue" class="mc-btn mc-btn--primary mc-btn--block mt-3">@L["Open queue"]</a>
+        </section>
     </div>
+
+    <!-- Bottom Row: Next in Queue -->
+    <section class="mc-fg-card">
+        <div class="mc-fg-card__head">
+            <h2 class="mc-fg-card__title">@L["Next in queue"]</h2>
+            <a href="/Doctor/ShiftQueue" class="mc-link">@L["Open queue"]</a>
+        </div>
+
+        @if (!Model.NextInQueue.Any())
+        {
+            <div class="mc-bk-empty">@L["No waiting patients in today's queue."]</div>
+        }
+        else
+        {
+            <div class="mc-fg-queue-strip">
+                @for (int i = 0; i < Model.NextInQueue.Count; i++)
+                {
+                    var p = Model.NextInQueue[i];
+                    var initials = string.Concat(p.PatientName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpper();
+                    <div class="mc-fg-queue-card">
+                        <div class="mc-fg-queue-card__info">
+                            <span class="mc-avatar">@initials</span>
+                            <div>
+                                <div class="fw-bold">@p.PatientName</div>
+                                <div class="text-muted small">@string.Format(L["Turn #{0}"].Value, p.TurnNumber) · @p.LocationName</div>
+                            </div>
+                        </div>
+                        <a asp-controller="Visits" asp-action="Details" asp-route-id="@p.AppointmentId"
+                           class="mc-btn @(i == 0 ? "mc-btn--primary" : "mc-btn--outline") mc-btn--sm">
+                            @(i == 0 ? L["Start visit"] : L["View"])
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 </div>

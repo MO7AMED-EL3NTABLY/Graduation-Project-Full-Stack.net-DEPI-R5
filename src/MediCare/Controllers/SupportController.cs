@@ -39,7 +39,7 @@ namespace MVC.PL.Controllers
             var conversation = await _supportService.GetOrCreateUserConversationAsync(GetUserId(), MVC.BLL.Common.MessagePaging.Normalize(limit), cancellationToken);
 
             // بيانات Call Us و Email Us من الإعدادات (مش من الداتابيز)
-            ViewBag.SupportPhone = _configuration["SupportContact:Phone"] ?? "+20 100 000 0000";
+            ViewBag.SupportPhone = _configuration["SupportContact:Phone"] ?? "+20 111 948 8149";
             ViewBag.SupportEmail = _configuration["SupportContact:Email"] ?? "medicareweb01@gmail.com";
             ViewBag.CurrentArea = GetCurrentArea();
 

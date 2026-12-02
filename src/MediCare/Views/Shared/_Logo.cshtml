@@ -1,8 +1,10 @@
-﻿@* Logo - the dashed slot is a placeholder until the final logo is ready *@
-@{
-    var light = ViewData["LogoLight"] as bool? == true;
+﻿@{
+    var isAr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var forceDarkBg = ViewData["LogoLight"] as bool? == true;
+    var lightSrc = isAr ? "/images/brand/logo-ar-light.png" : "/images/brand/logo-en-light.png";
+    var darkSrc = isAr ? "/images/brand/logo-ar-dark.png" : "/images/brand/logo-en-dark.png";
 }
-<span class="mc-logo @(light ? "mc-logo--light" : "")">
-    <span class="mc-logo-slot">LOGO</span>
-    <span class="mc-logo-text">@L["MediCare"]</span>
+<span class="mc-logo @(forceDarkBg ? "mc-logo--light" : "")">
+    <img src="@lightSrc" alt="@L["Medora"]" class="mc-logo-img mc-logo-img--light" />
+    <img src="@darkSrc" alt="@L["Medora"]" class="mc-logo-img mc-logo-img--dark" />
 </span>
