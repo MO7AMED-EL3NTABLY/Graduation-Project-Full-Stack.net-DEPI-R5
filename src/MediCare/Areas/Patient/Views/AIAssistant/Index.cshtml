@@ -1,65 +1,143 @@
-﻿@model MVC.PL.ViewModels.AI.AIAssistantViewModel
-
+@model MVC.PL.ViewModels.AI.AIAssistantViewModel
+@* Module 8 - AI assistant (Figma P10): Ask AI on Medicine + report explanation in one temporary chat.
+   The conversation lives only in the page (ai-chat.js); closing the page ends it. Nothing is saved. *@
 @{
-    ViewData["Title"] = "AI Assistant";
+    ViewData["Title"] = L["AI assistant"].Value;
+    ViewData["Subtitle"] = L["Medicine information and report explanations"].Value;
+
+    var config = new
+    {
+        mode = "assistant",
+        sendUrl = Url.Action("Send", "AIAssistant", new { area = "Patient" }),
+        uploadUrl = Url.Action("Upload", "AIAssistant", new { area = "Patient" }),
+        initials = Model.UserInitials,
+        startMedicine = Model.StartMedicine is null ? null : new { id = Model.StartMedicine.PrescriptionMedicineId, name = Model.StartMedicine.MedicineName },
+        startReport = Model.StartReport is null ? null : new { id = Model.StartReport.MedicalDocumentId, name = Model.StartReport.FileName },
+        text = new
+        {
+            disclaimer = L["This is general guidance, not a diagnosis. Always follow your doctor's or pharmacist's instructions."].Value,
+            medicineQuestion = L["What is {0} used for, and what are its benefits and side effects?"].Value,
+            reportQuestion = L["Can you explain this report?"].Value,
+            thinking = L["Thinking..."].Value,
+            uploading = L["Uploading..."].Value,
+            explainWithAI = L["Explain with AI"].Value,
+            genericError = L["Something went wrong. Please try again."].Value,
+            medicinePlaceholder = L["Ask about any medicine by name..."].Value,
+            reportPlaceholder = L["Ask about the attached report..."].Value
+        }
+    };
 }
 
-<div class="container py-4">
-    <h2>Medicine AI Assistant</h2>
+@section Styles {
+    <link rel="stylesheet" href="~/css/ai.css" asp-append-version="true" />
+}
 
-    <form asp-area="Patient"
-          asp-controller="AIAssistant"
-          asp-action="Index"
-          method="post">
-
-        <input asp-for="PrescriptionMedicineId" type="hidden" />
-
-        <div class="mb-3">
-            <label class="form-label">Medicine</label>
-            <input value="@Model.MedicineName"
-                   class="form-control"
-                   readonly />
+<div class="ai-layout">
+    @* ---------- Chat ---------- *@
+    <section class="ai-chat">
+        <div class="ai-chat__head">
+            <div class="ai-tabs" role="tablist">
+                <button type="button" class="ai-tab is-active" role="tab" data-ai-tab="medicine">@L["Ask about a medicine"]</button>
+                <button type="button" class="ai-tab" role="tab" data-ai-tab="report">@L["Explain a report"]</button>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Question" class="form-label">
-                Your Question
-            </label>
-
-            <textarea asp-for="Question"
-                      class="form-control"
-                      rows="4"
-                      placeholder="Ask anything about this medicine..."></textarea>
-
-            <span asp-validation-for="Question"
-                  class="text-danger"></span>
+        <div class="ai-chat__messages" id="aiMessages" aria-live="polite">
+            <div class="ai-empty" id="aiEmpty">
+                <span class="ai-empty__icon"><i data-lucide="sparkles" class="mc-icon"></i></span>
+                <p>@L["Ask me about a medicine, or attach one of your reports to get a simple explanation."]</p>
+            </div>
         </div>
 
-        <div asp-validation-summary="All" class="text-danger"></div>
+        <form class="ai-input" id="aiForm" autocomplete="off">
+            @Html.AntiForgeryToken()
 
-        <button type="submit" class="btn btn-primary">
-            Ask AI
-        </button>
-    </form>
+            <div class="ai-input__attachment" id="aiAttachment" hidden>
+                <i data-lucide="file-text" class="mc-icon-sm"></i>
+                <span id="aiAttachmentName"></span>
+                <button type="button" id="aiAttachmentRemove" aria-label="@L["Remove attachment"]"><i data-lucide="x" class="mc-icon-sm"></i></button>
+            </div>
 
-    @if (!string.IsNullOrWhiteSpace(Model.Answer))
-    {
-        <div class="card mt-4 p-3">
-            <h4>AI Response</h4>
+            <div class="ai-input__row">
+                <div class="dropdown">
+                    <button type="button" class="ai-input__attach" id="aiAttachButton" data-bs-toggle="dropdown" aria-expanded="false"
+                            aria-label="@L["Attach a report"]" title="@L["Attach a report"]">
+                        <i data-lucide="paperclip" class="mc-icon"></i>
+                    </button>
+                    <ul class="dropdown-menu ai-attach-menu" id="aiAttachMenu">
+                        <li>
+                            <button type="button" class="dropdown-item ai-attach-menu__upload" data-ai-upload>
+                                <i data-lucide="upload" class="mc-icon-sm"></i> @L["Upload a new report (PDF)"]
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider" id="aiAttachDivider" hidden="@(Model.Reports.Count == 0)" /></li>
+                        @foreach (var r in Model.Reports)
+                        {
+                            <li>
+                                <button type="button" class="dropdown-item" data-ai-attach="@r.MedicalDocumentId" data-ai-name="@r.FileName">
+                                    <i data-lucide="file-text" class="mc-icon-sm"></i> @(r.ScanName ?? r.FileName)
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                    <input type="file" id="aiFileInput" accept=".pdf,application/pdf" hidden />
+                </div>
 
-            <h5>Overview</h5>
-            <p>@Model.Overview</p>
+                <textarea id="aiText" rows="1" maxlength="1000" placeholder="@L["Ask about any medicine by name..."]" aria-label="@L["Ask about any medicine by name..."]"></textarea>
 
-            <h5>Side Effects</h5>
-            <p>@Model.SideEffects</p>
+                <button type="submit" class="ai-input__send" id="aiSend" aria-label="@L["Send"]">
+                    <i data-lucide="send" class="mc-icon"></i>
+                </button>
+            </div>
+        </form>
+    </section>
 
-            <h5>Warnings</h5>
-            <p>@Model.Warnings</p>
+    @* ---------- Side lists ---------- *@
+    <aside class="ai-side">
+        <section class="ai-card" id="aiMedicinesCard">
+            <h2 class="ai-card__title">@L["Your medicines"]</h2>
+            @if (Model.Medicines.Count == 0)
+            {
+                <p class="ai-card__empty">@L["No active medicines."]</p>
+            }
+            @foreach (var m in Model.Medicines)
+            {
+                <button type="button" class="ai-item" data-ai-medicine="@m.PrescriptionMedicineId" data-ai-name="@m.MedicineName" title="@L["Ask AI"]">
+                    <i data-lucide="pill" class="mc-icon-sm ai-item__icon"></i>
+                    <span class="ai-item__name">@m.MedicineName <small>@m.Dose</small></span>
+                    <i data-lucide="sparkles" class="mc-icon-sm ai-item__ask"></i>
+                </button>
+            }
+        </section>
 
-            <h5>Your Answer</h5>
-            <p>@Model.Answer</p>
+        <section class="ai-card" id="aiReportsCard">
+            <h2 class="ai-card__title">@L["Your reports"]</h2>
+            @if (Model.Reports.Count == 0)
+            {
+                <p class="ai-card__empty" id="aiReportsEmpty">@L["No PDF reports yet. Upload them from your medical profile."]</p>
+            }
+            @foreach (var r in Model.Reports)
+            {
+                <button type="button" class="ai-item" data-ai-report="@r.MedicalDocumentId" data-ai-name="@r.FileName" title="@L["Explain with AI"]">
+                    <i data-lucide="file-text" class="mc-icon-sm ai-item__icon ai-item__icon--muted"></i>
+                    <span class="ai-item__name">@(r.ScanName ?? r.FileName)</span>
+                    <i data-lucide="sparkles" class="mc-icon-sm ai-item__ask"></i>
+                </button>
+            }
+        </section>
 
-            <small class="text-muted">@Model.Disclaimer</small>
-        </div>
-    }
+        <p class="ai-note">
+            <i data-lucide="lock" class="mc-icon-sm"></i>
+            <span>
+                @L["Conversations are not saved, and closing the page ends the conversation."]
+                @L["Reports you upload here are saved in your medical profile."]
+                @string.Format(L["Limit: {0} requests per hour."].Value, Model.RequestsPerHour)
+            </span>
+        </p>
+    </aside>
 </div>
+
+@section Scripts {
+    <script>window.mcAI = @Json.Serialize(config);</script>
+    <script src="~/js/ai-chat.js" asp-append-version="true"></script>
+}

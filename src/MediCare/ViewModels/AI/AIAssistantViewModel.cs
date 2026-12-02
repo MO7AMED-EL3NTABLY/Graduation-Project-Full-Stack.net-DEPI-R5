@@ -1,19 +1,25 @@
-﻿namespace MVC.PL.ViewModels.AI
+using MVC.BLL.DTOs.AI;
+
+namespace MVC.PL.ViewModels.AI
 {
+    // Patient - AI assistant page (Figma P10): Ask AI on Medicine + report explanation in one temporary chat
     public class AIAssistantViewModel
     {
-        public string? MedicineName { get; set; }
-        public string? Question { get; set; }
+        public List<AIMedicineItemDto> Medicines { get; set; } = new();
+        public List<AIReportItemDto> Reports { get; set; } = new();
 
-        public string? Answer { get; set; }
-        public string? Overview { get; set; }
-        public string? SideEffects { get; set; }
-        public string? Warnings { get; set; }
-        public string? Disclaimer { get; set; }
+        // Opened from an Ask AI button: the chat starts by itself with this medicine or report
+        public AIMedicineItemDto? StartMedicine { get; set; }
+        public AIReportItemDto? StartReport { get; set; }
 
-        public bool IsLoading { get; set; }
+        public string UserInitials { get; set; } = string.Empty;
+        public int RequestsPerHour { get; set; }
+    }
 
-        public Guid PrescriptionMedicineId { get; set; }
-
+    // Patient - Emergency assistant page (Figma P11)
+    public class EmergencyViewModel
+    {
+        public string UserInitials { get; set; } = string.Empty;
+        public int RequestsPerHour { get; set; }
     }
 }

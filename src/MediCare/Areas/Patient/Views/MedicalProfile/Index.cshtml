@@ -109,6 +109,17 @@
                                 @if (d.ScanName is not null) { <text>· @L["Result of"] @d.ScanName</text> }
                             </div>
                         </div>
+                        @* Module 8 - Explain with AI (PDF only, nothing runs on upload) *@
+                        @if (d.ContentType == "application/pdf")
+                        {
+                            <a class="mc-btn mc-btn--soft mc-btn--sm"
+                               asp-area="Patient"
+                               asp-controller="AIAssistant"
+                               asp-action="Index"
+                               asp-route-medicalDocumentId="@d.MedicalDocumentId">
+                                <i data-lucide="sparkles" class="mc-icon-sm"></i> @L["Explain with AI"]
+                            </a>
+                        }
                         <form asp-action="Delete" method="post" class="m-0" data-confirm="@L["Delete this document permanently?"]">
                             <input type="hidden" name="id" value="@d.MedicalDocumentId" />
                             <button type="submit" class="rx-icon-btn rx-icon-btn--danger" aria-label="@L["Delete"]"><i data-lucide="trash-2" class="mc-icon-sm"></i></button>

@@ -130,13 +130,13 @@
                                         <td>
                                             <div class="rx-row__title">@m.MedicineName</div>
                                             <div class="rx-row__sub">@m.Instructions</div>
-
-                                                        <!-- Add Ask AI link here -->
-                                            <a asp-area="Patient"
+                                            @* Module 8 - Ask AI on this medicine *@
+                                            <a class="mc-btn mc-btn--soft mc-btn--sm mt-2"
+                                               asp-area="Patient"
                                                asp-controller="AIAssistant"
                                                asp-action="Index"
                                                asp-route-prescriptionMedicineId="@m.PrescriptionMedicineId">
-                                                Ask AI
+                                                <i data-lucide="sparkles" class="mc-icon-sm"></i> @L["Ask AI"]
                                             </a>
                                         </td>
                                         <td>@m.Dose</td>
@@ -185,6 +185,17 @@
                                                 <a class="rx-row__title rx-link" href="/files/medical/@f.MedicalDocumentId" target="_blank" rel="noopener">@f.FileName</a>
                                                 <div class="rx-row__sub mc-ltr">@((f.FileSizeBytes / 1024d / 1024d).ToString("0.0", culture)) MB</div>
                                             </div>
+                                            @* Module 8 - explain this scan result with AI (PDF only) *@
+                                            @if (f.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <a class="mc-btn mc-btn--soft mc-btn--sm ms-auto"
+                                                   asp-area="Patient"
+                                                   asp-controller="AIAssistant"
+                                                   asp-action="Index"
+                                                   asp-route-medicalDocumentId="@f.MedicalDocumentId">
+                                                    <i data-lucide="sparkles" class="mc-icon-sm"></i> @L["Ask AI"]
+                                                </a>
+                                            }
                                         </div>
                                     }
                                 </div>

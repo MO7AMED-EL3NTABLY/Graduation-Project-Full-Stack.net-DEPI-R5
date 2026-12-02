@@ -53,11 +53,6 @@ namespace MVC.BLL.Interfaces
         Task<PatientPrescriptionsPageDto> GetPageAsync(
             string patientId,
             Guid? selectedId);
-
-        // Get medicine name only if it belongs to the patient's own visible prescription
-        Task<string?> GetMedicineNameForAIAsync(
-            string patientId,
-            Guid prescriptionMedicineId);
     }
 
     // Module 4 - the patient's Medications page: dose schedule + Taken

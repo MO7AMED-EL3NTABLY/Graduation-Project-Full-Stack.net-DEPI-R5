@@ -98,16 +98,17 @@ namespace MVC.PL
             // Modules 5 + 6 (Chat, Notifications, Reminders, Support)
             builder.Services.AddCommunicationsModule();
 
-            // Groq AI configuration
+            // Module 8 (AI) - Groq key from User Secrets:  dotnet user-secrets set "Groq:ApiKey" "..."
             builder.Services.AddOptions<GroqOptions>()
                 .Bind(builder.Configuration.GetSection("Groq"))
                 .Validate(o => !string.IsNullOrWhiteSpace(o.ApiKey),
                     "Groq:ApiKey is required.")
                 .ValidateOnStart();
 
-            builder.Services.AddHttpClient<IGroqAIService, GroqAIService>();
-            builder.Services.AddScoped<IMedicineAIService, MedicineAIService>();
-            builder.Services.AddScoped<IReportExplanationService, ReportExplanationService>();
+            builder.Services.AddHttpClient<IGroqAIService, GroqAIService>(client => client.Timeout = TimeSpan.FromSeconds(60));
+            builder.Services.AddScoped<IAIAssistantService, AIAssistantService>(); // Ask AI on Medicine + report explanation
+            builder.Services.AddScoped<IEmergencyAIService, EmergencyAIService>(); // Emergency Assistant
+            builder.Services.AddAIRateLimiting(); // 20/hour (medicine + reports), 30/hour (emergency) per user - Design Doc §4.4
             builder.Services.AddSignalR();
 
             // ===== Background workers (all in MVC.PL/BackgroundServices) =====
@@ -198,6 +199,7 @@ namespace MVC.PL
 
             app.UseAuthentication(); // Must come before UseAuthorization
             app.UseAuthorization();
+            app.UseRateLimiter(); // Module 8 - AI request limits per user (after authentication so the user is known)
 
             // The Areas route (Patient / Doctor / Admin) must come before the default route
             app.MapControllerRoute(

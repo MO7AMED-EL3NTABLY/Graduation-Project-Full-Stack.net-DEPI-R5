@@ -3570,4 +3570,146 @@
 	<data name="No completed visits this month yet." xml:space="preserve">
     <value>لا توجد زيارات مكتملة هذا الشهر بعد.</value>
   </data>
+	<!-- Module 8 - AI assistant + Emergency assistant -->
+	<data name="Medicine information and report explanations" xml:space="preserve">
+    <value>معلومات عن الأدوية وشرح التقارير</value>
+  </data>
+	<data name="Explain a report" xml:space="preserve">
+    <value>اشرح تقريرًا</value>
+  </data>
+	<data name="Your medicines" xml:space="preserve">
+    <value>أدويتك</value>
+  </data>
+	<data name="Your reports" xml:space="preserve">
+    <value>تقاريرك</value>
+  </data>
+	<data name="No active medicines." xml:space="preserve">
+    <value>لا توجد أدوية نشطة حاليًا.</value>
+  </data>
+	<data name="No PDF reports yet. Upload them from your medical profile." xml:space="preserve">
+    <value>لا توجد تقارير PDF بعد. ارفعها من ملفك الطبي.</value>
+  </data>
+	<data name="Conversations are not saved, and closing the page ends the conversation." xml:space="preserve">
+    <value>المحادثات لا تُحفظ، وإغلاق الصفحة ينهي المحادثة.</value>
+  </data>
+	<data name="Limit: {0} requests per hour." xml:space="preserve">
+    <value>الحد: {0} طلبًا في الساعة.</value>
+  </data>
+	<data name="Ask about any medicine by name..." xml:space="preserve">
+    <value>اسأل عن أي دواء بالاسم...</value>
+  </data>
+	<data name="Ask about the attached report..." xml:space="preserve">
+    <value>اسأل عن التقرير المرفق...</value>
+  </data>
+	<data name="This is general guidance, not a diagnosis. Always follow your doctor&#x27;s or pharmacist&#x27;s instructions." xml:space="preserve">
+    <value>هذه إرشادات عامة وليست تشخيصًا. التزم دائمًا بتعليمات طبيبك أو الصيدلي.</value>
+  </data>
+	<data name="What is {0} used for, and what are its benefits and side effects?" xml:space="preserve">
+    <value>ما استخدام دواء {0} وما فوائده وآثاره الجانبية؟</value>
+  </data>
+	<data name="Can you explain this report?" xml:space="preserve">
+    <value>هل يمكنك شرح هذا التقرير؟</value>
+  </data>
+	<data name="Attach a report" xml:space="preserve">
+    <value>إرفاق تقرير</value>
+  </data>
+	<data name="Remove attachment" xml:space="preserve">
+    <value>إزالة المرفق</value>
+  </data>
+	<data name="Ask AI" xml:space="preserve">
+    <value>اسأل الذكاء الاصطناعي</value>
+  </data>
+	<data name="Explain with AI" xml:space="preserve">
+    <value>اشرح بالذكاء الاصطناعي</value>
+  </data>
+	<data name="Ask me about a medicine, or attach one of your reports to get a simple explanation." xml:space="preserve">
+    <value>اسألني عن أي دواء، أو أرفق أحد تقاريرك لتحصل على شرح مبسط.</value>
+  </data>
+	<data name="Thinking..." xml:space="preserve">
+    <value>جارٍ التفكير...</value>
+  </data>
+	<data name="Something went wrong. Please try again." xml:space="preserve">
+    <value>حدث خطأ ما. حاول مرة أخرى.</value>
+  </data>
+	<data name="You have reached the AI request limit for this hour. Please try again later." xml:space="preserve">
+    <value>وصلت إلى الحد الأقصى لطلبات الذكاء الاصطناعي في هذه الساعة. حاول مرة أخرى لاحقًا.</value>
+  </data>
+	<data name="Please type your question." xml:space="preserve">
+    <value>من فضلك اكتب سؤالك.</value>
+  </data>
+	<data name="Your message is too long." xml:space="preserve">
+    <value>رسالتك طويلة جدًا.</value>
+  </data>
+	<data name="This medicine was not found in your prescriptions." xml:space="preserve">
+    <value>هذا الدواء غير موجود في روشتاتك.</value>
+  </data>
+	<data name="This report was not found." xml:space="preserve">
+    <value>هذا التقرير غير موجود.</value>
+  </data>
+	<data name="The AI can read PDF reports only. Please upload the report as a PDF." xml:space="preserve">
+    <value>المساعد الذكي يقرأ تقارير PDF فقط. من فضلك ارفع التقرير بصيغة PDF.</value>
+  </data>
+	<data name="The report could not be read. Please upload a clearer copy." xml:space="preserve">
+    <value>تعذّرت قراءة التقرير. من فضلك ارفع نسخة أوضح.</value>
+  </data>
+	<data name="The AI assistant is not available right now. Please try again later." xml:space="preserve">
+    <value>المساعد الذكي غير متاح الآن. حاول مرة أخرى لاحقًا.</value>
+  </data>
+	<data name="Immediate first-aid guidance" xml:space="preserve">
+    <value>إرشادات إسعافات أولية فورية</value>
+  </data>
+	<data name="Call an ambulance 123" xml:space="preserve">
+    <value>اتصل بالإسعاف 123</value>
+  </data>
+	<data name="If someone is in danger, call now. This assistant does not replace emergency services." xml:space="preserve">
+    <value>إذا كان هناك شخص في خطر، اتصل الآن، فهذا المساعد لا يغني عن خدمات الطوارئ.</value>
+  </data>
+	<data name="Quick topics" xml:space="preserve">
+    <value>مواضيع سريعة</value>
+  </data>
+	<data name="Fainting" xml:space="preserve">
+    <value>الإغماء</value>
+  </data>
+	<data name="Bleeding" xml:space="preserve">
+    <value>النزيف</value>
+  </data>
+	<data name="Choking" xml:space="preserve">
+    <value>الاختناق</value>
+  </data>
+	<data name="High fever" xml:space="preserve">
+    <value>ارتفاع الحرارة</value>
+  </data>
+	<data name="Chest pain" xml:space="preserve">
+    <value>ألم الصدر</value>
+  </data>
+	<data name="Burns" xml:space="preserve">
+    <value>الحروق</value>
+  </data>
+	<data name="Separate temporary chat · not saved · limit {0} requests per hour." xml:space="preserve">
+    <value>محادثة مؤقتة منفصلة · لا تُحفظ · الحد {0} طلبًا في الساعة.</value>
+  </data>
+	<data name="Describe the emergency..." xml:space="preserve">
+    <value>صف حالة الطوارئ...</value>
+  </data>
+	<data name="While waiting for the ambulance:" xml:space="preserve">
+    <value>وأثناء انتظار الإسعاف:</value>
+  </data>
+	<data name="Danger signs, act immediately:" xml:space="preserve">
+    <value>علامات خطر، تصرّف فورًا:</value>
+  </data>
+	<data name="Based on your recorded conditions: {0}" xml:space="preserve">
+    <value>بناءً على أمراضك المسجلة: {0}</value>
+  </data>
+	<data name="Describe what is happening and I will guide you with first-aid steps." xml:space="preserve">
+    <value>صف ما يحدث وسأرشدك بخطوات الإسعافات الأولية.</value>
+  </data>
+	<data name="Upload a new report (PDF)" xml:space="preserve">
+    <value>رفع تقرير جديد (PDF)</value>
+  </data>
+	<data name="Uploading..." xml:space="preserve">
+    <value>جارٍ الرفع...</value>
+  </data>
+	<data name="Reports you upload here are saved in your medical profile." xml:space="preserve">
+    <value>التقارير التي ترفعها هنا تُحفظ في ملفك الطبي.</value>
+  </data>
 </root>

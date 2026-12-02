@@ -1,0 +1,87 @@
+@model MVC.PL.ViewModels.AI.EmergencyViewModel
+@* Module 8 - Emergency assistant (Figma P11). A separate temporary chat; closing the page ends it. Nothing is saved. *@
+@{
+    ViewData["Title"] = L["Emergency assistant"].Value;
+    ViewData["Subtitle"] = L["Immediate first-aid guidance"].Value;
+
+    var topics = new[] { "Fainting", "Bleeding", "Choking", "High fever", "Chest pain", "Burns" };
+
+    var config = new
+    {
+        mode = "emergency",
+        sendUrl = Url.Action("Send", "Emergency", new { area = "Patient" }),
+        initials = Model.UserInitials,
+        text = new
+        {
+            disclaimer = L["This is general guidance, not a diagnosis. Always follow your doctor's or pharmacist's instructions."].Value,
+            whileWaiting = L["While waiting for the ambulance:"].Value,
+            dangerTitle = L["Danger signs, act immediately:"].Value,
+            basedOnConditions = L["Based on your recorded conditions: {0}"].Value,
+            thinking = L["Thinking..."].Value,
+            genericError = L["Something went wrong. Please try again."].Value
+        }
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ai.css" asp-append-version="true" />
+}
+
+<div class="em-page">
+    <section class="em-banner">
+        <span class="em-banner__icon"><i data-lucide="siren" class="mc-icon"></i></span>
+        <div class="em-banner__text">
+            <h2 class="em-banner__title">@L["Call an ambulance 123"]</h2>
+            <p class="em-banner__sub">@L["If someone is in danger, call now. This assistant does not replace emergency services."]</p>
+        </div>
+        <a class="em-banner__call" href="tel:123">
+            <i data-lucide="phone" class="mc-icon"></i>
+            <span>123</span>
+        </a>
+    </section>
+
+    <div class="ai-layout">
+        @* ---------- Chat ---------- *@
+        <section class="ai-chat ai-chat--emergency">
+            <div class="ai-chat__messages" id="aiMessages" aria-live="polite">
+                <div class="ai-empty" id="aiEmpty">
+                    <span class="ai-empty__icon ai-empty__icon--danger"><i data-lucide="siren" class="mc-icon"></i></span>
+                    <p>@L["Describe what is happening and I will guide you with first-aid steps."]</p>
+                </div>
+            </div>
+
+            <form class="ai-input" id="aiForm" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <div class="ai-input__row">
+                    <textarea id="aiText" rows="1" maxlength="1000" placeholder="@L["Describe the emergency..."]" aria-label="@L["Describe the emergency..."]"></textarea>
+                    <button type="submit" class="ai-input__send" id="aiSend" aria-label="@L["Send"]">
+                        <i data-lucide="send" class="mc-icon"></i>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        @* ---------- Quick topics ---------- *@
+        <aside class="ai-side">
+            <section class="ai-card">
+                <h2 class="ai-card__title">@L["Quick topics"]</h2>
+                <div class="em-topics">
+                    @foreach (var t in topics)
+                    {
+                        <button type="button" class="em-topic" data-em-topic="@L[t]">@L[t]</button>
+                    }
+                </div>
+            </section>
+
+            <p class="ai-note">
+                <i data-lucide="lock" class="mc-icon-sm"></i>
+                <span>@string.Format(L["Separate temporary chat · not saved · limit {0} requests per hour."].Value, Model.RequestsPerHour)</span>
+            </p>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script>window.mcAI = @Json.Serialize(config);</script>
+    <script src="~/js/ai-chat.js" asp-append-version="true"></script>
+}

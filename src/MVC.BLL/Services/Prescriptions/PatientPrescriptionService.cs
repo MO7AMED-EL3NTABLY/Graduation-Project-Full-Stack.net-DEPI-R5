@@ -55,21 +55,6 @@ namespace MVC.BLL.Services.Prescriptions
             return page;
         }
 
-        public Task<string?> GetMedicineNameForAIAsync(
-    string patientId,
-    Guid prescriptionMedicineId)
-        {
-            var nowUtc = DateTimeOffset.UtcNow;
-
-            return _db.PrescriptionMedicines
-                .Where(m => m.PrescriptionMedicineId == prescriptionMedicineId
-                            && m.Prescription.Appointment.PatientId == patientId
-                            && (m.Prescription.VisibleUntilUtc == null
-                                || m.Prescription.VisibleUntilUtc > nowUtc))
-                .Select(m => m.MedicineName)
-                .FirstOrDefaultAsync();
-        }
-
         private Task<PatientPrescriptionDto?> GetDetailsAsync(Guid prescriptionId) =>
             _db.Prescriptions
                 .Where(p => p.PrescriptionId == prescriptionId)
