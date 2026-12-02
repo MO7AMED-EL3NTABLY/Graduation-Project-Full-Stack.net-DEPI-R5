@@ -41,6 +41,7 @@ namespace MVC.BLL.DTOs.Prescriptions
 
     public class PatientMedicineDto
     {
+        public Guid PrescriptionMedicineId { get; set; }
         public string MedicineName { get; set; } = string.Empty;
         public string Dose { get; set; } = string.Empty;
         public string Instructions { get; set; } = string.Empty;

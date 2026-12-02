@@ -50,7 +50,14 @@ namespace MVC.BLL.Interfaces
     public interface IPatientPrescriptionService
     {
         // The patient's visible prescriptions + the selected one (or the first active)
-        Task<PatientPrescriptionsPageDto> GetPageAsync(string patientId, Guid? selectedId);
+        Task<PatientPrescriptionsPageDto> GetPageAsync(
+            string patientId,
+            Guid? selectedId);
+
+        // Get medicine name only if it belongs to the patient's own visible prescription
+        Task<string?> GetMedicineNameForAIAsync(
+            string patientId,
+            Guid prescriptionMedicineId);
     }
 
     // Module 4 - the patient's Medications page: dose schedule + Taken

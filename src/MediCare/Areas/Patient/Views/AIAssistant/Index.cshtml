@@ -1,0 +1,65 @@
+﻿@model MVC.PL.ViewModels.AI.AIAssistantViewModel
+
+@{
+    ViewData["Title"] = "AI Assistant";
+}
+
+<div class="container py-4">
+    <h2>Medicine AI Assistant</h2>
+
+    <form asp-area="Patient"
+          asp-controller="AIAssistant"
+          asp-action="Index"
+          method="post">
+
+        <input asp-for="PrescriptionMedicineId" type="hidden" />
+
+        <div class="mb-3">
+            <label class="form-label">Medicine</label>
+            <input value="@Model.MedicineName"
+                   class="form-control"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Question" class="form-label">
+                Your Question
+            </label>
+
+            <textarea asp-for="Question"
+                      class="form-control"
+                      rows="4"
+                      placeholder="Ask anything about this medicine..."></textarea>
+
+            <span asp-validation-for="Question"
+                  class="text-danger"></span>
+        </div>
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <button type="submit" class="btn btn-primary">
+            Ask AI
+        </button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Answer))
+    {
+        <div class="card mt-4 p-3">
+            <h4>AI Response</h4>
+
+            <h5>Overview</h5>
+            <p>@Model.Overview</p>
+
+            <h5>Side Effects</h5>
+            <p>@Model.SideEffects</p>
+
+            <h5>Warnings</h5>
+            <p>@Model.Warnings</p>
+
+            <h5>Your Answer</h5>
+            <p>@Model.Answer</p>
+
+            <small class="text-muted">@Model.Disclaimer</small>
+        </div>
+    }
+</div>

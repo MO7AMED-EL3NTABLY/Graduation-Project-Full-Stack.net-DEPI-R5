@@ -53,7 +53,7 @@ namespace MVC.BLL.Services.Accounts
             var errors = new List<string>();
             var phone = await ValidateNewAccountAsync(dto.FullName, dto.Email, dto.PhoneNumber, errors);
 
-            var today = DateOnly.FromDateTime(CairoTime.Now().DateTime);
+            var today = CairoTime.Today();
             if (dto.DateOfBirth > today || dto.DateOfBirth < today.AddYears(-120))
                 errors.Add("Enter a valid date of birth.");
 

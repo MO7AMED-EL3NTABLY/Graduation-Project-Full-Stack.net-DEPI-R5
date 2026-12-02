@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using MVC.BLL;
+using MVC.BLL.AI;
 using MVC.BLL.Interfaces;
 using MVC.BLL.Services;
+using MVC.BLL.Services.AI;
 using MVC.BLL.Services.Infrastructure;
 using MVC.DAL.Dbcontexts;
 using MVC.DAL.Entities.Accounts;
@@ -93,6 +95,17 @@ namespace MVC.PL
             builder.Services.AddPrescriptionsModule();
             // Modules 5 + 6 (Chat, Notifications, Reminders, Support)
             builder.Services.AddCommunicationsModule();
+
+            // Groq AI configuration
+            builder.Services.AddOptions<GroqOptions>()
+                .Bind(builder.Configuration.GetSection("Groq"))
+                .Validate(o => !string.IsNullOrWhiteSpace(o.ApiKey),
+                    "Groq:ApiKey is required.")
+                .ValidateOnStart();
+
+            builder.Services.AddHttpClient<IGroqAIService, GroqAIService>();
+            builder.Services.AddScoped<IMedicineAIService, MedicineAIService>();
+            builder.Services.AddScoped<IReportExplanationService, ReportExplanationService>();
             builder.Services.AddSignalR();
 
             // ===== Background workers (all in MVC.PL/BackgroundServices) =====

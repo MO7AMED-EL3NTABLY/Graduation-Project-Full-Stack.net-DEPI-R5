@@ -130,6 +130,14 @@
                                         <td>
                                             <div class="rx-row__title">@m.MedicineName</div>
                                             <div class="rx-row__sub">@m.Instructions</div>
+
+                                                        <!-- Add Ask AI link here -->
+                                            <a asp-area="Patient"
+                                               asp-controller="AIAssistant"
+                                               asp-action="Index"
+                                               asp-route-prescriptionMedicineId="@m.PrescriptionMedicineId">
+                                                Ask AI
+                                            </a>
                                         </td>
                                         <td>@m.Dose</td>
                                         <td class="mc-ltr">@string.Join(" · ", m.Times.Select(t => t.ToString("h:mm tt", culture)))</td>

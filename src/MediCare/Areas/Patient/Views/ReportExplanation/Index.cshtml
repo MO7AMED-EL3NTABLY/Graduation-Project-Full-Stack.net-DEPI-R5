@@ -1,0 +1,206 @@
+﻿@model MVC.PL.ViewModels.AI.ReportExplanationViewModel
+
+@{
+    ViewData["Title"] = "المساعد الذكي";
+}
+
+<div class="container-fluid py-4" dir="rtl">
+
+    <div class="row g-4">
+
+        <!-- Main AI Assistant -->
+        <div class="col-lg-8">
+
+            <div class="card border rounded-4 shadow-sm h-100">
+
+                <div class="card-body p-4 d-flex flex-column">
+
+                    <!-- Tabs -->
+                    <div class="d-flex justify-content-end mb-4">
+                        <div class="bg-light rounded-3 p-1 d-flex gap-2">
+
+                            <a asp-area="Patient"
+                               asp-controller="AIAssistant"
+                               asp-action="Index"
+                               class="btn btn-light rounded-3 text-secondary">
+                                اسأل عن دواء
+                            </a>
+
+                            <a asp-area="Patient"
+                               asp-controller="ReportExplanation"
+                               asp-action="Index"
+                               class="btn btn-white rounded-3 text-success shadow-sm">
+                                اشرح تقريرًا
+                            </a>
+
+                        </div>
+                    </div>
+
+                    <!-- Introduction -->
+                    <div class="text-center mb-4">
+                        <h4 class="fw-bold">شرح التقارير الطبية</h4>
+                        <p class="text-muted mb-0">
+                            ارفع تقريرك الطبي واحصل على شرح مبسط لنتائجه
+                        </p>
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form asp-area="Patient"
+                          asp-controller="ReportExplanation"
+                          asp-action="Index"
+                          method="post"
+                          enctype="multipart/form-data"
+                          class="mb-4">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="border rounded-4 p-4 text-center bg-light">
+
+                            <div class="mb-3">
+                                <i class="bi bi-file-earmark-pdf text-success"
+                                   style="font-size: 42px;"></i>
+                            </div>
+
+                            <h6 class="fw-bold mb-2">
+                                ارفع التقرير الطبي
+                            </h6>
+
+                            <p class="text-muted small">
+                                اختر ملف PDF من جهازك لبدء الشرح
+                            </p>
+
+                            <input asp-for="File"
+                                   type="file"
+                                   class="form-control"
+                                   accept=".pdf,application/pdf" />
+
+                            <span asp-validation-for="File"
+                                  class="text-danger small d-block mt-2"></span>
+
+                            <small class="text-muted d-block mt-2">
+                                الحد الأقصى لحجم الملف 10 MB
+                            </small>
+
+                        </div>
+
+                        <div asp-validation-summary="All"
+                             class="text-danger small mt-3">
+                        </div>
+
+                        <div class="d-flex justify-content-start mt-3">
+                            <button type="submit"
+                                    class="btn btn-success rounded-3 px-4">
+                                <i class="bi bi-stars me-1"></i>
+                                اشرح التقرير
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <!-- AI Result -->
+                    @if (!string.IsNullOrWhiteSpace(Model.Summary))
+                    {
+                        <div class="border rounded-4 p-4 mt-3">
+
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-stars text-primary"></i>
+                                <h5 class="fw-bold mb-0">
+                                    نتيجة شرح التقرير
+                                </h5>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-success">
+                                    ملخص التقرير
+                                </h6>
+                                <p class="text-secondary mb-0">
+                                    @Model.Summary
+                                </p>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-success">
+                                    أهم النتائج
+                                </h6>
+                                <p class="text-secondary mb-0">
+                                    @Model.KeyFindings
+                                </p>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-success">
+                                    الشرح الطبي
+                                </h6>
+                                <p class="text-secondary mb-0">
+                                    @Model.MedicalExplanation
+                                </p>
+                            </div>
+
+                            <div class="alert alert-warning rounded-3 mb-0">
+                                <div class="d-flex gap-2">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    <div>
+                                        <strong>تنبيه طبي</strong>
+                                        <p class="mb-0 mt-1">
+                                            @Model.Disclaimer
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Information -->
+        <div class="col-lg-4">
+
+            <div class="card border rounded-4 shadow-sm mb-3">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">تقاريرك</h6>
+
+                    <div class="d-flex align-items-center gap-2 bg-light rounded-3 p-3">
+                        <i class="bi bi-file-earmark-medical text-secondary"></i>
+                        <span class="small text-secondary">
+                            يمكنك شرح تقريرك الطبي باستخدام الذكاء الاصطناعي
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card border rounded-4 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">ملاحظات مهمة</h6>
+
+                    <ul class="text-muted small mb-0">
+                        <li class="mb-2">
+                            الملفات المدعومة PDF فقط.
+                        </li>
+                        <li class="mb-2">
+                            الحد الأقصى لحجم الملف 10 MB.
+                        </li>
+                        <li class="mb-2">
+                            يجب أن يحتوي الملف على نص قابل للاستخراج.
+                        </li>
+                        <li>
+                            شرح الذكاء الاصطناعي لا يغني عن استشارة الطبيب.
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
