@@ -68,6 +68,8 @@ namespace MVC.BLL.DTOs.Accounts
         public string MaskedPhone { get; set; } = string.Empty;     // The number the code was sent to
         public int ResendInSeconds { get; set; }                    // Seconds left until a new code can be requested
         public bool HasActiveCode { get; set; }
+        public int EmailResendInSeconds { get; set; }               // Same for the email code
+        public bool HasActiveEmailCode { get; set; }
 
         public bool IsComplete => EmailConfirmed && (!PhoneRequired || PhoneConfirmed);
     }

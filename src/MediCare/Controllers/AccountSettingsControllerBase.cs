@@ -51,15 +51,45 @@ namespace MVC.PL.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await Settings.RequestEmailChangeAsync(UserId, model.NewEmail, EmailChangeLink);
+                // The current email stays active until the code sent to the new one is verified
+                var result = await Settings.RequestEmailChangeAsync(UserId, model.NewEmail);
                 if (result.Succeeded)
                 {
-                    TempData["mc-email-sent"] = model.NewEmail.Trim();
+                    this.Flash(L["We sent a code to your new email."]);
+                    TempData["mc-open-modal"] = "email-code";
                     return RedirectToAction(nameof(Index));
                 }
                 ModelState.AddErrors(result, L);
             }
             return await RedisplayAsync("email", p => p.ChangeEmail = model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> VerifyEmail([Bind(Prefix = "VerifyEmailCode")] VerifyEmailViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await Settings.VerifyEmailChangeAsync(UserId, model.Code);
+                if (result.Succeeded)
+                {
+                    // The cookie holds the old email and security stamp - refresh it
+                    var user = await Users.FindByIdAsync(UserId);
+                    if (user is not null)
+                        await SignInMgr.RefreshSignInAsync(user);
+                    this.Flash(L["Your email was updated."]);
+                    return RedirectToAction(nameof(Index));
+                }
+                ModelState.AddErrors(result, L);
+            }
+            return await RedisplayAsync("email-code", p => p.VerifyEmailCode = new VerifyEmailViewModel());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResendEmailCode()
+        {
+            this.FlashResult(await Settings.ResendEmailChangeCodeAsync(UserId), "We sent you a new code.", L);
+            TempData["mc-open-modal"] = "email-code";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
@@ -131,12 +161,15 @@ namespace MVC.PL.Controllers
                 return null;
 
             var (pendingPhone, resendIn) = await Phone.GetActiveCodeInfoAsync(UserId);
+            var (pendingEmail, emailResendIn) = await Settings.GetPendingEmailAsync(UserId);
             return new SettingsPageViewModel
             {
                 Account = account,
                 IsDoctor = IsDoctor,
                 PendingPhone = pendingPhone is null ? null : MVC.BLL.Common.ContactFormat.FormatPhone(pendingPhone),
                 ResendInSeconds = resendIn,
+                PendingEmail = pendingEmail,
+                EmailResendInSeconds = emailResendIn,
                 Profile = new ProfileFormViewModel { FullName = account.FullName },
                 OpenModal = TempData["mc-open-modal"] as string
             };
@@ -152,8 +185,5 @@ namespace MVC.PL.Controllers
             apply(page);
             return View(SettingsView, page);
         }
-
-        private string EmailChangeLink(string userId, string newEmail, string token) =>
-            Url.Action("ConfirmEmailChange", "Account", new { area = "", userId, email = newEmail, token }, Request.Scheme)!;
     }
 }

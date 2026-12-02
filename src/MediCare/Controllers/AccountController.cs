@@ -239,7 +239,7 @@ namespace MVC.PL.Controllers
                 Gender = model.Gender!.Value,
                 Password = model.Password,
                 Photo = await model.Photo.ToFileUploadAsync()
-            }, EmailConfirmationLink);
+            });
 
             if (!result.Succeeded)
             {
@@ -285,7 +285,7 @@ namespace MVC.PL.Controllers
                 Bio = model.Bio,
                 License = await model.License.ToFileUploadAsync(),
                 GraduationCertificate = await model.GraduationCertificate.ToFileUploadAsync()
-            }, EmailConfirmationLink);
+            });
 
             if (!result.Succeeded)
             {
@@ -397,7 +397,39 @@ namespace MVC.PL.Controllers
             if (status.EmailConfirmed)
                 return RedirectToAction(nameof(VerifyPhone));
 
-            return View(status);
+            // First time after login with no active code: send a code to the account email
+            if (!status.HasActiveEmailCode)
+            {
+                await _accounts.SendEmailCodeAsync(status.UserId);
+                status = await _accounts.GetVerificationStatusAsync(status.UserId);
+            }
+
+            return View(new VerifyEmailViewModel { Status = status });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> VerifyEmail(VerifyEmailViewModel model)
+        {
+            var userId = _flow.GetVerifyUserId(Request);
+            if (userId is null)
+                return RedirectToAction(nameof(Login));
+
+            if (ModelState.IsValid)
+            {
+                var result = await _accounts.VerifyEmailCodeAsync(userId, model.Code);
+                if (result.Succeeded)
+                {
+                    var status = await _accounts.GetVerificationStatusAsync(userId);
+                    return status?.IsComplete == true
+                        ? await CompleteVerificationAsync(userId)
+                        : RedirectToAction(nameof(VerifyPhone));
+                }
+                ModelState.AddErrors(result, L);
+            }
+
+            model.Code = string.Empty;
+            model.Status = await _accounts.GetVerificationStatusAsync(userId);
+            return View(model);
         }
 
         [HttpPost]
@@ -407,49 +439,8 @@ namespace MVC.PL.Controllers
             if (userId is null)
                 return RedirectToAction(nameof(Login));
 
-            this.FlashResult(await _accounts.SendEmailConfirmationAsync(userId, EmailConfirmationLink), "We sent you a new confirmation link.", L);
+            this.FlashResult(await _accounts.SendEmailCodeAsync(userId), "We sent you a new code.", L);
             return RedirectToAction(nameof(VerifyEmail));
-        }
-
-        // The link from the email
-        [HttpGet]
-        public async Task<IActionResult> ConfirmEmail(string userId, string token)
-        {
-            var result = await _accounts.ConfirmEmailAsync(userId, token);
-            if (!result.Succeeded)
-                return MessageView("circle-alert", "Link expired", L[result.Errors[0]], "Back to log in", Url.Action(nameof(Login)));
-
-            // If it's the same browser that is verifying: continue right away
-            if (_flow.GetVerifyUserId(Request) == userId)
-            {
-                var status = await _accounts.GetVerificationStatusAsync(userId);
-                return status?.IsComplete == true
-                    ? await CompleteVerificationAsync(userId)
-                    : RedirectToAction(nameof(VerifyPhone));
-            }
-
-            return MessageView("circle-check", "Email confirmed", L["Your email is confirmed. You can log in now."], "Log in", Url.Action(nameof(Login)));
-        }
-
-        // Confirmation link for the new email from the Settings page
-        [HttpGet]
-        public async Task<IActionResult> ConfirmEmailChange(string userId, string email, string token)
-        {
-            var result = await _settings.ConfirmEmailChangeAsync(userId, email, token);
-            if (!result.Succeeded)
-                return MessageView("circle-alert", "Link expired", L[result.Errors[0]], "Back to log in", Url.Action(nameof(Login)));
-
-            // The cookie holds the old email - refresh it if it's the same user
-            if (_users.GetUserId(User) == userId)
-            {
-                var user = await _users.FindByIdAsync(userId);
-                if (user is not null)
-                    await _signIn.RefreshSignInAsync(user);
-            }
-
-            return MessageView("circle-check", "Email updated", L["Your new email is confirmed. Use it the next time you log in."],
-                User.Identity?.IsAuthenticated == true ? "Back to settings" : "Log in",
-                User.Identity?.IsAuthenticated == true ? SettingsUrl() : Url.Action(nameof(Login)));
         }
 
         // ================= Doctor approval status =================
@@ -654,9 +645,6 @@ namespace MVC.PL.Controllers
 
         // ================= Helpers =================
 
-        private string EmailConfirmationLink(string userId, string token) =>
-            Url.Action(nameof(ConfirmEmail), "Account", new { area = "", userId, token }, Request.Scheme)!;
-
         private string PasswordResetLink(string userId, string token) =>
             Url.Action(nameof(ResetPassword), "Account", new { area = "", userId, token }, Request.Scheme)!;
 
@@ -718,7 +706,6 @@ namespace MVC.PL.Controllers
             };
         }
 
-        private string SettingsUrl() => User.IsInRole(AppRoles.Doctor) ? "/Doctor/Settings" : "/Patient/Settings";
 
         private IActionResult ResetExpired()
         {

@@ -3712,4 +3712,29 @@
 	<data name="Reports you upload here are saved in your medical profile." xml:space="preserve">
     <value>التقارير التي ترفعها هنا تُحفظ في ملفك الطبي.</value>
   </data>
+	<!-- Module 1 - email verification code -->
+	<data name="We sent a code to your new email." xml:space="preserve">
+    <value>أرسلنا رمزًا إلى بريدك الإلكتروني الجديد.</value>
+  </data>
+	<data name="Your email was updated." xml:space="preserve">
+    <value>تم تحديث بريدك الإلكتروني.</value>
+  </data>
+	<data name="Can&#x27;t find it? Check your spam folder." xml:space="preserve">
+    <value>لم تجده؟ تحقق من مجلد الرسائل غير المرغوب فيها (Spam).</value>
+  </data>
+	<data name="Next, confirm your email — we sent a 6-digit code to" xml:space="preserve">
+    <value>الخطوة التالية: أكّد بريدك الإلكتروني — أرسلنا رمزًا مكونًا من 6 أرقام إلى</value>
+  </data>
+	<data name="Your current email stays active until you verify the new one." xml:space="preserve">
+    <value>يظل بريدك الإلكتروني الحالي فعّالًا حتى تتحقق من البريد الجديد.</value>
+  </data>
+	<data name="We&#x27;ll send a 6-digit code to the new email. Your current email stays active until you verify." xml:space="preserve">
+    <value>سنرسل رمزًا مكونًا من 6 أرقام إلى البريد الإلكتروني الجديد. يظل بريدك الحالي فعّالًا حتى تتحقق.</value>
+  </data>
+	<data name="Verify your new email" xml:space="preserve">
+    <value>تحقق من بريدك الإلكتروني الجديد</value>
+  </data>
+	<data name="There is no email waiting for verification." xml:space="preserve">
+    <value>لا يوجد بريد إلكتروني في انتظار التحقق.</value>
+  </data>
 </root>

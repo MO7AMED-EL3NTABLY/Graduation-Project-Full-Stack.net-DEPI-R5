@@ -19,23 +19,23 @@ namespace MVC.BLL.Services.Accounts
         private readonly MediCareDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IFileStorage _files;
-        private readonly IEmailSender _email;
         private readonly IPhoneVerificationService _phoneVerification;
+        private readonly IEmailVerificationService _emailVerification;
         private readonly INotificationService _notifications;
 
         public AccountService(
             MediCareDbContext db,
             UserManager<ApplicationUser> userManager,
             IFileStorage files,
-            IEmailSender email,
             IPhoneVerificationService phoneVerification,
+            IEmailVerificationService emailVerification,
             INotificationService notifications)
         {
             _db = db;
             _userManager = userManager;
             _files = files;
-            _email = email;
             _phoneVerification = phoneVerification;
+            _emailVerification = emailVerification;
             _notifications = notifications;
         }
 
@@ -48,7 +48,7 @@ namespace MVC.BLL.Services.Accounts
 
         // ---------------- Registration ----------------
 
-        public async Task<ServiceResult<string>> RegisterPatientAsync(RegisterPatientDto dto, AccountLinkBuilder emailLink)
+        public async Task<ServiceResult<string>> RegisterPatientAsync(RegisterPatientDto dto)
         {
             var errors = new List<string>();
             var phone = await ValidateNewAccountAsync(dto.FullName, dto.Email, dto.PhoneNumber, errors);
@@ -104,11 +104,11 @@ namespace MVC.BLL.Services.Accounts
                 throw;
             }
 
-            await SendVerificationMessagesAsync(userId, phone, emailLink);
+            await SendVerificationMessagesAsync(userId, phone);
             return ServiceResult<string>.Success(userId);
         }
 
-        public async Task<ServiceResult<string>> RegisterDoctorAsync(RegisterDoctorDto dto, AccountLinkBuilder emailLink)
+        public async Task<ServiceResult<string>> RegisterDoctorAsync(RegisterDoctorDto dto)
         {
             var errors = new List<string>();
             var phone = await ValidateNewAccountAsync(dto.FullName, dto.Email, dto.PhoneNumber, errors);
@@ -180,7 +180,7 @@ namespace MVC.BLL.Services.Accounts
                 throw;
             }
 
-            await SendVerificationMessagesAsync(userId, phone, emailLink);
+            await SendVerificationMessagesAsync(userId, phone);
             return ServiceResult<string>.Success(userId);
         }
 
@@ -233,6 +233,7 @@ namespace MVC.BLL.Services.Accounts
 
             var isAdmin = await _userManager.IsInRoleAsync(user, AppRoles.Admin);
             var (target, resendIn) = await _phoneVerification.GetActiveCodeInfoAsync(userId);
+            var (emailTarget, emailResendIn) = await _emailVerification.GetActiveCodeInfoAsync(userId, emailChange: false);
 
             return new VerificationStatusDto
             {
@@ -243,48 +244,18 @@ namespace MVC.BLL.Services.Accounts
                 PhoneConfirmed = user.PhoneNumberConfirmed,
                 MaskedPhone = ContactFormat.MaskPhone(target ?? user.PhoneNumber),
                 ResendInSeconds = resendIn,
-                HasActiveCode = target is not null
+                HasActiveCode = target is not null,
+                EmailResendInSeconds = emailResendIn,
+                HasActiveEmailCode = emailTarget is not null
             };
         }
 
-        public async Task<ServiceResult> SendEmailConfirmationAsync(string userId, AccountLinkBuilder emailLink)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null)
-                return ServiceResult.Fail("Account not found.");
-            if (user.EmailConfirmed)
-                return ServiceResult.Success();
+        // The code is sent to the account email; verifying it confirms the email (and may notify the admins for a doctor)
+        public Task<ServiceResult> SendEmailCodeAsync(string userId) =>
+            _emailVerification.SendConfirmationCodeAsync(userId);
 
-            // Identity token - valid for 24 hours (DataProtectorTokenProvider default)
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var link = emailLink(user.Id, token);
-            var sent = await _email.SendAsync(user.Email!, "Confirm your MediCare email",
-                EmailTemplates.ActionEmail(user.FullName,
-                    "Confirm your email",
-                    "Thanks for joining MediCare. Please confirm your email address to finish setting up your account.",
-                    "Confirm email", link,
-                    "This link is valid for 24 hours."));
-            if (!sent)
-                return ServiceResult.Fail("We couldn't send the email. Please try again later.");
-            return ServiceResult.Success();
-        }
-
-        public async Task<ServiceResult> ConfirmEmailAsync(string userId, string token)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null || string.IsNullOrEmpty(token))
-                return ServiceResult.Fail("This confirmation link is invalid or has expired.");
-            if (user.EmailConfirmed)
-                return ServiceResult.Success();
-
-            var result = await _userManager.ConfirmEmailAsync(user, token);
-            if (!result.Succeeded)
-                return ServiceResult.Fail("This confirmation link is invalid or has expired.");
-
-            // The email just became confirmed: if it's a doctor and the phone is confirmed too, tell the admins
-            await _notifications.NotifyAdminsIfDoctorReadyForReviewAsync(userId);
-            return ServiceResult.Success();
-        }
+        public Task<ServiceResult> VerifyEmailCodeAsync(string userId, string code) =>
+            _emailVerification.VerifyConfirmationCodeAsync(userId, code);
 
         // ---------------- Doctor approval status ----------------
 
@@ -459,11 +430,11 @@ namespace MVC.BLL.Services.Accounts
             return key;
         }
 
-        private async Task SendVerificationMessagesAsync(string userId, string phone, AccountLinkBuilder emailLink)
+        private async Task SendVerificationMessagesAsync(string userId, string phone)
         {
             // The account is already saved, so registration stays successful even if the email failed:
             // the failure is logged by the sender and the user can press Resend on the Verify Email page
-            await SendEmailConfirmationAsync(userId, emailLink);
+            await _emailVerification.SendConfirmationCodeAsync(userId);
             await _phoneVerification.SendCodeAsync(userId, phone);
         }
 

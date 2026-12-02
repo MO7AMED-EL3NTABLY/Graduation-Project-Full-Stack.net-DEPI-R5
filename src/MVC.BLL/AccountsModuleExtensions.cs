@@ -26,6 +26,7 @@ namespace MVC.BLL
                 logMessageText: isDevelopment));
 
             services.AddScoped<IPhoneVerificationService, PhoneVerificationService>();
+            services.AddScoped<IEmailVerificationService, EmailVerificationService>();
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IAccountSettingsService, AccountSettingsService>();

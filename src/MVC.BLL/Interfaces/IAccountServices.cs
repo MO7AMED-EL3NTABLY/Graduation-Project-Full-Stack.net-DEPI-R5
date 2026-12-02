@@ -7,18 +7,15 @@ namespace MVC.BLL.Interfaces
     // Builds a link with userId and token (the PL builds it with Url.Action so the BLL knows nothing about routes)
     public delegate string AccountLinkBuilder(string userId, string token);
 
-    // Builds the email-change confirmation link (also includes the new email)
-    public delegate string EmailChangeLinkBuilder(string userId, string newEmail, string token);
-
     // Registration, sign-in, email confirmation and doctor status
     public interface IAccountService
     {
         Task<List<SpecialtyDto>> GetActiveSpecialtiesAsync();
 
         // Returns the UserId on success
-        Task<ServiceResult<string>> RegisterPatientAsync(RegisterPatientDto dto, AccountLinkBuilder emailLink);
+        Task<ServiceResult<string>> RegisterPatientAsync(RegisterPatientDto dto);
 
-        Task<ServiceResult<string>> RegisterDoctorAsync(RegisterDoctorDto dto, AccountLinkBuilder emailLink);
+        Task<ServiceResult<string>> RegisterDoctorAsync(RegisterDoctorDto dto);
 
         // Finds the account by email - returns the UserId or null
         Task<string?> FindUserIdByEmailAsync(string email);
@@ -27,9 +24,10 @@ namespace MVC.BLL.Interfaces
 
         Task<VerificationStatusDto?> GetVerificationStatusAsync(string userId);
 
-        Task<ServiceResult> SendEmailConfirmationAsync(string userId, AccountLinkBuilder emailLink);
+        // Email confirmation by a 6-digit code (IEmailVerificationService)
+        Task<ServiceResult> SendEmailCodeAsync(string userId);
 
-        Task<ServiceResult> ConfirmEmailAsync(string userId, string token);
+        Task<ServiceResult> VerifyEmailCodeAsync(string userId, string code);
 
         Task<DoctorStatusDto?> GetDoctorStatusAsync(string doctorId);
 
@@ -55,6 +53,25 @@ namespace MVC.BLL.Interfaces
         Task<(string? TargetPhoneNumber, int ResendInSeconds)> GetActiveCodeInfoAsync(string userId);
     }
 
+    // Email verification code (6 digits - 10 minutes - 5 attempts - new code after 60 seconds)
+    // Registration confirms the account email; Settings confirms a new email before it replaces the current one
+    public interface IEmailVerificationService
+    {
+        Task<ServiceResult> SendConfirmationCodeAsync(string userId);
+
+        Task<ServiceResult> VerifyConfirmationCodeAsync(string userId, string code);
+
+        // The current email doesn't change until the code sent to the new email is verified
+        Task<ServiceResult> SendChangeCodeAsync(string userId, string newEmail);
+
+        Task<ServiceResult> ResendChangeCodeAsync(string userId);
+
+        Task<ServiceResult> VerifyChangeCodeAsync(string userId, string code);
+
+        // The email with an active code (if any) and how many seconds are left before resending
+        Task<(string? TargetEmail, int ResendInSeconds)> GetActiveCodeInfoAsync(string userId, bool emailChange);
+    }
+
     // Forgot password: email link (1 hour) or SMS code (10 minutes)
     public interface IPasswordResetService
     {
@@ -78,10 +95,15 @@ namespace MVC.BLL.Interfaces
         // The patient edits name and photo from Settings (the doctor from Professional profile)
         Task<ServiceResult> UpdatePatientProfileAsync(string userId, string fullName, FileUpload? newPhoto);
 
-        // The current email stays active until the new one is confirmed from the link
-        Task<ServiceResult> RequestEmailChangeAsync(string userId, string newEmail, EmailChangeLinkBuilder link);
+        // The current email stays active until the code sent to the new one is verified
+        Task<ServiceResult> RequestEmailChangeAsync(string userId, string newEmail);
 
-        Task<ServiceResult> ConfirmEmailChangeAsync(string userId, string newEmail, string token);
+        Task<ServiceResult> ResendEmailChangeCodeAsync(string userId);
+
+        Task<ServiceResult> VerifyEmailChangeAsync(string userId, string code);
+
+        // The new email waiting for its code (if any) and seconds left before resending
+        Task<(string? PendingEmail, int ResendInSeconds)> GetPendingEmailAsync(string userId);
 
         // The current number stays active until the new one is verified with the code
         Task<ServiceResult> RequestPhoneChangeAsync(string userId, string newPhoneNumber);

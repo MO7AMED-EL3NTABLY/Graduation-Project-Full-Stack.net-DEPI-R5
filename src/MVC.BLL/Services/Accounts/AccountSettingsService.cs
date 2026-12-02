@@ -13,21 +13,21 @@ namespace MVC.BLL.Services.Accounts
         private readonly MediCareDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IFileStorage _files;
-        private readonly IEmailSender _email;
         private readonly IPhoneVerificationService _phoneVerification;
+        private readonly IEmailVerificationService _emailVerification;
 
         public AccountSettingsService(
             MediCareDbContext db,
             UserManager<ApplicationUser> userManager,
             IFileStorage files,
-            IEmailSender email,
-            IPhoneVerificationService phoneVerification)
+            IPhoneVerificationService phoneVerification,
+            IEmailVerificationService emailVerification)
         {
             _db = db;
             _userManager = userManager;
             _files = files;
-            _email = email;
             _phoneVerification = phoneVerification;
+            _emailVerification = emailVerification;
         }
 
         public async Task<AccountSettingsDto?> GetAsync(string userId)
@@ -93,56 +93,19 @@ namespace MVC.BLL.Services.Accounts
             return ServiceResult.Success();
         }
 
-        public async Task<ServiceResult> RequestEmailChangeAsync(string userId, string newEmail, EmailChangeLinkBuilder link)
-        {
-            newEmail = (newEmail ?? string.Empty).Trim();
-            if (!ContactFormat.LooksLikeEmail(newEmail))
-                return ServiceResult.Fail("Enter a valid email address.");
+        // The current email stays active; a 6-digit code goes to the new email (10 minutes)
+        public Task<ServiceResult> RequestEmailChangeAsync(string userId, string newEmail) =>
+            _emailVerification.SendChangeCodeAsync(userId, newEmail);
 
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null)
-                return ServiceResult.Fail("Account not found.");
-            if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
-                return ServiceResult.Fail("This is already your email.");
-            if (await _userManager.FindByEmailAsync(newEmail) is not null)
-                return ServiceResult.Fail("An account with this email already exists.");
+        public Task<ServiceResult> ResendEmailChangeCodeAsync(string userId) =>
+            _emailVerification.ResendChangeCodeAsync(userId);
 
-            // The current email stays active, and the link goes to the new email (valid for 24 hours)
-            var token = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail);
-            var sent = await _email.SendAsync(newEmail, "Confirm your new MediCare email",
-                EmailTemplates.ActionEmail(user.FullName,
-                    "Confirm your new email",
-                    "Confirm this address to use it for your MediCare account. Your current email stays active until you confirm.",
-                    "Confirm new email", link(user.Id, newEmail, token),
-                    "This link is valid for 24 hours."));
-            if (!sent)
-                return ServiceResult.Fail("We couldn't send the email. Please try again later.");
-            return ServiceResult.Success();
-        }
+        // The email (and the user name) change only after the code is verified
+        public Task<ServiceResult> VerifyEmailChangeAsync(string userId, string code) =>
+            _emailVerification.VerifyChangeCodeAsync(userId, code);
 
-        public async Task<ServiceResult> ConfirmEmailChangeAsync(string userId, string newEmail, string token)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user is null || string.IsNullOrEmpty(newEmail) || string.IsNullOrEmpty(token))
-                return ServiceResult.Fail("This confirmation link is invalid or has expired.");
-
-            var owner = await _userManager.FindByEmailAsync(newEmail);
-            if (owner is not null && owner.Id != user.Id)
-                return ServiceResult.Fail("An account with this email already exists.");
-
-            // Email and user name (UserName = Email) change together
-            await using var transaction = await _db.Database.BeginTransactionAsync();
-            var change = await _userManager.ChangeEmailAsync(user, newEmail, token);
-            if (!change.Succeeded)
-                return ServiceResult.Fail("This confirmation link is invalid or has expired.");
-
-            var rename = await _userManager.SetUserNameAsync(user, newEmail);
-            if (!rename.Succeeded)
-                return ServiceResult.Fail(rename.Errors.Select(e => e.Description));
-
-            await transaction.CommitAsync();
-            return ServiceResult.Success();
-        }
+        public Task<(string? PendingEmail, int ResendInSeconds)> GetPendingEmailAsync(string userId) =>
+            _emailVerification.GetActiveCodeInfoAsync(userId, emailChange: true);
 
         public Task<ServiceResult> RequestPhoneChangeAsync(string userId, string newPhoneNumber) =>
             _phoneVerification.SendCodeAsync(userId, newPhoneNumber);

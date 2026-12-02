@@ -140,6 +140,16 @@ namespace MVC.PL.ViewModels.Accounts
         public VerificationStatusDto? Status { get; set; }
     }
 
+    // Email confirmation code (registration) - same rules as the phone code
+    public class VerifyEmailViewModel
+    {
+        [Required(ErrorMessage = "Enter the 6-digit code.")]
+        [RegularExpression(@"^\s*\d{6}\s*$", ErrorMessage = "Enter the 6-digit code.")]
+        public string Code { get; set; } = string.Empty;
+
+        public VerificationStatusDto? Status { get; set; }
+    }
+
     public class ChangeNumberViewModel
     {
         [Required(ErrorMessage = "Enter a valid Egyptian mobile number.")]

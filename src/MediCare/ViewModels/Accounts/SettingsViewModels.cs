@@ -14,11 +14,16 @@ namespace MVC.PL.ViewModels.Accounts
         public string? PendingPhone { get; set; }
         public int ResendInSeconds { get; set; }
 
+        // A new email waiting for the code (if any)
+        public string? PendingEmail { get; set; }
+        public int EmailResendInSeconds { get; set; }
+
         public ProfileFormViewModel Profile { get; set; } = new();
-        public string? OpenModal { get; set; } // email / phone / code / password
+        public string? OpenModal { get; set; } // email / email-code / phone / code / password
         public ChangeEmailViewModel ChangeEmail { get; set; } = new();
         public ChangePhoneViewModel ChangePhone { get; set; } = new();
         public VerifyPhoneViewModel VerifyCode { get; set; } = new();
+        public VerifyEmailViewModel VerifyEmailCode { get; set; } = new();
         public ChangePasswordViewModel ChangePassword { get; set; } = new();
     }
 

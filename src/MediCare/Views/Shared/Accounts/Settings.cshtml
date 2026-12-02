@@ -8,7 +8,6 @@
     var area = Model.IsDoctor ? "Doctor" : "Patient";
     var isAr = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     var returnUrl = Context.Request.Path.Value;
-    var emailSentTo = TempData["mc-email-sent"] as string;
     var initials = string.Concat(Model.Account.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0])).ToUpper();
     var modal = Model.OpenModal;
 }
@@ -66,11 +65,14 @@
                     <button type="button" class="mc-btn mc-btn--sm mc-link" data-bs-toggle="modal" data-bs-target="#modal-email">@L["Change"]</button>
                 </div>
             </div>
-            @if (!string.IsNullOrEmpty(emailSentTo))
+            @if (Model.PendingEmail is not null)
             {
-                <div class="mc-alert mc-alert--info">
+                <div class="mc-alert mc-alert--warning">
                     <i data-lucide="mail" class="mc-icon-sm"></i>
-                    <p>@L["We sent a confirmation link to"] <span class="mc-ltr">@emailSentTo</span>. @L["Your current email stays active until you confirm (link valid 24 h)."]</p>
+                    <p>
+                        @L["We sent a code to"] <span class="mc-ltr">@Model.PendingEmail</span>. @L["Your current email stays active until you verify the new one."]
+                        <button type="button" class="mc-link" data-bs-toggle="modal" data-bs-target="#modal-email-code">@L["Enter code"]</button>
+                    </p>
                 </div>
             }
 
@@ -145,7 +147,7 @@
             </div>
             <div class="modal-body">
                 @if (modal == "email") { <div asp-validation-summary="ModelOnly" class="mc-alert mc-alert--danger"></div> }
-                <p class="mc-hint mb-3">@L["We'll send a confirmation link to the new email. Your current email stays active until you confirm."]</p>
+                <p class="mc-hint mb-3">@L["We'll send a 6-digit code to the new email. Your current email stays active until you verify."]</p>
                 <div class="mc-field mb-0">
                     <label class="mc-label" asp-for="ChangeEmail.NewEmail">@L["New email"]</label>
                     <input class="mc-input" asp-for="ChangeEmail.NewEmail" type="email" placeholder="name@example.com" />
@@ -154,11 +156,49 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
-                <button type="submit" class="mc-btn mc-btn--primary">@L["Send link"]</button>
+                <button type="submit" class="mc-btn mc-btn--primary">@L["Send code"]</button>
             </div>
         </form>
     </div>
 </div>
+
+@if (Model.PendingEmail is not null || modal == "email-code")
+{
+    <div class="modal fade mc-modal" id="modal-email-code" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">@L["Verify your new email"]</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body">
+                    <form asp-area="@area" asp-controller="Settings" asp-action="VerifyEmail" method="post" id="email-code-form">
+                        @if (modal == "email-code") { <div asp-validation-summary="All" class="mc-alert mc-alert--danger"></div> }
+                        <p class="mc-hint mb-3">@L["We sent a 6-digit code to"] <span class="mc-ltr">@Model.PendingEmail</span></p>
+                        <div class="mc-otp" data-otp>
+                            @for (var i = 0; i < 6; i++)
+                            {
+                                <input type="text" inputmode="numeric" maxlength="1" autocomplete="@(i == 0 ? "one-time-code" : "off")" data-otp-digit aria-label="@L["Digit"] @(i + 1)" />
+                            }
+                        </div>
+                        <input type="hidden" name="VerifyEmailCode.Code" data-otp-value />
+                    </form>
+                    <div class="mc-otp-meta mb-0">
+                        <span>@L["The code expires in 10 minutes."]</span>
+                        <span data-countdown="@Model.EmailResendInSeconds" data-countdown-target="resend-email-btn">@L["Resend code in"] <span class="mc-ltr" data-countdown-time></span></span>
+                        <form asp-area="@area" asp-controller="Settings" asp-action="ResendEmailCode" method="post">
+                            <button type="submit" class="mc-link" id="resend-email-btn">@L["Resend code"]</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="mc-btn mc-btn--outline" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" form="email-code-form" class="mc-btn mc-btn--primary">@L["Verify"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 <div class="modal fade mc-modal" id="modal-phone" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
