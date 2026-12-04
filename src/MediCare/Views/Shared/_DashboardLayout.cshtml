@@ -28,15 +28,21 @@
 <body>
     <div class="mc-app">
         <partial name="_Sidebar" />
+        <div class="mc-sidebar-backdrop" id="mcSidebarBackdrop"></div>
 
         <div class="mc-main">
             <header class="mc-topbar">
-                <div>
-                    <h1 class="mc-topbar__title">@ViewData["Title"]</h1>
-                    @if (ViewData["Subtitle"] is string subtitle && !string.IsNullOrEmpty(subtitle))
-                    {
-                        <p class="mc-topbar__subtitle">@subtitle</p>
-                    }
+                <div class="mc-topbar__left">
+                    <button type="button" class="mc-icon-btn mc-mobile-menu-btn" id="mcSidebarToggle" aria-label="Menu" aria-expanded="false">
+                        <i data-lucide="menu" class="mc-icon"></i>
+                    </button>
+                    <div style="min-width:0;">
+                        <h1 class="mc-topbar__title">@ViewData["Title"]</h1>
+                        @if (ViewData["Subtitle"] is string subtitle && !string.IsNullOrEmpty(subtitle))
+                        {
+                            <p class="mc-topbar__subtitle">@subtitle</p>
+                        }
+                    </div>
                 </div>
 
                 <div class="mc-topbar__actions">

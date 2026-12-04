@@ -1,0 +1,279 @@
+﻿/* =========================================================
+   Medora — Mobile & Tablet Responsive Layer (<= 991px)
+   Desktop (>= 992px) stays 100% untouched
+   ========================================================= */
+
+/* Desktop defaults: keep mobile controls hidden */
+.mc-mobile-menu-btn,
+.mc-nav-toggle,
+.mc-sidebar-backdrop {
+    display: none;
+}
+
+.mc-topbar__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* =========================================================
+   Tablet & Mobile (<= 991.98px)
+   ========================================================= */
+@media (max-width: 991.98px) {
+    html, body {
+        overflow-x: hidden;
+    }
+
+    .mc-container {
+        padding-inline: 16px;
+    }
+
+    /* ---------- Public Navbar (_Layout.cshtml) ---------- */
+    .mc-navbar__inner {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-block: 12px;
+    }
+
+    .mc-nav-toggle {
+        display: inline-flex;
+        margin-inline-start: auto;
+    }
+
+    .mc-navbar__links,
+    .mc-navbar__actions {
+        display: none;
+        width: 100%;
+    }
+
+    .mc-navbar.is-open .mc-navbar__links {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding-top: 10px;
+        border-top: 1px solid var(--neutral-100);
+    }
+
+        .mc-navbar.is-open .mc-navbar__links a {
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+            .mc-navbar.is-open .mc-navbar__links a:hover,
+            .mc-navbar.is-open .mc-navbar__links a.is-active {
+                background: var(--primary-50);
+            }
+
+    .mc-navbar.is-open .mc-navbar__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 10px;
+        padding-bottom: 4px;
+        border-top: 1px solid var(--neutral-100);
+    }
+
+        .mc-navbar.is-open .mc-navbar__actions .mc-btn {
+            flex: 1 1 auto;
+        }
+
+    /* ---------- Public Footer ---------- */
+    .mc-footer {
+        padding-block: 48px 24px;
+    }
+
+    .mc-footer__top {
+        gap: 32px;
+    }
+
+    .mc-footer__cols {
+        gap: 28px 40px;
+        width: 100%;
+    }
+
+    .mc-footer__divider {
+        margin-block: 32px;
+    }
+
+    .mc-footer__bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    /* ---------- Dashboard Off-Canvas Sidebar (_DashboardLayout) ---------- */
+    .mc-mobile-menu-btn {
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+
+    .mc-sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 1050;
+        width: min(280px, 84vw);
+        height: 100dvh;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        box-shadow: 0 12px 36px rgba(15, 27, 38, 0.22);
+    }
+
+    html[dir="rtl"] .mc-sidebar {
+        transform: translateX(105%);
+    }
+
+    body.mc-sidebar-open {
+        overflow: hidden;
+    }
+
+        body.mc-sidebar-open .mc-sidebar {
+            transform: translateX(0);
+        }
+
+    .mc-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(15, 27, 38, 0.48);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    body.mc-sidebar-open .mc-sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* ---------- Dashboard Topbar & Content ---------- */
+    .mc-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .mc-topbar__title {
+        font-size: 18px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mc-topbar__subtitle {
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mc-topbar__actions {
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .mc-content {
+        padding: 16px;
+    }
+
+        /* ---------- Responsive Tables (prevent horizontal page break) ---------- */
+        .mc-content .table,
+        .mc-content .mc-bk-table {
+            display: block;
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+    /* ---------- Booking & Queue (booking.css) ---------- */
+    .mc-bk-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .mc-bk-tab {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 7px 12px;
+    }
+
+    .mc-bk-hold-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .mc-bk-shift-btn {
+        min-width: 0;
+        flex: 1 1 140px;
+    }
+
+    /* ---------- Admin Specialties (admin.css) ---------- */
+    .mc-spec__body {
+        padding: 14px 16px;
+    }
+
+    .mc-spec__name {
+        flex-wrap: wrap;
+        font-size: 17px;
+    }
+
+    .mc-spec__actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* =========================================================
+   Small Phones (<= 575.98px)
+   ========================================================= */
+@media (max-width: 575.98px) {
+    /* Keep avatar visible, hide name/role text so topbar stays clean */
+    .mc-topbar .mc-user > div:last-child {
+        display: none;
+    }
+
+    .mc-icon-btn,
+    .mc-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .mc-bk-card {
+        padding: 14px;
+    }
+
+    .mc-bk-shift-btn {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .mc-bk-kv {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .mc-bk-kv__value {
+        text-align: start;
+    }
+
+    /* Stack Admin Specialty cards vertically */
+    .mc-spec {
+        flex-direction: column-reverse;
+    }
+
+    .mc-spec__image {
+        width: 100%;
+        height: 140px;
+    }
+
+    /* Chat panel comfortable height on small phones */
+    .mc-chat-panel {
+        min-height: 440px;
+    }
+}

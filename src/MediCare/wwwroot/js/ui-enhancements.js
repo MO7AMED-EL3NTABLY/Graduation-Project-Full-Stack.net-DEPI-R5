@@ -1,4 +1,4 @@
-﻿// MediCare — Dark Mode Toggle & Global Password Visibility Eye
+﻿// MediCare — Dark Mode Toggle, Password Eye, Fast DOB Picker & Mobile Menus
 (function() {
     const THEME_KEY = "mc-theme";
 
@@ -62,8 +62,7 @@
         });
     }
 
-
-  function initFastDobPickers() {
+    function initFastDobPickers() {
         const isAr = (document.documentElement.lang || "").startsWith("ar");
         const labels = isAr
             ? { day: "اليوم", month: "الشهر", year: "السنة" }
@@ -198,9 +197,60 @@
             updateTriggers();
         });
     }
+
+    function initMobileMenus() {
+        const sidebarBtn = document.getElementById("mcSidebarToggle");
+        const backdrop = document.getElementById("mcSidebarBackdrop");
+        const closeSidebar = () => {
+            document.body.classList.remove("mc-sidebar-open");
+            if (sidebarBtn) sidebarBtn.setAttribute("aria-expanded", "false");
+        };
+
+        if (sidebarBtn) {
+            sidebarBtn.addEventListener("click", function () {
+                const open = document.body.classList.toggle("mc-sidebar-open");
+                sidebarBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+        }
+        if (backdrop) backdrop.addEventListener("click", closeSidebar);
+
+        document.querySelectorAll(".mc-sidebar a").forEach(a => {
+            a.addEventListener("click", closeSidebar);
+        });
+
+        const navBtn = document.getElementById("mcNavToggle");
+        const navbar = document.querySelector(".mc-navbar");
+        if (navBtn && navbar) {
+            navBtn.addEventListener("click", function () {
+                const open = navbar.classList.toggle("is-open");
+                navBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            navbar.querySelectorAll(".mc-navbar__links a").forEach(a => {
+                a.addEventListener("click", () => {
+                    navbar.classList.remove("is-open");
+                    navBtn.setAttribute("aria-expanded", "false");
+                });
+            });
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                closeSidebar();
+                if (navbar) navbar.classList.remove("is-open");
+            }
+        });
+        window.addEventListener("resize", function () {
+            if (window.innerWidth >= 992) {
+                closeSidebar();
+                if (navbar) navbar.classList.remove("is-open");
+            }
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
         initThemeToggle();
         enhancePasswordInputs(document);
         initFastDobPickers();
+        initMobileMenus();
     });
 })();
