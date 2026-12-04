@@ -22,6 +22,9 @@
     <header class="mc-navbar">
         <div class="mc-container mc-navbar__inner">
             <a href="/"><partial name="_Logo" /></a>
+            <button type="button" class="mc-icon-btn mc-nav-toggle" id="mcNavToggle" aria-label="Menu" aria-expanded="false">
+    <i data-lucide="menu" class="mc-icon"></i>
+</button>
 
             <nav class="mc-navbar__links">
                 <a href="/" class="@(isHome ? "is-active" : "")">@L["Home"]</a>
