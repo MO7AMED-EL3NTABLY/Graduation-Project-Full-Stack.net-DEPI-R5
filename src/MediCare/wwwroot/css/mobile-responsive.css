@@ -1,9 +1,4 @@
-﻿/* =========================================================
-   Medora — Mobile & Tablet Responsive Layer (<= 991px)
-   Desktop (>= 992px) stays 100% untouched
-   ========================================================= */
-
-/* Desktop defaults: keep mobile controls hidden */
+﻿/* Desktop defaults: keep mobile controls hidden */
 .mc-mobile-menu-btn,
 .mc-nav-toggle,
 .mc-sidebar-backdrop {
@@ -17,9 +12,6 @@
     min-width: 0;
 }
 
-/* =========================================================
-   Tablet & Mobile (<= 991.98px)
-   ========================================================= */
 @media (max-width: 991.98px) {
     html, body {
         overflow-x: hidden;
@@ -78,6 +70,66 @@
         .mc-navbar.is-open .mc-navbar__actions .mc-btn {
             flex: 1 1 auto;
         }
+
+    /* ---------- Landing Quick Search Bar (Fix squished icons/fields) ---------- */
+    .lp-search__box {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px;
+        padding: 14px !important;
+        border-radius: 20px;
+    }
+
+    .lp-search__field {
+        width: 100% !important;
+        flex: none !important;
+        padding: 12px 8px !important;
+        gap: 12px;
+    }
+
+        .lp-search__field + .lp-search__field {
+            border-inline-start: 0 !important;
+            border-top: 1px solid var(--neutral-100);
+        }
+
+        .lp-search__field select,
+        .lp-search__field input {
+            width: 100%;
+        }
+
+    .lp-search__box .mc-btn,
+    .lp-search__box button[type="submit"] {
+        width: 100%;
+        margin-top: 8px;
+        padding-block: 12px;
+    }
+
+    /* ---------- Landing Sections (CTA, Tabs, About) ---------- */
+    .lp-cta {
+        padding: 28px 20px !important;
+        gap: 24px !important;
+        border-radius: 24px;
+    }
+
+    .lp-cta__text {
+        padding-block: 0 !important;
+    }
+
+    .lp-cta__img {
+        width: 100% !important;
+        max-width: 360px;
+        border-radius: 20px;
+    }
+
+    .lp-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .lp-about {
+        padding-block: 64px 56px !important;
+    }
 
     /* ---------- Public Footer ---------- */
     .mc-footer {
@@ -226,6 +278,35 @@
     .mc-spec__actions {
         flex-wrap: wrap;
     }
+
+    /* ---------- Communications, Notifications & Chat ---------- */
+    .mc-chat-header {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+    }
+
+    .mc-chat-composer__row {
+        gap: 8px;
+    }
+
+    .mc-prefs-row {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* ---------- Dashboard Rows, Prescriptions & Accounts ---------- */
+    .mc-fg-list-row,
+    .rx-row,
+    .mc-setting-row,
+    .mc-actions,
+    .mc-table__actions {
+        flex-wrap: wrap;
+    }
+
+    .mc-fg-bars--12 {
+        overflow-x: auto;
+        padding-bottom: 6px;
+    }
 }
 
 /* =========================================================
@@ -243,6 +324,26 @@
         height: 36px;
     }
 
+    /* Landing Specialty cards stack vertically */
+    .lp-spec {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+        .lp-spec img {
+            width: 100% !important;
+            height: 180px !important;
+        }
+
+    .lp-spec__body {
+        padding: 18px !important;
+    }
+
+    .lp-hero {
+        padding-block: 36px 56px !important;
+    }
+
+    /* Booking & Key-Value rows */
     .mc-bk-card {
         padding: 14px;
     }
@@ -262,7 +363,7 @@
         text-align: start;
     }
 
-    /* Stack Admin Specialty cards vertically */
+    /* Admin Specialty cards stack vertically */
     .mc-spec {
         flex-direction: column-reverse;
     }
@@ -270,6 +371,24 @@
     .mc-spec__image {
         width: 100%;
         height: 140px;
+    }
+
+    /* Multi-column form rows & grids collapse cleanly */
+    .mc-row,
+    .mc-row-3,
+    .mc-docs,
+    .rx-types {
+        grid-template-columns: 1fr !important;
+    }
+
+    .mc-day-picker,
+    .rx-week {
+        gap: 4px;
+    }
+
+    .mc-dob-menu {
+        min-width: 0 !important;
+        width: 100%;
     }
 
     /* Chat panel comfortable height on small phones */
